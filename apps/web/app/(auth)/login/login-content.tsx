@@ -201,6 +201,21 @@ export function LoginContent({
       <div className="mt-8 flex flex-col gap-3">
         <Button
           type="button"
+          disabled={!socialEnabled.github}
+          title={!socialEnabled.github ? "Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to enable" : undefined}
+          className={socialEnabled.github
+            ? "w-full bg-white hover:bg-white/90 text-[#111] border border-white/[0.1] h-11 text-sm font-medium"
+            : "w-full bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/[0.1] h-11 text-sm font-medium"}
+          onClick={() => {
+            trackEvent("login_method_click", { method: "github" });
+            signIn.social({ provider: "github", callbackURL: callbackUrl });
+          }}
+        >
+          <IconBrandGithub data-icon="inline-start" className="size-5" />
+          Sign in with GitHub{!socialEnabled.github ? " (not configured)" : ""}
+        </Button>
+        <Button
+          type="button"
           disabled={!socialEnabled.google}
           title={!socialEnabled.google ? "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable" : undefined}
           className="w-full bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/[0.1] h-11 text-sm font-medium"
@@ -211,19 +226,6 @@ export function LoginContent({
         >
           <GoogleIcon className="size-5 shrink-0" />
           Sign in with Google{!socialEnabled.google ? " (not configured)" : ""}
-        </Button>
-        <Button
-          type="button"
-          disabled={!socialEnabled.github}
-          title={!socialEnabled.github ? "Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to enable" : undefined}
-          className="w-full bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/[0.1] h-11 text-sm font-medium"
-          onClick={() => {
-            trackEvent("login_method_click", { method: "github" });
-            signIn.social({ provider: "github", callbackURL: callbackUrl });
-          }}
-        >
-          <IconBrandGithub data-icon="inline-start" className="size-5" />
-          Sign in with GitHub{!socialEnabled.github ? " (not configured)" : ""}
         </Button>
         <Button
           type="button"

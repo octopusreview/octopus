@@ -1,6 +1,5 @@
 import {
   IconInfoCircle,
-  IconBrandGithub,
   IconHeart,
   IconCode,
   IconEye,
@@ -8,12 +7,11 @@ import {
 } from "@tabler/icons-react";
 import { docsPageJsonLd, jsonLd } from "@/lib/structured-data";
 import { GetInTouchModal } from "@/components/get-in-touch-modal";
-import { TrackedAnchor } from "@/components/tracked-link";
 
 export const metadata = {
   title: "About",
   description:
-    "Learn the story behind Octopus, a source-available AI code review tool built to catch bugs before humans do. Meet the team and see where we are headed.",
+    "Learn the story behind Octopus, a source-available AI code review tool built to catch bugs before humans do. See where we are headed.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/about",
   },
@@ -44,7 +42,7 @@ export default function AboutPage() {
           The Story Behind Octopus
         </h1>
         <p className="mt-3 text-lg text-[#888]">
-          A source-available code review tool, built by an independent developer.
+          A source-available code review tool, built by SC Technology Limited.
         </p>
       </div>
 
@@ -62,8 +60,8 @@ export default function AboutPage() {
           your codebase, catches real bugs, and never gets tired?
         </Paragraph>
         <Paragraph>
-          As an independent developer, I built Octopus to solve a problem I
-          faced every day. Not as a side project or a weekend experiment, but as
+          We built Octopus to solve a problem we faced every day. Not as a
+          side project or a weekend experiment, but as
           a serious tool that teams can rely on. It indexes your entire
           codebase, learns your patterns and architecture, and reviews every
           pull request with deep context awareness.
@@ -138,40 +136,6 @@ export default function AboutPage() {
         </Paragraph>
       </Section>
 
-      {/* Developer */}
-      <Section title="The Developer">
-        <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-6">
-          <div className="flex items-center gap-4">
-            <div className="flex size-12 items-center justify-center rounded-full bg-white/[0.06] text-[#888]">
-              <IconCode className="size-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-white">
-                S. Ferit Arslan
-              </h3>
-              <p className="text-sm text-[#666]">Independent Developer</p>
-            </div>
-          </div>
-          <p className="mt-4 text-sm leading-relaxed text-[#888]">
-            Building Octopus as an independent developer. Designing,
-            coding, and shipping every feature from scratch. Passionate about
-            developer tools and making code review less painful for everyone.
-          </p>
-          <div className="mt-4">
-            <TrackedAnchor
-              href="https://github.com/redoh"
-              target="_blank"
-              rel="noopener noreferrer"
-              event="docs_external_click"
-              eventParams={{ label: "developer_github", page: "about" }}
-              className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] px-4 py-2 text-sm text-[#888] transition-colors hover:border-white/[0.15] hover:text-white"
-            >
-              <IconBrandGithub className="size-4" />
-              @redoh
-            </TrackedAnchor>
-          </div>
-        </div>
-      </Section>
       {/* Contact */}
       <Section title="Get in Touch">
         <Paragraph>

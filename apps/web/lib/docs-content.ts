@@ -611,7 +611,7 @@ Rules: Never commits or pushes — only updates the file. Always shows a draft a
       {
         heading: "Why Octopus",
         text: `Octopus was built out of frustration with slow PR reviews. Waiting hours or days for review feedback slows down the entire team. AI can provide instant, context-aware feedback on every PR.
-Octopus is not a toy — it's a serious tool built by an independent developer who cares about code quality and developer experience.`,
+Octopus is not a toy — it's a serious tool built by SC Technology Limited, a team that cares about code quality and developer experience.`,
       },
       {
         heading: "Source-Available Principles",

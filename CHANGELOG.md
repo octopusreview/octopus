@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.34] - 2026-12-02
+
+### Changed
+
+- The About page and the licence now name SC Technology Limited, the company that builds and runs Octopus.
+
 ## [1.4.33] - 2026-11-26
 
 ### Changed

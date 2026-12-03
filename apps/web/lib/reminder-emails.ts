@@ -9,6 +9,8 @@ import { signMarketingUnsubscribeToken } from "./marketing-unsubscribe-token";
 
 export type ReminderKind = "connect_repository" | "first_review";
 export type ReminderArm = "reminded" | "holdout";
+export type ReminderSendStatus = "claimed" | "sent" | "failed" | "held_out" | "skipped_opted_out"
+  | "skipped_template_unavailable" | "expired" | "cancelled";
 const HOUR = 60 * 60 * 1000;
 const TEMPLATES: Record<ReminderKind, string> = {
   connect_repository: "connect-repo-reminder",
@@ -65,7 +67,7 @@ function appUrl(): string {
   return url.origin;
 }
 
-async function finish(id: string, status: "expired" | "skipped_opted_out" | "skipped_template_unavailable" | "failed") {
+async function finish(id: string, status: Exclude<ReminderSendStatus, "claimed" | "sent" | "held_out">) {
   await prisma.reminderSend.update({ where: { id }, data: { status } });
 }
 
@@ -101,15 +103,15 @@ async function processRecipient(
   }
 
   const currentConfig = resolveReminderEmailConfig();
-  if (!currentConfig || signal?.aborted) return;
+  if (!currentConfig || signal?.aborted) return finish(claim.id, "cancelled");
   const currentTrigger = await dueTrigger(organizationId, reminder, currentConfig.startAt, now());
-  if (!currentTrigger) return;
+  if (!currentTrigger) return finish(claim.id, "cancelled");
   if (now().getTime() > Math.min(triggeredAt.getTime(), currentTrigger.getTime()) + 72 * HOUR) return finish(claim.id, "expired");
   const current = (await getReminderOwnerRecipients(organizationId)).find(r => r.userId === userId);
-  if (!current) return;
+  if (!current) return finish(claim.id, "cancelled");
   if (!current.marketingEmailsEnabled) return finish(claim.id, "skipped_opted_out");
   // Recheck after the last asynchronous read, directly before dispatch.
-  if (!resolveReminderEmailConfig() || signal?.aborted) return;
+  if (!resolveReminderEmailConfig() || signal?.aborted) return finish(claim.id, "cancelled");
   try {
     await sendEmail({
       to: current.email, subject: rendered.subject, html: rendered.html,

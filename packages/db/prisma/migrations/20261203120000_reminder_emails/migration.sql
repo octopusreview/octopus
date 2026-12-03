@@ -24,7 +24,7 @@ CREATE TABLE "reminder_sends" (
     CHECK ("reminder" IN ('connect_repository', 'first_review')),
   CONSTRAINT "reminder_sends_status_check" CHECK ("status" IN (
     'claimed', 'sent', 'failed', 'held_out', 'skipped_opted_out',
-    'skipped_template_unavailable', 'expired'
+    'skipped_template_unavailable', 'expired', 'cancelled'
   )),
   CONSTRAINT "reminder_sends_userId_status_check"
     CHECK (("userId" IS NULL) = ("status" = 'held_out')),

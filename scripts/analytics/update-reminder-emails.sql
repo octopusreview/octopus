@@ -64,6 +64,8 @@ FROM public.reminder_assignments a
 CROSS JOIN (VALUES ('connect_repository'::text), ('first_review'::text)) r(reminder)
 LEFT JOIN sends s ON s."organizationId" = a."organizationId" AND s.reminder = r.reminder;
 
+COMMENT ON COLUMN octopus_analytics.reminder_emails_v1.status IS
+  'not_triggered, claimed, sent, failed, held_out, skipped_opted_out, skipped_template_unavailable, expired, cancelled or mixed. Any sent recipient takes precedence; otherwise shared status or mixed.';
 REVOKE ALL ON octopus_analytics.reminder_emails_v1 FROM PUBLIC;
 GRANT SELECT ON octopus_analytics.reminder_emails_v1 TO octopus_analytics_reader;
 COMMIT;

@@ -429,15 +429,16 @@ precedence over opt-out, then template availability. Holdouts always record
 held_out when observed due, including late observation. A reminded organisation
 with no active owner has no send row. All recipient outcomes consume the global
 user/reminder uniqueness constraint, including opt-outs, unavailable templates,
-expiry and failures.
+expiry, failures and cancellations.
 
 Claims commit before rendering or SMTP and are never reclaimed or deleted for
-retry. A crash can leave claimed permanently; a transport failure can mean
-acceptance is unknown. Sent means SMTP acknowledged the message, not inbox
-delivery. Final checks narrow but cannot eliminate races with unsubscribe,
+retry. A crash or failed final update can leave claimed permanently; a transport
+failure can mean acceptance is unknown. Sent means SMTP acknowledged the message,
+not inbox delivery. Final checks narrow but cannot eliminate races with unsubscribe,
 membership removal or repository/PR creation because SMTP and database state
-cannot commit atomically. A claim stopped by changed eligibility, switch or
-cancellation remains claimed without an email.
+cannot commit atomically. A claim deliberately stopped before SMTP because the
+switch, trigger, ownership or abort signal changed is finalized as cancelled,
+with no email. Cancellation is permanent even if eligibility later returns.
 
 Both tables cascade on organisation hard deletion. **Hard deletion removes
 deduplication history**, so an owner may subsequently receive the same reminder
@@ -461,6 +462,9 @@ timestamp-without-time-zone type and millisecond precision.
 Status is not_triggered when no send row exists, sent when any recipient row
 is sent, the shared status when all rows agree, and mixed otherwise. Each of the
 three observation timestamps is its independent earliest non-null source value.
+Recipient statuses are claimed, sent, failed, held_out, skipped_opted_out,
+skipped_template_unavailable, expired and cancelled. Claimed denotes unfinished
+processing; cancelled denotes a deliberate decision not to send after claiming.
 Unsubscribes are per-send observations even though the preference is global.
 Not_triggered describes absence of ledger evidence: it also covers no active
 owners and suppression by another organisation's global user/reminder claim.

@@ -255,6 +255,8 @@ model ReminderSend {
   // Retained scalar: setting this to null would turn a recipient into a holdout.
   userId         String?
   reminder       String
+  // claimed | sent | failed | held_out | skipped_opted_out |
+  // skipped_template_unavailable | expired | cancelled (enforced by SQL CHECK).
   status         String
   triggeredAt    DateTime
   claimedAt      DateTime @default(now())

@@ -18,6 +18,7 @@ let stage = "setup";
 let prisma: (typeof import("@octopus/db"))["prisma"] | undefined;
 const messages: Array<{ html: string; headers: Record<string, string> }> = [];
 let sendHook: (() => Promise<void>) | undefined;
+let renderHook: (() => Promise<void>) | undefined;
 let failSmtp = false;
 const HOUR = 60 * 60 * 1000;
 const start = new Date("2026-12-01T00:00:00Z");
@@ -69,11 +70,17 @@ try {
     if (failSmtp) throw new Error("Synthetic SMTP failure");
   } }));
   ({ prisma } = await import("@octopus/db"));
+  const renderTemplate = (await import("../../email-renderer")).renderEmailTemplate;
+  mock.module("@/lib/email-renderer", () => ({ renderEmailTemplate: async (...args: Parameters<typeof renderTemplate>) => {
+    const rendered = await renderTemplate(...args);
+    await renderHook?.();
+    return rendered;
+  } }));
   const { runReminderEmails: run, ensureReminderAssignment, claimReminder } = await import("../../reminder-emails");
   const tick = (hours = 49) => run({ now: () => at(hours) });
   async function reset() {
     await db.query("TRUNCATE organizations, users, organization_members, repositories, pull_requests, reminder_assignments, reminder_sends, email_templates CASCADE");
-    messages.length = 0; sendHook = undefined; failSmtp = false;
+    messages.length = 0; sendHook = undefined; renderHook = undefined; failSmtp = false;
     process.env.REMINDER_EMAILS_ENABLED = "true";
     process.env.REMINDER_EMAILS_START_AT = start.toISOString();
     delete process.env.OCTOPUS_SELF_HOSTED;
@@ -168,6 +175,57 @@ try {
   sendHook = async () => { entered(); await released; };
   const first = tick(); await enteredPromise; await tick(); release(); await first;
   assert.equal(messages.length, 1); await status("sent");
+
+  stage = "cancellation after claiming";
+  for (const reason of ["repository", "pull_request", "switch", "owner", "abort"] as const) {
+    await reset(); await org(); await owner();
+    if (reason === "pull_request") await repo();
+    const controller = new AbortController();
+    renderHook = async () => {
+      await status("claimed");
+      if (reason === "repository") await repo("repo-a", "org-a", 49);
+      else if (reason === "pull_request") await db.query("INSERT INTO pull_requests (id,\"repositoryId\",status) VALUES ('pr-a','repo-a','pending')");
+      else if (reason === "switch") process.env.REMINDER_EMAILS_ENABLED = "false";
+      else if (reason === "owner") await db.query('UPDATE organization_members SET "deletedAt"=$1', [at(49)]);
+      else controller.abort();
+    };
+    await run({ now: () => at(49), signal: controller.signal });
+    await status("cancelled"); assert.equal(messages.length, 0);
+    const cancelled = (await rows())[0]; assert.equal(cancelled.sentAt, null);
+    assert.equal(cancelled.reminder, reason === "pull_request" ? "first_review" : "connect_repository");
+    renderHook = undefined; process.env.REMINDER_EMAILS_ENABLED = "true";
+    if (reason === "repository") await db.query("DELETE FROM repositories");
+    if (reason === "pull_request") await db.query("DELETE FROM pull_requests");
+    if (reason === "owner") await db.query('UPDATE organization_members SET "deletedAt"=NULL');
+    await tick(50); await status("cancelled"); assert.equal(messages.length, 0);
+    assert.equal((await rows())[0].id, cancelled.id);
+    assert.equal((await rows())[0].claimedAt.getTime(), cancelled.claimedAt.getTime());
+    assert.equal(await claimReminder({ organizationId: "org-a", userId: "user-a", reminder: cancelled.reminder, triggeredAt: at(48), claimedAt: at(50) }), null);
+  }
+
+  stage = "cancellation directly before dispatch";
+  for (const reason of ["switch", "abort"] as const) {
+    await reset(); await org(); await owner();
+    const controller = new AbortController();
+    let rendered = false;
+    renderHook = async () => { await status("claimed"); rendered = true; };
+    const findMany = prisma.organizationMember.findMany.bind(prisma.organizationMember);
+    prisma.organizationMember.findMany = (async (...args: Parameters<typeof findMany>) => {
+      const recipients = await findMany(...args);
+      if (rendered) {
+        rendered = false;
+        if (reason === "switch") process.env.REMINDER_EMAILS_ENABLED = "false";
+        else controller.abort();
+      }
+      return recipients;
+    }) as typeof prisma.organizationMember.findMany;
+    try { await run({ now: () => at(49), signal: controller.signal }); }
+    finally { prisma.organizationMember.findMany = findMany; renderHook = undefined; }
+    await status("cancelled"); assert.equal(messages.length, 0);
+    assert.equal((await rows())[0].sentAt, null);
+    process.env.REMINDER_EMAILS_ENABLED = "true";
+    await tick(50); await status("cancelled"); assert.equal(messages.length, 0);
+  }
 
   stage = "global user deduplication";
   for (const firstReview of [false, true]) for (const concurrent of [false, true]) {

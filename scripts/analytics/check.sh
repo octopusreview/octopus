@@ -982,7 +982,7 @@ psql_fixture <<'SQL'
 CREATE TABLE reminder_cases (id text PRIMARY KEY, expected text NOT NULL);
 INSERT INTO reminder_cases VALUES
  ('not-triggered','not_triggered'), ('held-out','held_out'), ('sent','sent'),
- ('mixed','mixed'), ('claimed','claimed'), ('failed','failed'),
+ ('mixed','mixed'), ('claimed','claimed'), ('failed','failed'), ('cancelled','cancelled'),
  ('opted-out','skipped_opted_out'), ('unavailable','skipped_template_unavailable'),
  ('expired','expired');
 INSERT INTO organizations (id) SELECT 'reminder-' || id FROM reminder_cases;
@@ -1001,7 +1001,9 @@ INSERT INTO reminder_sends (id,"organizationId","userId",reminder,status,"trigge
 VALUES
  ('reminder-mixed-second','reminder-mixed','synthetic-mixed-second','connect_repository','expired','2026-12-03',NULL,NULL),
  ('reminder-sent-second','reminder-sent','synthetic-sent-second','connect_repository','sent','2026-12-02','2026-12-03 01:00','2026-12-05'),
- ('reminder-sent-failed','reminder-sent','synthetic-sent-failed','connect_repository','failed','2026-12-03',NULL,NULL);
+ ('reminder-sent-failed','reminder-sent','synthetic-sent-failed','connect_repository','failed','2026-12-03',NULL,NULL),
+ ('reminder-sent-cancelled','reminder-sent','synthetic-sent-cancelled','connect_repository','cancelled','2026-12-03',NULL,NULL),
+ ('reminder-cancelled-second','reminder-cancelled','synthetic-cancelled-second','connect_repository','cancelled','2026-12-03',NULL,NULL);
 CREATE TABLE reminder_fresh AS
 SELECT c.relowner,c.relacl,c.reloptions,pg_get_viewdef(c.oid) AS definition,
   (SELECT jsonb_agg(jsonb_build_array(a.attname,a.atttypid,a.atttypmod,a.attcollation) ORDER BY a.attnum)
@@ -1061,7 +1063,7 @@ END $$;
 SQL
 }
 check_reminders
-printf '%s\n' 'PASS: reminder eight-column contract, states, cardinality, earliest observations and privileges'
+printf '%s\n' 'PASS: reminder eight-column contract, states including cancelled, cardinality, earliest observations and privileges'
 psql_fixture -c 'DROP VIEW octopus_analytics.reminder_emails_v1'
 for prerequisite in schema role view assignments sends source_kind assigned_org assigned_arm assigned_date send_status send_reminder send_org send_trigger send_sent send_unsubscribed target; do
   case "$prerequisite" in
@@ -1144,7 +1146,7 @@ reminder_plan=$(psql_fixture -qAt -c "SET ROLE octopus_analytics_reader; SET sta
 ANALYTICS_TEST_PLAN="$reminder_plan" python3 - <<'PYTEST'
 import json, os
 plan = json.loads(os.environ['ANALYTICS_TEST_PLAN'])[0]
-assert plan['Plan']['Actual Rows'] == 20018
+assert plan['Plan']['Actual Rows'] == 20020
 assert plan['Execution Time'] < 15000
 print('PASS: reminder scaled projection completes within the statement timeout')
 PYTEST

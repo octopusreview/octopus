@@ -1,6 +1,6 @@
 import { mock } from "bun:test";
 import assert from "node:assert/strict";
-import { createHmac, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 
 mock.module("server-only", () => ({}));
 const scenario = process.argv[2];
@@ -85,6 +85,7 @@ async function configuration() {
 }
 
 async function route() {
+  process.env.BETTER_AUTH_URL = base;
   const sends = new Map([
     ["send-a", { userId: "user-a", unsubscribedAt: null as Date | null }],
     ["send-b", { userId: "user-a", unsubscribedAt: null as Date | null }],
@@ -92,9 +93,13 @@ async function route() {
   ]);
   const users = new Map([["user-a", true], ["user-b", true]]);
   let writes = 0;
+  let failReads = false;
   const tx = {
     reminderSend: {
-      findFirst: async ({ where }: { where: { id: string; userId: string } }) => sends.get(where.id)?.userId === where.userId ? { id: where.id } : null,
+      findFirst: async ({ where }: { where: { id: string; userId: string } }) => {
+        if (failReads) throw new Error("Synthetic read failure");
+        return sends.get(where.id)?.userId === where.userId ? { id: where.id } : null;
+      },
       updateMany: async ({ where, data }: { where: { id: string; userId: string }; data: { unsubscribedAt: Date } }) => {
         const row = sends.get(where.id);
         if (row && row.userId === where.userId && row.unsubscribedAt === null) { row.unsubscribedAt = data.unsubscribedAt; writes++; return { count: 1 }; }
@@ -115,6 +120,30 @@ async function route() {
   const request = (userId: string, sendId: string, method = "GET") => new Request(`${base}/api/marketing/unsubscribe?token=${sign(userId, sendId)}`, {
     method, ...(method === "POST" ? { body: "List-Unsubscribe=One-Click", headers: { "Content-Type": "application/x-www-form-urlencoded" } } : {}),
   });
+  function securePage(response: Response, html: string) {
+    assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8");
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(response.headers.get("Referrer-Policy"), "no-referrer");
+    const csp = response.headers.get("Content-Security-Policy")!;
+    const directives = new Map(csp.split(";").map(part => {
+      const [name, ...values] = part.trim().split(/\s+/);
+      return [name, values.join(" ")];
+    }));
+    assert.equal(directives.get("default-src"), "'none'");
+    assert.equal(directives.get("frame-ancestors"), "'none'");
+    assert.equal(directives.get("base-uri"), "'none'");
+    assert.equal(directives.get("form-action"), "'self'");
+    assert.equal(directives.has("script-src"), false);
+    assert.equal(csp.includes("'unsafe-inline'"), false);
+    assert.equal(directives.get("img-src"), "https://octopus-review.ai/logo.png");
+    const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)];
+    assert.equal(styles.length, 1);
+    const hash = createHash("sha256").update(styles[0][1]).digest("base64");
+    assert.equal(directives.get("style-src"), `'sha256-${hash}'`);
+    assert.equal(/<script\b|\sstyle\s*=|\son\w+\s*=/i.test(html), false);
+    assert.ok(html.includes('src="https://octopus-review.ai/logo.png"'));
+    for (const privateText of ["user-a", "user-b", "send-a", "send-b", "@", "token="]) assert.equal(html.includes(privateText), false);
+  }
   const get = await GET(request("user-a", "send-a"));
   const html = await get.text();
   assert.equal(get.status, 200); assert.equal(writes, 0);
@@ -122,7 +151,19 @@ async function route() {
   for (const privateText of ["user-a", "send-a", "@", "token="]) assert.equal(html.includes(privateText), false);
   assert.equal(get.headers.get("Cache-Control"), "no-store");
   assert.equal(get.headers.get("Referrer-Policy"), "no-referrer");
-  assert.equal((await POST(request("user-a", "send-a", "POST"))).status, 200);
+  securePage(get, html);
+  assert.ok(html.includes("<h1>Unsubscribe from Octopus tips and reminders</h1>"));
+  assert.ok(html.includes("You'll stop receiving product tips and reminder emails from Octopus. Emails about your account and your reviews aren't affected."));
+  assert.ok(html.includes('type="submit">Unsubscribe</button>'));
+  assert.equal(/<form[^>]*\baction\s*=/i.test(html), false);
+  const post = await POST(request("user-a", "send-a", "POST"));
+  assert.equal(post.status, 200);
+  const done = await post.text();
+  securePage(post, done);
+  assert.ok(done.includes("<h1>You're unsubscribed</h1>"));
+  assert.ok(done.includes("You won't receive Octopus tips and reminder emails anymore. Changed your mind? Turn Product Updates back on in your"));
+  assert.ok(done.includes(`<a href="${base}/settings/notifications">notification settings</a>.`));
+  assert.ok(done.includes(`href="${base}">Back to Octopus</a>`));
   const first = sends.get("send-a")!.unsubscribedAt;
   assert.ok(first); assert.equal(users.get("user-a"), false); assert.equal(writes, 2);
   assert.equal(sends.get("send-b")!.unsubscribedAt, null);
@@ -134,8 +175,13 @@ async function route() {
   assert.equal(users.get("user-b"), true); assert.equal(writes, 2);
   assert.equal((await POST(request("user-a", "missing", "POST"))).status, 400);
   const invalid = new Request(`${base}/api/marketing/unsubscribe?token=invalid`, { method: "POST" });
-  assert.equal((await POST(invalid)).status, 400);
-  assert.equal((await GET(invalid)).status, 400); assert.equal(writes, 2);
+  for (const response of [await POST(invalid), await GET(invalid)]) {
+    assert.equal(response.status, 400);
+    const errorPage = await response.text();
+    securePage(response, errorPage);
+    assert.ok(errorPage.includes("<p>This unsubscribe link is invalid.</p>"));
+  }
+  assert.equal(writes, 2);
   const wrongPurpose = Buffer.from(JSON.stringify({ version: 1, userId: "user-a", sendId: "send-a", purpose: "another_purpose" })).toString("base64url");
   const wrongPurposeToken = `${wrongPurpose}.${createHmac("sha256", unsubscribeKey).update(wrongPurpose).digest("base64url")}`;
   for (const token of [`${sign("user-a", "send-a")}x`, wrongPurposeToken]) {
@@ -144,13 +190,38 @@ async function route() {
     assert.equal((await GET(request)).status, 400);
   }
   assert.equal(writes, 2);
+  failReads = true;
+  try {
+    for (const response of [await GET(request("user-a", "send-a")), await POST(request("user-a", "send-a", "POST"))]) {
+      assert.equal(response.status, 503);
+      const errorPage = await response.text();
+      securePage(response, errorPage);
+      assert.ok(errorPage.includes("<p>Please try again later.</p>"));
+    }
+  } finally { failReads = false; }
+  assert.equal(writes, 2);
+  for (const url of ["not-a-url", "javascript:alert(1)", "https://preview:synthetic@example.com/path?private=example"]) {
+    process.env.BETTER_AUTH_URL = url;
+    const response = await POST(request("user-a", "send-a", "POST"));
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    securePage(response, html);
+    assert.equal(html.includes("private=example"), false);
+    assert.equal(html.includes("preview:synthetic"), false);
+    assert.equal(html.includes("javascript:"), false);
+    const expected = url.startsWith("https:") ? base : "https://octopus-review.ai";
+    assert.ok(html.includes(`href="${expected}/settings/notifications"`));
+  }
+  process.env.BETTER_AUTH_URL = base;
+  assert.equal(writes, 2);
 }
 
 async function renderer() {
   let enabled = true, available = true, optedIn = true;
+  let category = "marketing";
   mock.module("@octopus/db", () => ({ prisma: {
     emailTemplate: { findUnique: async () => available ? {
-      enabled, category: "marketing", fromName: "Synthetic", fromEmail: "synthetic@example.com",
+      enabled, category, fromName: "Synthetic", fromEmail: "synthetic@example.com",
       subject: "Hello {{firstName}}", body: "Hello {{firstName}}", buttonText: null, buttonUrl: null,
       signatureName: null, signatureTitle: null,
     } : null },
@@ -166,6 +237,11 @@ async function renderer() {
   const legacy = await render("connect-repo-reminder", { firstName: "Synthetic", appUrl: base });
   assert.ok(legacy?.html.includes("/settings/notifications"));
   optedIn = false;
+  for (const [slug, value] of [["magic-link", "transactional"], ["review-completed", "notification"]]) {
+    category = value;
+    assert.ok(await render(slug, variables, { userId: "synthetic-user" }));
+  }
+  category = "marketing";
   assert.equal(await render("connect-repo-reminder", variables, options), null); assert.equal(reasons.pop(), "opted_out");
   available = false;
   assert.equal(await render("connect-repo-reminder", variables, options), null); assert.equal(reasons.pop(), "opted_out");

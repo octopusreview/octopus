@@ -15,16 +15,19 @@ export async function sendEmail({
   to,
   subject,
   html,
+  headers,
 }: {
   to: string;
   subject: string;
   html: string;
+  headers?: Record<string, string>;
 }) {
   await transporter.sendMail({
     from: `"${process.env.EMAIL_FROM_NAME}" <${process.env.EMAIL_FROM}>`,
     to,
     subject,
     html,
+    ...(headers ? { headers } : {}),
   });
 
   // Fire-and-forget audit log for every email sent

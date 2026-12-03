@@ -200,6 +200,30 @@ FROM methods;
 
 REVOKE ALL ON octopus_analytics.organization_signup_method_v1 FROM PUBLIC;
 
+CREATE OR REPLACE VIEW octopus_analytics.reminder_emails_v1
+WITH (security_barrier = true) AS
+WITH sends AS (
+  SELECT "organizationId", reminder,
+    CASE WHEN bool_or(status = 'sent') THEN 'sent'
+      WHEN count(DISTINCT status) = 1 THEN min(status)
+      ELSE 'mixed' END AS status,
+    min("triggeredAt") AS triggered_at, min("sentAt") AS sent_at,
+    min("unsubscribedAt") AS unsubscribed_at
+  FROM public.reminder_sends GROUP BY "organizationId", reminder
+)
+SELECT 'octopus:org:' || a."organizationId" AS organization_id,
+  a.arm, a."assignedAt" AS assigned_at, r.reminder,
+  coalesce(s.status, 'not_triggered') AS status,
+  s.triggered_at, s.sent_at, s.unsubscribed_at
+FROM public.reminder_assignments a
+CROSS JOIN (VALUES ('connect_repository'::text), ('first_review'::text)) r(reminder)
+LEFT JOIN sends s ON s."organizationId" = a."organizationId" AND s.reminder = r.reminder;
+
+COMMENT ON COLUMN octopus_analytics.reminder_emails_v1.status IS
+  'not_triggered, claimed, sent, failed, held_out, skipped_opted_out, skipped_template_unavailable, expired, cancelled or mixed. Any sent recipient takes precedence; otherwise shared status or mixed.';
+REVOKE ALL ON octopus_analytics.reminder_emails_v1 FROM PUBLIC;
+GRANT SELECT ON octopus_analytics.reminder_emails_v1 TO octopus_analytics_reader;
+
 GRANT USAGE ON SCHEMA octopus_analytics TO octopus_analytics_reader;
 GRANT SELECT ON octopus_analytics.organizations_v1,
   octopus_analytics.repositories_v1, octopus_analytics.review_milestones_v1,

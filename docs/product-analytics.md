@@ -112,7 +112,7 @@ the new column into an existing PostHog source requires the operator step below.
 
 ## Restricted source dataset
 
-`scripts/analytics/access.sql` installs seven security-barrier views and a
+`scripts/analytics/access.sql` installs eight security-barrier views and a
 dedicated `octopus_analytics_reader` role in one transaction. The views export
 opaque namespaced identifiers, bounded states, timestamps and validated cash
 fields. They exclude credentials, names, emails, IPs, PR titles/URLs, source
@@ -127,6 +127,7 @@ content, full audit metadata and payment-provider objects.
 | `octopus_analytics.organization_provenance_v1` | `organization_id` | Creation provenance and creator arrival labels. |
 | `octopus_analytics.organization_signup_method_v1` | `organization_id` | Creator signup method, evidence and independent timing inference. |
 | `octopus_analytics.cash_events_v1` | `event_id` | Deduplicated observed purchases/refunds with integer minor-unit amount and currency. |
+| `octopus_analytics.reminder_emails_v1` | `(organization_id, reminder)` | Reminder experiment assignment, aggregate sending and unsubscribe observations. |
 
 `first_index_at` is NULL when no first successful index is on record. That
 can mean any of these: the repository has had no successful index yet; it
@@ -142,7 +143,7 @@ rather than selected arbitrarily. Reconcile excluded counts during ingestion.
 
 The installer refuses an existing role/schema and unsafe inherited PUBLIC
 privileges; it never changes other principals' grants. It grants SELECT only on
-these seven views, no future-object privileges. The role starts **NOLOGIN**, with
+these eight views, no future-object privileges. The role starts **NOLOGIN**, with
 no password, a two-connection limit and bounded query/idle timeouts. Read-only
 defaults supplement the actual privilege restrictions; they are not the access
 control themselves. PostgreSQL system metadata and permitted temporary objects
@@ -314,12 +315,12 @@ schema or view. It is safe to repeat. Fresh installations use `access.sql` below
    aggregates at scale. Review the SQL through the repository's normal PR gates.
 3. Apply the reviewed `access.sql` using the application's existing DB operator
    connection. Record its exact checksum and aggregate acceptance privately.
-4. Verify the seven projections and deny checks using the restricted role. Then
+4. Verify the eight projections and deny checks using the restricted role. Then
    generate a unique credential through the existing secret channel and enable
    LOGIN only for the approved connection. Never put a password in shell
    arguments, a committed file, an issue or a handover message. Do not share an
    operator credential with the analytics lead.
-5. Configure only this schema and these seven views in the existing PostHog
+5. Configure only this schema and these eight views in the existing PostHog
    project. Verify that the actual connector discovers views and can read them
    with these permissions. If it cannot, keep the source unconfigured and choose
    a separately reviewed projection/export path; do not broaden table grants.
@@ -332,7 +333,7 @@ schema or view. It is safe to repeat. Fresh installations use `access.sql` below
 
 Revoke login first with `ALTER ROLE octopus_analytics_reader NOLOGIN`, then
 terminate only that role's sessions when immediate revocation is required.
-Pause/remove its PostHog source before retiring the views. Remove only the seven
+Pause/remove its PostHog source before retiring the views. Remove only the eight
 named views, schema and principal after checking dependencies; do not use CASCADE.
 Rotation changes the dedicated credential and source config, never app DB secrets.
 
@@ -400,3 +401,96 @@ First analysis: identify the largest observed drop-off with its cohort size and
 coverage limits, propose one explanation and one testable improvement. Track a
 primary conversion metric and review-success/error guardrails. Do not attribute
 causality to the early purchase prompt before measuring it.
+### Reminder email experiment
+
+Reminders are disabled by default. They require REMINDER_EMAILS_ENABLED to be
+exactly `true` and REMINDER_EMAILS_START_AT to be an ISO instant with an explicit
+timezone. Missing or invalid start times disable the job and remove its schedule.
+The shared self-hosted check always disables reminders. Schedule reconciliation
+runs on startup independently of whether that process consumes workers; replicas
+must use consistent configuration. Disabling also stops previously queued work
+and is rechecked immediately before each SMTP dispatch.
+
+Eligible organisations have type 1, no ban or deletion timestamp, and creation
+at or after the configured start. Every eligible organisation encountered is
+assigned once with equal probability to reminded or holdout, even before a
+trigger. Both reminders share that persistent assignment.
+
+The connect reminder is due 48 hours after organisation creation only while
+there is no repository row. The first-review reminder is due 48 hours after the
+earliest retained repository row only while none of the organisation's
+repositories has any PR row. Dismissed, inactive and CLI repositories all count;
+any PR status suppresses the first-review reminder. These are retained-row
+conditions, not proof about historical connections or successful reviews.
+
+The sending window includes the trigger plus exactly 72 hours; observations
+strictly later expire. Active owners are considered individually. Expiry takes
+precedence over opt-out, then template availability. Holdouts always record
+held_out when observed due, including late observation. A reminded organisation
+with no active owner has no send row. All recipient outcomes consume the global
+user/reminder uniqueness constraint, including opt-outs, unavailable templates,
+expiry and failures.
+
+Claims commit before rendering or SMTP and are never reclaimed or deleted for
+retry. A crash can leave claimed permanently; a transport failure can mean
+acceptance is unknown. Sent means SMTP acknowledged the message, not inbox
+delivery. Final checks narrow but cannot eliminate races with unsubscribe,
+membership removal or repository/PR creation because SMTP and database state
+cannot commit atomically. A claim stopped by changed eligibility, switch or
+cancellation remains claimed without an email.
+
+Both tables cascade on organisation hard deletion. **Hard deletion removes
+deduplication history**, so an owner may subsequently receive the same reminder
+through another organisation. Soft deletion retains history. User IDs in the
+send ledger are scalars; user deletion does not turn a recipient row into a
+null-user holdout.
+
+Unsubscribe links have no expiry and bind the user, individual send and purpose
+in an HMAC signature. GET never changes preferences. A valid POST verifies the
+send belongs to the user, disables marketing email globally and records the
+first unsubscribe time on that send only. Repeated POSTs preserve the original
+timestamp. Signing-key rotation invalidates old links.
+
+`octopus_analytics.reminder_emails_v1` has two rows per assigned organisation,
+including organisations that later become ineligible. Its eight columns are
+`organization_id` (the `octopus:org:` prefix), `arm`, `assigned_at`,
+`reminder`, `status`, `triggered_at`, `sent_at`, and `unsubscribed_at`.
+It exports no user IDs, addresses, names or tokens. Timestamps retain the source
+timestamp-without-time-zone type and millisecond precision.
+
+Status is not_triggered when no send row exists, sent when any recipient row
+is sent, the shared status when all rows agree, and mixed otherwise. Each of the
+three observation timestamps is its independent earliest non-null source value.
+Unsubscribes are per-send observations even though the preference is global.
+Not_triggered describes absence of ledger evidence: it also covers no active
+owners and suppression by another organisation's global user/reminder claim.
+
+Randomisation is by organisation; deduplication is by user and reminder. Owners
+can belong to both arms and receive email through a reminded organisation while
+also owning a held-out organisation. Treat that cross-organisation exposure as
+experiment interference. Neither sending nor clicking unsubscribe establishes
+product activation or that a reminder caused an outcome.
+
+For an existing analytics installation, apply the reminder-emails migration,
+then run `scripts/analytics/update-reminder-emails.sql` using the existing
+operator workflow. It checks the schema, reader role, organisations view, both
+source tables and required projection columns, and rejects non-view target
+collisions. Repeated application preserves the view contract and removes PUBLIC
+access. Fresh installations get the same view from `access.sql`. Add the view
+to the existing source using the composite organisation/reminder key and mutable
+full-refresh semantics. Retirement drops only this view after checking consumers.
+
+Local validation uses synthetic data and intercepted SMTP. The database suite
+is opt-in and refuses non-local or non-test database URLs. Supply a disposable
+local test database through the existing DATABASE_URL mechanism, then run:
+
+```bash
+RUN_REMINDER_EMAIL_DB_TESTS=1 bun test apps/web/lib/__tests__/reminder-emails.db.test.ts
+bun test apps/web/lib/__tests__/reminder-email-config.test.ts apps/web/lib/__tests__/marketing-unsubscribe-token.test.ts apps/web/lib/__tests__/marketing-unsubscribe-route.test.ts apps/web/lib/__tests__/email-renderer.test.ts apps/web/lib/__tests__/email-send.test.ts
+bash scripts/analytics/check.sh
+```
+
+The DB harness creates and removes its own database and executes the actual
+migration there; it does not use db push as a substitute for SQL constraints.
+The analytics check uses only its cached Docker fixture and never downloads an
+image. No CI workflow or deployment setting is changed by this feature.

@@ -1,6 +1,3 @@
-BEGIN;
-SET LOCAL lock_timeout = '3s';
-
 CREATE TABLE "reminder_assignments" (
   "organizationId" TEXT NOT NULL,
   "arm" TEXT NOT NULL,
@@ -42,4 +39,3 @@ CREATE UNIQUE INDEX "reminder_sends_userId_reminder_key"
   ON "reminder_sends" ("userId", "reminder");
 CREATE UNIQUE INDEX "reminder_sends_organizationId_reminder_null_user_key"
   ON "reminder_sends" ("organizationId", "reminder") WHERE "userId" IS NULL;
-COMMIT;

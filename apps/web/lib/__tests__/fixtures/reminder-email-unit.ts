@@ -136,6 +136,9 @@ async function route() {
     assert.equal(directives.has("script-src"), false);
     assert.equal(csp.includes("'unsafe-inline'"), false);
     assert.equal(directives.get("img-src"), "https://octopus-review.ai/logo.png");
+    const images = [...html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)];
+    assert.equal(images.length, 1);
+    assert.equal(directives.get("img-src"), new URL(images[0][1]).href);
     const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)];
     assert.equal(styles.length, 1);
     const hash = createHash("sha256").update(styles[0][1]).digest("base64");

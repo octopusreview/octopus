@@ -115,6 +115,56 @@ try {
   await tick(49); assert.equal(messages.length, 1); await status("sent"); await tick(50); assert.equal(messages.length, 1);
   assert.equal((await rows())[0].triggeredAt.getTime(), at(48).getTime());
 
+  stage = "handled reminders skip trigger and recipient queries";
+  const organizationFindFirst = prisma.organization.findFirst.bind(prisma.organization);
+  const repositoryFindFirst = prisma.repository.findFirst.bind(prisma.repository);
+  const memberFindMany = prisma.organizationMember.findMany.bind(prisma.organizationMember);
+  const sendFindMany = prisma.reminderSend.findMany.bind(prisma.reminderSend);
+  const queries = { trigger: 0, repository: 0, recipients: 0, handled: 0 };
+  prisma.organization.findFirst = (async (...args: Parameters<typeof organizationFindFirst>) => {
+    if (args[0]?.select?.createdAt) queries.trigger++;
+    return organizationFindFirst(...args);
+  }) as typeof prisma.organization.findFirst;
+  prisma.repository.findFirst = (async (...args: Parameters<typeof repositoryFindFirst>) => {
+    queries.repository++; return repositoryFindFirst(...args);
+  }) as typeof prisma.repository.findFirst;
+  prisma.organizationMember.findMany = (async (...args: Parameters<typeof memberFindMany>) => {
+    queries.recipients++; return memberFindMany(...args);
+  }) as typeof prisma.organizationMember.findMany;
+  prisma.reminderSend.findMany = (async (...args: Parameters<typeof sendFindMany>) => {
+    queries.handled++; return sendFindMany(...args);
+  }) as typeof prisma.reminderSend.findMany;
+  try {
+    for (const reminder of ["connect_repository", "first_review"] as const) {
+      for (const existingStatus of ["claimed", "sent", "failed", "held_out", "skipped_opted_out", "skipped_template_unavailable", "expired", "cancelled"] as const) {
+        await reset(); await org("org-a", existingStatus === "held_out" ? "holdout" : "reminded"); await owner();
+        await owner("org-a", "user-b");
+        // Keep the other reminder suppressed so only its trigger read is allowed.
+        if (reminder === "first_review") await repo();
+        const insertHandled = async (kind: string) => db.query(
+          'INSERT INTO reminder_sends (id,"organizationId","userId",reminder,status,"triggeredAt") VALUES ($1,$2,$3,$4,$5,$6)',
+          [randomUUID(), "org-a", existingStatus === "held_out" ? null : "user-a", kind, existingStatus, at(48)],
+        );
+        await insertHandled(reminder);
+        Object.assign(queries, { trigger: 0, repository: 0, recipients: 0, handled: 0 });
+        await tick();
+        assert.deepEqual(queries, { trigger: 1, repository: 1, recipients: 0, handled: 1 });
+        assert.equal(messages.length, 0); await status(existingStatus);
+        await insertHandled(reminder === "connect_repository" ? "first_review" : "connect_repository");
+        Object.assign(queries, { trigger: 0, repository: 0, recipients: 0, handled: 0 });
+        await tick();
+        assert.deepEqual(queries, { trigger: 0, repository: 0, recipients: 0, handled: 1 });
+        assert.equal(messages.length, 0); assert.equal((await rows()).length, 2);
+        assert.ok((await rows()).every(row => row.status === existingStatus));
+      }
+    }
+  } finally {
+    prisma.organization.findFirst = organizationFindFirst;
+    prisma.repository.findFirst = repositoryFindFirst;
+    prisma.organizationMember.findMany = memberFindMany;
+    prisma.reminderSend.findMany = sendFindMany;
+  }
+
   stage = "repository rows and earliest trigger";
   for (const mode of ["normal", "dismissed", "inactive", "cli"]) {
     await reset(); await org(); await owner(); await repo("repo-a", "org-a", 0, mode); await repo("repo-b", "org-a", 20);
@@ -166,6 +216,11 @@ try {
   await reset(); await org(); await owner(); await owner("org-a", "user-admin", "admin"); await owner("org-a", "user-member", "member"); await owner("org-a", "user-removed", "owner", true);
   await tick(); assert.equal(messages.length, 1); assert.equal((await rows())[0].userId, "user-a");
   await reset(); await org(); await tick(121); assert.equal((await rows()).length, 0);
+  await reset(); await org(); await owner(); await owner("org-a", "user-b");
+  await tick(); assert.equal(messages.length, 2);
+  assert.deepEqual(new Set((await rows()).map(row => row.userId)), new Set(["user-a", "user-b"]));
+  assert.ok((await rows()).every(row => row.status === "sent"));
+  await tick(); assert.equal(messages.length, 2);
 
   stage = "concurrent sends";
   await reset(); await org(); await owner();

@@ -431,6 +431,13 @@ with no active owner has no send row. All recipient outcomes consume the global
 user/reminder uniqueness constraint, including opt-outs, unavailable templates,
 expiry, failures and cancellations.
 
+Each sweep reads both handled reminder kinds once per organisation. Any existing
+send row, including a claim or holdout, ends later processing of that reminder for
+the organisation. If a sweep stops partway through its owners, remaining owners
+are not resumed on a later tick; newly added owners are not backfilled. The
+current sweep still processes its remaining owners while enabled. Recipient
+eligibility and the trigger are rechecked before SMTP dispatch.
+
 Claims commit before rendering or SMTP and are never reclaimed or deleted for
 retry. A crash or failed final update can leave claimed permanently; a transport
 failure can mean acceptance is unknown. Sent means SMTP acknowledged the message,

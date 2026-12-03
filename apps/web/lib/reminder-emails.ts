@@ -73,13 +73,14 @@ async function finish(id: string, status: Exclude<ReminderSendStatus, "claimed" 
 
 async function processRecipient(
   organizationId: string, reminder: ReminderKind, userId: string,
+  recipients: Awaited<ReturnType<typeof getReminderOwnerRecipients>>,
   now: () => Date, signal?: AbortSignal,
 ) {
   const config = resolveReminderEmailConfig();
   if (!config || signal?.aborted) return;
   const triggeredAt = await dueTrigger(organizationId, reminder, config.startAt, now());
   if (!triggeredAt) return;
-  const recipient = (await getReminderOwnerRecipients(organizationId)).find(r => r.userId === userId);
+  const recipient = recipients.find(r => r.userId === userId);
   if (!recipient) return;
   const claim = await claimReminder({ organizationId, userId, reminder, triggeredAt, claimedAt: now() });
   if (!claim) return;
@@ -148,9 +149,13 @@ export async function runReminderEmails(options: { now?: () => Date; signal?: Ab
           where: { id: org.id, type: 1, bannedAt: null, deletedAt: null, createdAt: { gte: active.startAt } }, select: { id: true },
         })) continue;
         const arm = await ensureReminderAssignment(org.id, now());
+        const handled = new Set((await prisma.reminderSend.findMany({
+          where: { organizationId: org.id }, select: { reminder: true }, distinct: ["reminder"],
+        })).map(row => row.reminder));
         for (const reminder of Object.keys(TEMPLATES) as ReminderKind[]) {
           const current = resolveReminderEmailConfig();
           if (!current || options.signal?.aborted) return;
+          if (handled.has(reminder)) continue;
           const triggeredAt = await dueTrigger(org.id, reminder, current.startAt, now());
           if (!triggeredAt) continue;
           if (arm === "holdout") {
@@ -159,8 +164,9 @@ export async function runReminderEmails(options: { now?: () => Date; signal?: Ab
               VALUES (${randomUUID()}, ${org.id}, NULL, ${reminder}, 'held_out', ${triggeredAt.toISOString()}::timestamp, ${now().toISOString()}::timestamp)
               ON CONFLICT DO NOTHING`;
           } else {
-            for (const recipient of await getReminderOwnerRecipients(org.id)) {
-              await processRecipient(org.id, reminder, recipient.userId, now, options.signal);
+            const recipients = await getReminderOwnerRecipients(org.id);
+            for (const recipient of recipients) {
+              await processRecipient(org.id, reminder, recipient.userId, recipients, now, options.signal);
             }
           }
         }

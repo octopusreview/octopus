@@ -250,6 +250,8 @@ try {
   assert.equal((await POST(request("user-b", send.id, "POST"))).status, 400);
   assert.equal((await GET(request("user-b", send.id, "GET"))).status, 400);
   assert.equal((await POST(request("user-a", send.id, "POST"))).status, 200);
+  assert.equal((await db.query('SELECT "marketingEmailsEnabled" FROM users WHERE id=$1', ["user-a"])).rows[0].marketingEmailsEnabled, false);
+  assert.equal((await db.query('SELECT "marketingEmailsEnabled" FROM users WHERE id=$1', ["user-b"])).rows[0].marketingEmailsEnabled, true);
   const after = await rows(); const stamp = after.find(r => r.id === send.id)!.unsubscribedAt;
   assert.ok(stamp); assert.equal(after.find(r => r.id !== send.id)!.unsubscribedAt, null);
   assert.equal((await POST(request("user-a", send.id, "POST"))).status, 200);

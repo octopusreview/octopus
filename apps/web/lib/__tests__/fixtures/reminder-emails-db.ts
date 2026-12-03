@@ -172,6 +172,16 @@ try {
     await status("sent"); const send = (await rows())[0]; assert.equal(send.reminder, "first_review"); assert.equal(send.triggeredAt.getTime(), at(48).getTime());
   }
 
+  stage = "first review timing after delayed repository creation";
+  await reset(); await org(); await owner(); await repo("repo-a", "org-a", 30);
+  await tick(77); assert.equal(messages.length, 0); assert.equal((await rows()).length, 0);
+  await tick(79); await status("sent"); assert.equal(messages.length, 1);
+  const delayedReview = (await rows())[0];
+  assert.equal(delayedReview.reminder, "first_review");
+  assert.equal(delayedReview.triggeredAt.getTime(), at(78).getTime());
+  assert.equal(delayedReview.sentAt.getTime(), at(79).getTime());
+  assert.equal((await rows()).some(row => row.reminder === "connect_repository"), false);
+
   stage = "any PR suppresses";
   for (const prStatus of ["pending", "reviewing", "completed", "failed", "cancelled", "other"]) {
     await reset(); await org(); await owner(); await repo(); await repo("repo-b");
@@ -211,6 +221,22 @@ try {
   }
   await reset(); await org(); await owner(); await db.query('UPDATE users SET "marketingEmailsEnabled"=false'); await db.query("DELETE FROM email_templates");
   await tick(); await status("skipped_opted_out");
+
+  stage = "opt out after rendering before dispatch";
+  for (const firstReview of [false, true]) {
+    await reset(); await org(); await owner(); if (firstReview) await repo();
+    let rendered = false;
+    renderHook = async () => {
+      await status("claimed"); assert.equal(messages.length, 0);
+      rendered = true;
+      await db.query('UPDATE users SET "marketingEmailsEnabled"=false WHERE id=$1', ["user-a"]);
+    };
+    await tick();
+    assert.equal(rendered, true); await status("skipped_opted_out"); assert.equal(messages.length, 0);
+    const skipped = (await rows())[0];
+    assert.equal(skipped.reminder, firstReview ? "first_review" : "connect_repository");
+    assert.equal(skipped.sentAt, null);
+  }
 
   stage = "active owners";
   await reset(); await org(); await owner(); await owner("org-a", "user-admin", "admin"); await owner("org-a", "user-member", "member"); await owner("org-a", "user-removed", "owner", true);
@@ -297,6 +323,20 @@ try {
   }
   await reset(); await org(); await owner(); await db.query('UPDATE users SET "marketingEmailsEnabled"=false'); await db.query("DELETE FROM email_templates");
   await tick(121); await status("expired");
+
+  stage = "first review expiry after delayed repository creation";
+  for (const hours of [150, 150 + 1 / HOUR]) {
+    await reset(); await org(); await owner(); await repo("repo-a", "org-a", 30);
+    await tick(hours);
+    const expired = hours > 150;
+    await status(expired ? "expired" : "sent"); assert.equal(messages.length, expired ? 0 : 1);
+    const send = (await rows())[0];
+    assert.equal(send.reminder, "first_review");
+    assert.equal(send.triggeredAt.getTime(), at(78).getTime());
+    if (expired) assert.equal(send.sentAt, null);
+    else assert.equal(send.sentAt.getTime(), at(150).getTime());
+    assert.equal((await rows()).some(row => row.reminder === "connect_repository"), false);
+  }
 
   stage = "abandoned and failed claims";
   await reset(); await org(); await owner();

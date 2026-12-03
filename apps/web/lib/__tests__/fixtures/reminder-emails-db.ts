@@ -63,6 +63,7 @@ try {
     assert.equal(claim.rows[0]?.status, "claimed");
     assert.equal(message.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
     assert.ok(message.html.includes(url.replaceAll("&", "&amp;")));
+    assert.equal(message.html.includes("{{"), false);
     messages.push(message);
     await sendHook?.();
     if (failSmtp) throw new Error("Synthetic SMTP failure");
@@ -78,8 +79,8 @@ try {
     delete process.env.OCTOPUS_SELF_HOSTED;
     delete process.env.NEXT_PUBLIC_OCTOPUS_SELF_HOSTED;
     await db.query(`INSERT INTO email_templates (id,slug,name,subject,body) VALUES
-      ('template-connect','connect-repo-reminder','Synthetic connect','Hello {{firstName}}','Synthetic {{appUrl}}'),
-      ('template-review','first-review-nudge','Synthetic review','Hello {{firstName}}','Synthetic {{appUrl}}')`);
+      ('template-connect','connect-repo-reminder','Synthetic connect','Hello {{firstName}}','Hello {{firstName}}, Synthetic {{appUrl}}'),
+      ('template-review','first-review-nudge','Synthetic review','Hello {{firstName}}','Hello {{firstName}}, Synthetic {{appUrl}}')`);
   }
   async function org(id = "org-a", arm: string | null = "reminded", createdAt = start) {
     await db.query('INSERT INTO organizations (id,"createdAt") VALUES ($1,$2)', [id, createdAt]);
@@ -209,6 +210,15 @@ try {
   await db.query("UPDATE organizations SET type=2 WHERE id='type-two'; UPDATE organizations SET type=3 WHERE id='type-three'; UPDATE organizations SET \"bannedAt\"=now() WHERE id='banned'; UPDATE organizations SET \"deletedAt\"=now() WHERE id='deleted'");
   await tick(); assert.equal((await db.query("SELECT count(*)::int AS count FROM reminder_assignments")).rows[0].count, 0); assert.equal((await rows()).length, 0); assert.equal(messages.length, 0);
   await org("exact-start", null); await tick(47); assert.equal((await db.query("SELECT count(*)::int AS count FROM reminder_assignments")).rows[0].count, 1);
+
+  stage = "assigned organization banned before due tick";
+  for (const firstReview of [false, true]) {
+    await reset(); await org(); await owner(); if (firstReview) await repo();
+    await db.query('UPDATE organizations SET "bannedAt"=$1 WHERE id=$2', [at(49), "org-a"]);
+    await tick();
+    assert.equal(messages.length, 0); assert.equal((await rows()).length, 0);
+    assert.equal((await db.query("SELECT count(*)::int AS count FROM reminder_assignments")).rows[0].count, 1);
+  }
 
   stage = "disabled direct jobs";
   for (const value of [undefined, "false", "TRUE", "1"]) {

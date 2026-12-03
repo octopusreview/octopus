@@ -3,16 +3,16 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 type Payload = { version: 1; userId: string; sendId: string; purpose: "marketing_unsubscribe" };
 
-function secret(): Buffer {
+function signingKey(): Buffer {
   const value = process.env.BETTER_AUTH_SECRET;
   if (!value || value.length < 32) throw new Error("Marketing unsubscribe signing is unavailable");
-  return Buffer.from(value, "utf8");
+  return createHmac("sha256", value).update("octopus:marketing-unsubscribe:v1").digest();
 }
 
 export function signMarketingUnsubscribeToken(userId: string, sendId: string): string {
   const payload: Payload = { version: 1, userId, sendId, purpose: "marketing_unsubscribe" };
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const signature = createHmac("sha256", secret()).update(encoded).digest("base64url");
+  const signature = createHmac("sha256", signingKey()).update(encoded).digest("base64url");
   return `${encoded}.${signature}`;
 }
 
@@ -24,7 +24,7 @@ export function verifyMarketingUnsubscribeToken(token: string):
   if (parts.length !== 2 || parts.some(p => !/^[A-Za-z0-9_-]+$/.test(p))) return { ok: false };
   const [encoded, signature] = parts;
   try {
-    const expected = createHmac("sha256", secret()).update(encoded).digest();
+    const expected = createHmac("sha256", signingKey()).update(encoded).digest();
     const provided = Buffer.from(signature, "base64url");
     if (provided.toString("base64url") !== signature || provided.length !== expected.length || !timingSafeEqual(provided, expected)) return { ok: false };
     const payload: unknown = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));

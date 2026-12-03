@@ -5,6 +5,7 @@ import { createHmac, randomBytes } from "node:crypto";
 mock.module("server-only", () => ({}));
 const scenario = process.argv[2];
 const key = randomBytes(48).toString("base64url");
+const unsubscribeKey = createHmac("sha256", key).update("octopus:marketing-unsubscribe:v1").digest();
 process.env.BETTER_AUTH_SECRET = key;
 delete process.env.NEXT_PUBLIC_OCTOPUS_SELF_HOSTED;
 delete process.env.OCTOPUS_SELF_HOSTED;
@@ -16,11 +17,13 @@ async function tokens() {
   assert.deepEqual(verify(token), { ok: true, userId: "synthetic-user", sendId: "synthetic-send" });
   assert.deepEqual(verify(`${token}x`), { ok: false });
   const [encoded, signature] = token.split(".");
+  const legacySignature = createHmac("sha256", key).update(encoded).digest("base64url");
+  assert.deepEqual(verify(`${encoded}.${legacySignature}`), { ok: false });
   const changed = Buffer.from(JSON.stringify({ version: 1, userId: "other-user", sendId: "synthetic-send", purpose: "marketing_unsubscribe" })).toString("base64url");
   assert.deepEqual(verify(`${changed}.${signature}`), { ok: false });
   const signed = (payload: unknown) => {
     const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-    return `${body}.${createHmac("sha256", key).update(body).digest("base64url")}`;
+    return `${body}.${createHmac("sha256", unsubscribeKey).update(body).digest("base64url")}`;
   };
   for (const payload of [
     { version: 1, userId: "synthetic-user", sendId: "synthetic-send", purpose: "another_purpose" },
@@ -134,7 +137,7 @@ async function route() {
   assert.equal((await POST(invalid)).status, 400);
   assert.equal((await GET(invalid)).status, 400); assert.equal(writes, 2);
   const wrongPurpose = Buffer.from(JSON.stringify({ version: 1, userId: "user-a", sendId: "send-a", purpose: "another_purpose" })).toString("base64url");
-  const wrongPurposeToken = `${wrongPurpose}.${createHmac("sha256", key).update(wrongPurpose).digest("base64url")}`;
+  const wrongPurposeToken = `${wrongPurpose}.${createHmac("sha256", unsubscribeKey).update(wrongPurpose).digest("base64url")}`;
   for (const token of [`${sign("user-a", "send-a")}x`, wrongPurposeToken]) {
     const request = new Request(`${base}/api/marketing/unsubscribe?token=${token}`, { method: "POST" });
     assert.equal((await POST(request)).status, 400);

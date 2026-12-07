@@ -18,13 +18,20 @@ diff, policy-skipped assessment, failed or cancelled job does not. For v1, requi
 complete eligible-input coverage and a completed assessment; report partial
 reviews separately. Publishing a review does not prove someone viewed it.
 
-The historical baseline cannot yet calculate that definition reliably. It uses
-`first_publication_recorded_at`, labelled **publication observed**, and leaves
-`substantive_activation_at` unknown. The existing marker includes empty/skipped
-assessments and was introduced after some customers joined. A missing marker
-does not establish that no review was ever published. Never report the proxy as
-the activation rate. [#924](https://github.com/octopusreview/octopus/issues/924)
-tracks milestone repair and evidence-based backfill.
+Proposed activation v1 (status in `docs/metric-dictionary.md`) is measured
+from `octopus_analytics.review_attempt_outcomes_v1` (#1082): an organisation's
+earliest `published_at` of an attempt with kind `substantive` and outcome
+`published`, on normal PR paths. Attempts are recorded from #940's go-live on
+16 Oct 2026, so activation cohorts start on Monday 19 Oct 2026. Earlier
+organisations are outside these cohorts; their first review is "not recorded",
+never "not activated". The older measure, `first_publication_recorded_at`,
+labelled **publication observed**, includes empty/skipped assessments and was
+introduced after some customers joined. A missing value does not establish that
+no review was ever published. Never report it as the activation rate.
+`review_milestones_v1.substantive_activation_at` is always null
+(`activation_evidence` is `substantive_classification_unavailable`).
+[#924](https://github.com/octopusreview/octopus/issues/924) tracks milestone
+repair and evidence-based backfill.
 
 ## First dashboard
 
@@ -37,7 +44,7 @@ tracks milestone repair and evidence-based backfill.
 | Time to publication, observed | Median and p90 hours from organisation creation, among organisations with an observed publication; not a statistic for non-converters. |
 | Paid, observed | At least one retained, validated positive cash purchase event at or after organisation creation and before the observation cutoff, deduplicated by canonical event ID. Credit grants, coupons and opening checkout do not count. |
 | Payment order | Earliest observed purchase before versus at/after earliest observed publication, for organisations with both. Paid organisations without a publication remain outside these two counts. Payment is not forced to be the last step in a linear funnel. |
-| Activated-to-paid, target | Once strict activation is available, first positive payment within 30 days after activation, among organisations with no earlier payment and a full 30-day observation window. Already-paid organisations are a separate segment. |
+| Activated-to-paid, target | Using activation from `review_attempt_outcomes_v1`, first positive payment within 30 days after activation, among organisations with no earlier payment and a full 30-day observation window. Already-paid organisations are a separate segment. |
 | Paid retention, target | Distinct paying organisations with a substantive published review in each complete 7-day period after first payment, divided by the paid cohort old enough to reach that period. Rereviews are activity, not new activations. |
 
 The provisional cohort still needs internal/test/seeded-account exclusions and
@@ -123,7 +130,7 @@ content, full audit metadata and payment-provider objects.
 | `octopus_analytics.organizations_v1` | `organization_id` | Organisation cohort and current eligibility flags. |
 | `octopus_analytics.repositories_v1` | `repository_id` | Provider, repository setup, latest index state and `first_index_at`. |
 | `octopus_analytics.review_attempt_outcomes_v1` | `(pull_request_id, request_version)` | Retained review-attempt outcomes, classification, timestamps and try count. |
-| `octopus_analytics.review_milestones_v1` | `pull_request_id` | First recorded PR/publication; strict activation explicitly unknown. |
+| `octopus_analytics.review_milestones_v1` | `pull_request_id` | First recorded PR/publication; strict activation always null here (use `review_attempt_outcomes_v1`). |
 | `octopus_analytics.organization_provenance_v1` | `organization_id` | Creation provenance and creator arrival labels. |
 | `octopus_analytics.organization_signup_method_v1` | `organization_id` | Creator signup method, evidence and independent timing inference. |
 | `octopus_analytics.cash_events_v1` | `event_id` | Deduplicated observed purchases/refunds with integer minor-unit amount and currency. |

@@ -57,7 +57,7 @@ The cohort behind every group A rate: standard organisations, not banned, not de
 | Merged into another organisation | Excluded as deleted | Excluded as merged (needs a merge marker) |
 | Demo seed, internal, test fixtures | Included | Excluded (internal list kept privately) |
 | Never had a member | Included | Excluded |
-| Several organisations, one owner | Each counted | Each counted (main rate). Also show the rate with only each creator's first organisation, from #938's release on, to see how much second organisations affect it (needs the creation provenance view PR) |
+| Several organisations, one owner | Each counted | Each counted (main rate). Also show the rate with only each creator's first organisation, from #938's release on, to see how much second organisations affect it (from `organization_provenance_v1`, #1017) |
 | Community, banned | Excluded | Unchanged, counts reported separately |
 | High risk score | Included | Unchanged until banned |
 
@@ -144,7 +144,7 @@ How fast organisations that do connect a repository get there. Always shown besi
 
 ## Publication observed, and within 14 days
 
-The closest thing to activation we can measure today: an organisation's first review recorded as published. It's a proxy, never reported as the activation rate.
+An organisation's first review recorded as published. It covers cohorts from 21 Sep 2026, before activation was recorded, but it's a proxy and is never reported as the activation rate.
 
 | Field | Content |
 | --- | --- |
@@ -238,26 +238,26 @@ A breakdown, not a rate: which code host an organisation connects first. Used to
 
 - **Several providers.** Only the first counts. *Example (invented organisation): Kestrel Labs connects a GitLab repository on day 1 and a GitHub one on day 3. First provider: GitLab.*
 - **No repository.** Not in this breakdown at all, rather than "unknown provider". *Example (invented organisation): Fernhill Software never connects a repository, so it doesn't appear.*
-- **Provider isn't sign-up method.** Where the repository lives says nothing about how the person signed up; that's a separate entry (waiting on #948). *Example: Lena signs up with Google and connects a GitHub repository: provider GitHub, sign-up method Google.*
+- **Provider isn't sign-up method.** Where the repository lives says nothing about how the person signed up; that's a separate measure, queryable in `organization_signup_method_v1` (#948). *Example: Lena signs up with Google and connects a GitHub repository: provider GitHub, sign-up method Google.*
 
 ## Activation
 
-The first time Octopus successfully publishes a real review on one of an organisation's pull requests. It can't be measured yet. Until then, "Publication observed" is the closest proxy and is never reported as activation.
+The first time Octopus successfully publishes a real review on one of an organisation's pull requests. It's measured from the review outcome view, `review_attempt_outcomes_v1` (#1082). "Publication observed" is a different measure and is never reported as activation.
 
 | Field | Content |
 | --- | --- |
-| Name, version, status | `activation`, v1 proposed, waiting |
+| Name, version, status | `activation`, v1 proposed, provisional |
 | Question | What share of new customer organisations get a first real review published? |
 | Grain | One row per organisation |
 | Definition | The organisation's first review attempt with kind `substantive` and outcome `published`, on normal PR paths (GitHub, GitLab, Bitbucket, Forgejo). Substantive means coverage complete and assessment completed; zero findings are allowed. |
-| Denominator | Eligible organisations created from #940's release and at least 7 (or 30) days before the cutoff |
+| Denominator | Eligible organisations created from Mon 19 Oct 2026 (the first full Monday week after #940 went live) and at least 7 (or 30) days before the cutoff |
 | Numerator | Of those, organisations activated before creation + 7 days (or 30) |
-| Time fields | `organizations_v1.created_at`; the attempt's published time, through the planned review outcome view |
+| Time fields | `organizations_v1.created_at`; `review_attempt_outcomes_v1.published_at` of the first attempt with kind `substantive` and outcome `published` |
 | Exclusions | As in "Eligible organisation" |
 | Reported beside it | The shares of partial, uncertain and unresolved attempts. Unresolved means no outcome 24 hours after the first try. |
 | Unknown and limits | A pull request with no record is "not recorded", never "not activated" or "unresolved". Recording is best effort, so a failed write can leave no record. GitHub Action, local CLI and community reviews aren't normal PR paths, so they don't activate an organisation. Publishing doesn't prove anyone read the review. A merge leaves activation with the old organisation. |
-| Coverage | From the day #940 is live (merged 16 Oct; release date to confirm). Older cohorts are "not recorded". |
-| Reference | None yet; waits for the review outcome view PR |
+| Coverage | From #940's go-live on 16 Oct 2026; cohorts start on Mon 19 Oct 2026, the first full Monday week after it. Older cohorts are "not recorded". |
+| Reference | No query file yet. The view and its columns are described in `docs/product-analytics.md`. |
 
 **Awkward cases**
 
@@ -269,11 +269,11 @@ The first time Octopus successfully publishes a real review on one of an organis
 - **Admin retry.** Can activate an organisation, because the review really was published. *Example: an admin retries Kestrel Labs's failed review, and it publishes on 4 Oct: activated on 4 Oct.*
 - **Invited member.** Adds no organisation. *Example: Tom joins Kestrel Labs by invitation: nothing changes.*
 - **Pays before the first review.** Activation doesn't depend on payment. *Example: Kestrel Labs pays on 1 Oct and gets its first real review on 3 Oct: activated on 3 Oct.*
-- **Created before #940's release.** Not recorded, not "not activated". *Example (invented organisation): Fernhill Software was created before recording began, so its first real review may have left no record.*
+- **Created before Mon 19 Oct 2026.** Outside the activation cohorts. Before #940's go-live a first review may have left no record, so it's "not recorded", never "not activated". *Example (invented organisation): Fernhill Software was created before recording began, so its first real review may have left no record.*
 
 ## Planned entries
 
-Listed so the dictionary shows what's coming and what each one waits for. Each gets a full entry once its data is queryable. Activation already has one, so it can be agreed before its data arrives. The steps between sign-up and payment don't have to happen in a fixed order.
+Listed so the dictionary shows what's coming and what each one waits for. Each gets a full entry once its data is queryable and the entry has been written. The steps between sign-up and payment don't have to happen in a fixed order.
 
 | Entry | Status | Waits for |
 | --- | --- | --- |
@@ -281,11 +281,10 @@ Listed so the dictionary shows what's coming and what each one waits for. Each g
 | Repository enabled for automatic reviews | Waiting | A tracking event (#925). Only the current setting is visible today, with no date. New repositories are usually switched on when imported, so today this is close to repository connected. |
 | Review requested (first pull request received) | Waiting | Agreement to use a stand-in, or a tracking event (#925). Stand-in available now: when Octopus first stored a pull request for the organisation (`first_pr_recorded_at`). |
 | First successful index | Waiting | #939's script on production, which adds the first index date to the repositories view. Recorded from 15 Oct; empty means "not recorded", never "never indexed". |
-| Sign-up method | Waiting | #948's review and merge, its script on production, then the view added in PostHog |
-| Creation provenance, including a creator's first organisation | Waiting | The creation provenance view PR. Recorded from #938's release (merged 16 Oct, live by 20 Oct; exact date to confirm). |
-| Activation v1 (first substantive published review), with the shares of partial, uncertain and unresolved | Waiting | Confirmation that #940's table exists on production, then the review outcome view PR. Definition in the entry above. |
-| Cancellations | Waiting | The cancellation PR, its release and migration, then the review outcome view |
-| External review activity by source | Waiting | #952's release and migration, then its view PR |
+| Sign-up method | Provisional | A full entry in this dictionary. Queryable now in `organization_signup_method_v1` (#948). |
+| Creation provenance, including a creator's first organisation | Provisional | A full entry in this dictionary. Queryable now in `organization_provenance_v1` (#1017). Recorded from #938's release, live from 17 Oct 2026 at the latest. |
+| Cancellations | Waiting | The cancellation PR, its release and migration, then `cancelled` and its time added to `review_attempt_outcomes_v1` |
+| External review activity by source | Waiting | The view PR (#1103), then its script on production and the view added in PostHog. Recorded from the day #952 went live. |
 | Review viewed | Target | A tracking event (#925), only where a view can really be measured, such as a page in the Octopus app. Reviews read on GitHub, GitLab or Bitbucket can't be seen, so they count as "unknown", never as "not viewed". *Example: a Kestrel Labs developer reads its review on GitHub. Octopus can't see this, so the view is unknown.* |
 | Activated to paid within 30 days | Target | Activation v1, plus 30 days of observation after it. **Definition:** of the organisations activated, the share whose first payment comes within 30 days after activation. Only organisations with no earlier payment and a full 30 days observed; organisations that paid first are a separate group. *Example: Kestrel Labs is activated on 3 Oct and pays on 20 Oct, 17 days later: paid within 30 days. Example: an organisation activated on 25 Oct has had only 15 days by 9 Nov, so it's left out until its 30 days are over.* |
 | Paid retention | Target | Activation v1 and enough paying organisations to measure. **Definition:** for each complete 7-day period after the first payment, the paying organisations with a substantive published review in that period, divided by the paying organisations old enough to reach it. Week 1 is the first 7 days after the first payment. Re-reviews count as activity, not as new activations. *Example: Kestrel Labs first pays on 1 Oct, so its week 2 is 8 to 14 Oct; a real review on 9 Oct makes it active in week 2. Example: if 10 paying organisations have reached week 2 and 6 are active, week 2 retention is 6 / 10 = 60%.* |

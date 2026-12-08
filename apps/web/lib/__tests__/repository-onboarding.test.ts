@@ -25,7 +25,7 @@ it("separates repository access, webhook configuration and automatic preparation
   expect(getOnboardingRepositoryUrl("forgejo", "team/project", "https://secret@forge.internal")).toBeNull();
 });
 
-it("renders the actual dashboard journey with scoped review evidence", async () => {
+it("renders the actual dashboard journey with scoped review evidence and the deferred welcome-credit hint", async () => {
   const child = Bun.spawn([process.execPath, new URL("./fixtures/onboarding-dashboard-harness.tsx", import.meta.url).pathname], {
     cwd: new URL("../../", import.meta.url).pathname, stdout: "pipe", stderr: "pipe",
   });

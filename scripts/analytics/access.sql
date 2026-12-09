@@ -90,6 +90,46 @@ FROM public.review_attempt_outcomes;
 
 REVOKE ALL ON octopus_analytics.review_attempt_outcomes_v1 FROM PUBLIC;
 
+CREATE VIEW octopus_analytics.github_connection_steps_v1
+WITH (security_barrier = true) AS
+WITH parsed AS (
+  SELECT a.id, a."organizationId", a.action, a."createdAt",
+    -- json can contain values jsonb rejects; keep every conversion inside CASE.
+    CASE WHEN a.metadata::text IS JSON OBJECT AND pg_input_is_valid(a.metadata::text, 'jsonb')
+      THEN a.metadata::text::jsonb ELSE '{}'::jsonb END AS m
+  FROM public.audit_logs a
+  JOIN public.organizations o ON o.id = a."organizationId"
+  WHERE a.action IN ('integration.install_started','integration.install_failed','integration.connected')
+)
+SELECT 'octopus:audit:' || id AS audit_entry_id,
+  'octopus:org:' || "organizationId" AS organization_id,
+  CASE WHEN action = 'integration.install_started' THEN 'started'
+    WHEN action = 'integration.connected' THEN 'connected'
+    WHEN m->>'reason' = 'installation_pending_approval' THEN 'pending_approval'
+    ELSE 'failed' END AS step,
+  CASE WHEN action <> 'integration.install_failed' THEN 'none'
+    WHEN m->>'reason' IN (
+      'installation_pending_approval','github_authorization_denied','installation_already_bound','not_a_member',
+      'invalid_state_malformed','invalid_state_bad_signature','invalid_state_expired',
+      'state_user_mismatch','state_browser_mismatch','replay_detected','state_store_unavailable',
+      'github_verification_not_configured','github_authorization_failed','installation_not_accessible',
+      'invalid_installation_id','no_org_selected') THEN m->>'reason'
+    WHEN m->>'reason' IS NULL THEN 'not_recorded'
+    ELSE 'other' END AS reason,
+  CASE WHEN action <> 'integration.install_failed' OR m->>'githubError' IS NULL THEN 'none'
+    WHEN m->>'githubError' = 'access_denied' THEN 'access_denied'
+    ELSE 'other' END AS github_error,
+  CASE WHEN action <> 'integration.install_started' THEN 'not_applicable'
+    WHEN m->>'returnTo' = '/dashboard' THEN 'dashboard'
+    WHEN m->>'returnTo' = '/repositories' THEN 'repositories'
+    WHEN m->>'returnTo' = '/settings/integrations' THEN 'settings_integrations'
+    WHEN m->>'returnTo' IS NULL THEN 'not_recorded'
+    ELSE 'other' END AS start_page,
+  "createdAt" AS recorded_at
+FROM parsed WHERE m->>'provider' = 'github';
+
+REVOKE ALL ON octopus_analytics.github_connection_steps_v1 FROM PUBLIC;
+
 CREATE VIEW octopus_analytics.cash_events_v1 WITH (security_barrier = true) AS
 WITH parsed AS (
   SELECT "organizationId", CASE WHEN payload IS JSON OBJECT AND pg_input_is_valid(payload, 'jsonb')
@@ -205,6 +245,7 @@ GRANT SELECT ON octopus_analytics.organizations_v1,
   octopus_analytics.repositories_v1, octopus_analytics.review_milestones_v1,
   octopus_analytics.cash_events_v1, octopus_analytics.organization_provenance_v1,
   octopus_analytics.organization_signup_method_v1,
-  octopus_analytics.review_attempt_outcomes_v1 TO octopus_analytics_reader;
+  octopus_analytics.review_attempt_outcomes_v1,
+  octopus_analytics.github_connection_steps_v1 TO octopus_analytics_reader;
 -- No future-object grants, source-table grants, password or LOGIN here.
 COMMIT;

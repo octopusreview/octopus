@@ -112,7 +112,7 @@ the new column into an existing PostHog source requires the operator step below.
 
 ## Restricted source dataset
 
-`scripts/analytics/access.sql` installs seven security-barrier views and a
+`scripts/analytics/access.sql` installs eight security-barrier views and a
 dedicated `octopus_analytics_reader` role in one transaction. The views export
 opaque namespaced identifiers, bounded states, timestamps and validated cash
 fields. They exclude credentials, names, emails, IPs, PR titles/URLs, source
@@ -123,6 +123,7 @@ content, full audit metadata and payment-provider objects.
 | `octopus_analytics.organizations_v1` | `organization_id` | Organisation cohort and current eligibility flags. |
 | `octopus_analytics.repositories_v1` | `repository_id` | Provider, repository setup, latest index state and `first_index_at`. |
 | `octopus_analytics.review_attempt_outcomes_v1` | `(pull_request_id, request_version)` | Retained review-attempt outcomes, classification, timestamps and try count. |
+| `octopus_analytics.github_connection_steps_v1` | `audit_entry_id` | Retained GitHub App connection steps and bounded diagnostic labels. |
 | `octopus_analytics.review_milestones_v1` | `pull_request_id` | First recorded PR/publication; strict activation explicitly unknown. |
 | `octopus_analytics.organization_provenance_v1` | `organization_id` | Creation provenance and creator arrival labels. |
 | `octopus_analytics.organization_signup_method_v1` | `organization_id` | Creator signup method, evidence and independent timing inference. |
@@ -142,7 +143,7 @@ rather than selected arbitrarily. Reconcile excluded counts during ingestion.
 
 The installer refuses an existing role/schema and unsafe inherited PUBLIC
 privileges; it never changes other principals' grants. It grants SELECT only on
-these seven views, no future-object privileges. The role starts **NOLOGIN**, with
+these eight views, no future-object privileges. The role starts **NOLOGIN**, with
 no password, a two-connection limit and bounded query/idle timeouts. Read-only
 defaults supplement the actual privilege restrictions; they are not the access
 control themselves. PostgreSQL system metadata and permitted temporary objects
@@ -178,6 +179,81 @@ effort, so a failed write can leave no row or no outcome. Rows exist only from
 #940's release; earlier periods are “not recorded”, never zero. A user's cancel
 writes nothing to this table today. Recovery: drop only
 `octopus_analytics.review_attempt_outcomes_v1`; nothing else changes.
+
+### GitHub connection steps
+
+`github_connection_steps_v1` has one row per retained GitHub connection audit
+entry whose organisation still exists in `public.organizations`, including
+soft-deleted, banned and nonstandard organisations. It selects only
+`integration.install_started`, `integration.install_failed` and
+`integration.connected` entries with metadata provider exactly `github`.
+Jira and Linear also write `integration.connected` and are excluded. Metadata
+must be a JSON object representable as JSONB; other values are excluded without
+a conversion error, whether the source column uses JSON or JSONB.
+
+The seven columns, in order, are:
+
+| Column | Values / format |
+| --- | --- |
+| `audit_entry_id` | `octopus:audit:` followed by the stored audit ID. |
+| `organization_id` | `octopus:org:` followed by the stored organisation ID. |
+| `step` | `started`, `pending_approval`, `failed`, `connected`. |
+| `reason` | The 16 allowlisted reasons below; `none` on started/connected entries; `not_recorded` for a missing or JSON-null failure reason; `other` for anything else. |
+| `github_error` | On failed/pending entries: `access_denied`, `other` for any other non-null value, or `none` for missing/JSON-null. Always `none` on started/connected entries. |
+| `start_page` | On started entries: `dashboard`, `repositories`, `settings_integrations`, `other`, `not_recorded`. Always `not_applicable` on other steps. |
+| `recorded_at` | The audit entry's `createdAt`, preserving its source timestamp type and value. |
+
+The two ID columns are prefixed stored IDs and remain linkable identifiers. The
+four classification columns are fixed labels. Actor IDs/emails, IP addresses,
+user agents, target fields, installation IDs and raw metadata are not exported.
+
+The reason allowlist is `installation_pending_approval`,
+`github_authorization_denied`, `installation_already_bound`, `not_a_member`,
+`invalid_state_malformed`, `invalid_state_bad_signature`, `invalid_state_expired`,
+`state_user_mismatch`, `state_browser_mismatch`, `replay_detected`,
+`state_store_unavailable`, `github_verification_not_configured`,
+`github_authorization_failed`, `installation_not_accessible`,
+`invalid_installation_id` and `no_org_selected`. An install-failed entry with
+`installation_pending_approval` becomes step `pending_approval`; other failures
+become `failed`. This is the recorded signal when GitHub returns no installation
+ID, not a verified approval status: the callback does not require
+`setup_action=request` to record it.
+
+Start-page labels match `/dashboard`, `/repositories` and
+`/settings/integrations` exactly. Other paths, including paths with a query
+string, become `other`; missing/JSON-null stored values become `not_recorded`.
+`settings_integrations` also covers missing or invalid return paths: the app
+replaces them with `/settings/integrations` before saving. `not_recorded` is
+therefore defensive handling, not the normal result of omitting the parameter.
+
+Coverage and interpretation limits:
+
+- GitHub App installation only. Logging in with GitHub writes none of these
+  connection-step entries. GitLab, Bitbucket and Forgejo have no corresponding
+  connection-step audit writers today.
+- Audit writes are best effort. A missing row means not recorded, not a confirmed
+  absence of an attempt; field label `not_recorded` does not represent a missing row.
+- There is no attempt ID. Organisation and time order can only heuristically
+  associate starts with results; repeated clicks produce repeated started rows.
+- A later owner approval writes no connection-step entry, although GitHub's
+  installation webhook can still trigger a repository sync and discovery audit.
+- `not_a_member` can name an existing organisation the person does not belong to.
+  NULL and unknown organisation IDs are excluded by the join. In current writers,
+  `no_org_selected` and `invalid_state_*` have NULL organisation IDs, so these
+  failures cannot be counted through this view despite being allowlisted.
+- `connected` is written even when the first repository sync failed. Repository
+  rows show what was imported; this step alone does not establish a successful import.
+- Audit retention defaults to 365 days. Deletion depends on the enabled daily
+  worker, valid configuration and successful execution; legal-hold categories are
+  retained. Hard-deleted organisations drop out through the join. An organisation
+  merge moves audit rows to the surviving organisation, changing their projected ID.
+- Code history adds pending-approval logging in `72cf3dd` (4 Sep 2026) and replay-store
+  retries in `96cd5d4` (13 Nov 2026). Retries can avoid transient
+  `state_store_unavailable` failures. Production rollout dates, historical coverage
+  and a measured reduction in failures are not confirmed by these commit dates.
+
+No historical backfill or new application logging is introduced. Recovery: after
+checking dependencies, drop only `octopus_analytics.github_connection_steps_v1`.
 
 ### Organisation creation provenance
 
@@ -274,6 +350,18 @@ must apply the application migrations before `access.sql`, which installs the
 same view definition and grants. Neither `generationAttempts` nor
 `resultArchiveId` is a prerequisite.
 
+For the GitHub connection steps view on an existing installation, run
+`scripts/analytics/update-github-connection-steps.sql` through the existing
+operator connection, then add `octopus_analytics.github_connection_steps_v1` as
+a new table in the PostHog source. The update checks the analytics schema, reader
+role, `organizations_v1`, `public.audit_logs` and its `id`, `organizationId`,
+`action`, `metadata` and `createdAt` columns, and refuses a target name occupied
+by a non-view. It is safe to repeat and preserves the view identity, owner,
+reader grant and security barrier while removing PUBLIC view grants. No new
+migration is needed; fresh installations get the same definition and grant from
+`access.sql`. This does not automatically configure PostHog ingestion. Use the
+bounded full refresh and deletion reconciliation described below.
+
 For the provenance view on an existing installation, run
 `scripts/analytics/update-organization-provenance.sql` once through the existing
 operator connection, then add `octopus_analytics.organization_provenance_v1` to
@@ -309,17 +397,18 @@ schema or view. It is safe to repeat. Fresh installations use `access.sql` below
    Without Docker, use `ANALYTICS_TEST_BACKEND=local bash scripts/analytics/check.sh`
    with PostgreSQL 17 or newer tools on PATH. This creates and removes a disposable
    socket-only cluster; it never reuses a server or accepts a connection URL.
-   It checks outcomes, provenance and signup-method feature suites, including their
-   separate scale plans, plus privileges, cash validation and synthetic funnel
-   aggregates at scale. Review the SQL through the repository's normal PR gates.
+   It checks outcomes, GitHub connection steps, provenance and signup-method
+   feature suites, including their separate scale plans, plus privileges, cash
+   validation and synthetic funnel aggregates at scale. Review the SQL through
+   the repository's normal PR gates.
 3. Apply the reviewed `access.sql` using the application's existing DB operator
    connection. Record its exact checksum and aggregate acceptance privately.
-4. Verify the seven projections and deny checks using the restricted role. Then
+4. Verify the eight projections and deny checks using the restricted role. Then
    generate a unique credential through the existing secret channel and enable
    LOGIN only for the approved connection. Never put a password in shell
    arguments, a committed file, an issue or a handover message. Do not share an
    operator credential with the analytics lead.
-5. Configure only this schema and these seven views in the existing PostHog
+5. Configure only this schema and these eight views in the existing PostHog
    project. Verify that the actual connector discovers views and can read them
    with these permissions. If it cannot, keep the source unconfigured and choose
    a separately reviewed projection/export path; do not broaden table grants.
@@ -332,7 +421,7 @@ schema or view. It is safe to repeat. Fresh installations use `access.sql` below
 
 Revoke login first with `ALTER ROLE octopus_analytics_reader NOLOGIN`, then
 terminate only that role's sessions when immediate revocation is required.
-Pause/remove its PostHog source before retiring the views. Remove only the seven
+Pause/remove its PostHog source before retiring the views. Remove only the eight
 named views, schema and principal after checking dependencies; do not use CASCADE.
 Rotation changes the dedicated credential and source config, never app DB secrets.
 

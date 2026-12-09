@@ -225,6 +225,11 @@ string, become `other`; missing/JSON-null stored values become `not_recorded`.
 `settings_integrations` also covers missing or invalid return paths: the app
 replaces them with `/settings/integrations` before saving. `not_recorded` is
 therefore defensive handling, not the normal result of omitting the parameter.
+Known sources: `settings_integrations` also covers installs started on GitHub or
+the GitHub Marketplace (the callback sends them through the install route with
+that return path); `repositories` includes the CLI connect flow; `other` includes
+the repository connection-recovery link ("Check GitHub access"), which returns to
+`/repositories?repo=<id>`.
 
 Coverage and interpretation limits:
 
@@ -233,10 +238,16 @@ Coverage and interpretation limits:
   connection-step audit writers today.
 - Audit writes are best effort. A missing row means not recorded, not a confirmed
   absence of an attempt; field label `not_recorded` does not represent a missing row.
+- Some paths write no row: a click before login (the user is sent to log in
+  first), `github_app_not_configured`, and the callback's `session_required`.
+  If state signing fails (for example a missing state secret), a `started` row
+  has no later outcome.
 - There is no attempt ID. Organisation and time order can only heuristically
   associate starts with results; repeated clicks produce repeated started rows.
-- A later owner approval writes no connection-step entry, although GitHub's
-  installation webhook can still trigger a repository sync and discovery audit.
+- A later owner approval writes no connection-step entry and does not bind the
+  installation: GitHub's installation webhook finds no organisation for it, so no
+  sync runs. The organisation must run the connect flow again, which then records
+  `started` and `connected` or `failed`.
 - `not_a_member` can name an existing organisation the person does not belong to.
   NULL and unknown organisation IDs are excluded by the join. In current writers,
   `no_org_selected` and `invalid_state_*` have NULL organisation IDs, so these
@@ -247,13 +258,21 @@ Coverage and interpretation limits:
   worker, valid configuration and successful execution; legal-hold categories are
   retained. Hard-deleted organisations drop out through the join. An organisation
   merge moves audit rows to the surviving organisation, changing their projected ID.
-- Code history adds pending-approval logging in `72cf3dd` (4 Sep 2026) and replay-store
-  retries in `96cd5d4` (13 Nov 2026). Retries can avoid transient
-  `state_store_unavailable` failures. Production rollout dates, historical coverage
-  and a measured reduction in failures are not confirmed by these commit dates.
+- Connection-step entries exist only from `4b69998` (20 Aug 2026). Until `72cf3dd`
+  (4 Sep 2026), callback failures were written without an organisation ID, so the
+  view shows no failures for that period. `72cf3dd` added the organisation ID on
+  callback failures, `githubError`, pending-approval logging and the install
+  route's `no_org_selected` and `not_a_member` entries. `96cd5d4` (13 Nov 2026)
+  adds replay-store retries, which can avoid transient `state_store_unavailable`
+  failures. Periods before an entry type was written are not recorded, never zero.
+  Production rollout dates, historical coverage and a measured reduction in
+  failures are not confirmed by these commit dates.
 
 No historical backfill or new application logging is introduced. Recovery: after
 checking dependencies, drop only `octopus_analytics.github_connection_steps_v1`.
+While the view exists, a migration that changes the type of, or drops, the
+`audit_logs` columns `id`, `organizationId`, `action`, `metadata` or `createdAt`
+fails until the view is dropped, as for the other analytics views.
 
 ### Organisation creation provenance
 

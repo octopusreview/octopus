@@ -70,6 +70,14 @@ CREATE TABLE "review_attempt_outcomes" (
 CREATE INDEX "review_attempt_outcomes_organizationId_publishedAt_idx" ON "review_attempt_outcomes"("organizationId", "publishedAt");
 ALTER TABLE "review_attempt_outcomes" ADD COLUMN "generationAttempts" INTEGER NOT NULL DEFAULT 0;
 CREATE TABLE marketing_conversions ("organizationId" text,environment text,status text,kind text,payload text);
+-- Prisma declares Json/DateTime without native annotations; exercise JSON and
+-- JSONB explicitly instead of assuming the deployed audit table's SQL types.
+CREATE TABLE audit_logs (
+  id text PRIMARY KEY, action text NOT NULL, category text NOT NULL DEFAULT 'system',
+  "actorId" text, "actorEmail" text, "targetType" text, "targetId" text,
+  "organizationId" text, metadata json NOT NULL DEFAULT '{}', "ipAddress" text,
+  "userAgent" text, "createdAt" timestamp(3) NOT NULL DEFAULT now()
+);
 INSERT INTO organizations (id,"createdAt",type,"bannedAt","deletedAt","anthropicApiKey") VALUES ('one','2026-09-01',1,null,null,'DO-NOT-EXPORT'),('banned','2026-09-01',1,now(),null,'PRIVATE');
 INSERT INTO repositories VALUES ('repo','one','github','2026-09-02',true,true,'indexed','2026-09-09','2026-09-09');
 INSERT INTO pull_requests VALUES ('pr','repo','2026-09-03','2026-09-04','completed','private source content');
@@ -975,4 +983,330 @@ PYTEST
 psql_fixture <<'SQL'
 REVOKE SELECT ON outcome_cases FROM octopus_analytics_reader;
 DROP TABLE outcome_cases,outcomes_fresh,outcomes_previous,outcomes_baseline,outcomes_source_baseline;
+SQL
+
+# GitHub connection cases use synthetic inputs and independent expected labels.
+psql_fixture <<'SQL'
+CREATE TABLE github_connection_cases (
+  name text PRIMARY KEY, organization_id text DEFAULT 'one',
+  action text NOT NULL DEFAULT 'integration.install_failed',
+  metadata json NOT NULL DEFAULT '{"provider":"github"}',
+  expected_step text DEFAULT 'failed', expected_reason text DEFAULT 'not_recorded',
+  expected_error text NOT NULL DEFAULT 'none', expected_page text NOT NULL DEFAULT 'not_applicable'
+);
+INSERT INTO github_connection_cases
+  (name,action,metadata,expected_step,expected_reason,expected_page) VALUES
+  ('github_started_mapping','integration.install_started','{"provider":"github","returnTo":"/dashboard"}','started','none','dashboard'),
+  ('github_connected_mapping','integration.connected','{"provider":"github"}','connected','none','not_applicable'),
+  ('github_failed_mapping','integration.install_failed','{"provider":"github","reason":"github_authorization_failed"}','failed','github_authorization_failed','not_applicable'),
+  ('github_pending_approval_mapping','integration.install_failed','{"provider":"github","reason":"installation_pending_approval"}','pending_approval','installation_pending_approval','not_applicable');
+INSERT INTO github_connection_cases (name,metadata,expected_step,expected_reason)
+SELECT 'github_reason_allowlist['||reason||']', json_build_object('provider','github','reason',reason),
+  CASE WHEN reason='installation_pending_approval' THEN 'pending_approval' ELSE 'failed' END, reason
+FROM (VALUES ('installation_pending_approval'),('github_authorization_denied'),('installation_already_bound'),
+  ('not_a_member'),('invalid_state_malformed'),('invalid_state_bad_signature'),('invalid_state_expired'),
+  ('state_user_mismatch'),('state_browser_mismatch'),('replay_detected'),('state_store_unavailable'),
+  ('github_verification_not_configured'),('github_authorization_failed'),('installation_not_accessible'),
+  ('invalid_installation_id'),('no_org_selected')) r(reason);
+INSERT INTO github_connection_cases (name,metadata) VALUES
+  ('github_reason_not_recorded[missing]','{"provider":"github"}'),
+  ('github_reason_not_recorded[json_null]','{"provider":"github","reason":null}');
+INSERT INTO github_connection_cases (name,metadata,expected_reason)
+SELECT 'github_reason_other['||label||']',
+  json_build_object('provider','github','reason',value), 'other'
+FROM (VALUES ('empty','""'::json),('unknown','"synthetic-unknown"'),('number','7'),
+  ('boolean','true'),('object','{}'),('array','[]')) r(label,value);
+INSERT INTO github_connection_cases
+  (name,action,metadata,expected_step,expected_reason,expected_page) VALUES
+  ('github_nonfailed_metadata_ignored[started]','integration.install_started',
+    '{"provider":"github","reason":"installation_pending_approval","githubError":"access_denied","returnTo":"/dashboard"}','started','none','dashboard'),
+  ('github_nonfailed_metadata_ignored[connected]','integration.connected',
+    '{"provider":"github","reason":"installation_pending_approval","githubError":"access_denied","returnTo":"/dashboard"}','connected','none','not_applicable');
+INSERT INTO github_connection_cases (name,metadata,expected_error)
+SELECT 'github_error_mapping['||label||']',json_build_object('provider','github','githubError',value),expected
+FROM (VALUES ('access_denied','access_denied'::text,'access_denied'),('unknown','synthetic-unknown','other'),
+  ('empty','','other'),('json_null',NULL,'none')) e(label,value,expected);
+INSERT INTO github_connection_cases (name) VALUES ('github_error_mapping[missing]');
+INSERT INTO github_connection_cases
+  (name,action,metadata,expected_step,expected_reason,expected_page)
+SELECT 'github_start_page_mapping['||label||']','integration.install_started',
+  json_build_object('provider','github','returnTo',value),'started','none',expected
+FROM (VALUES ('dashboard','/dashboard'::text,'dashboard'),('repositories','/repositories','repositories'),
+  ('settings_integrations','/settings/integrations','settings_integrations'),
+  ('query_string','/repositories?synthetic=1','other'),('unknown','/synthetic','other'),
+  ('empty','','other'),('json_null',NULL,'not_recorded')) p(label,value,expected);
+INSERT INTO github_connection_cases
+  (name,action,expected_step,expected_reason,expected_page)
+VALUES ('github_start_page_mapping[missing]','integration.install_started','started','none','not_recorded');
+INSERT INTO github_connection_cases (name,action,metadata,expected_step,expected_reason) VALUES
+  ('github_start_page_not_applicable[failed]','integration.install_failed',
+    '{"provider":"github","returnTo":"/dashboard"}','failed','not_recorded'),
+  ('github_start_page_not_applicable[pending_approval]','integration.install_failed',
+    '{"provider":"github","returnTo":"/dashboard","reason":"installation_pending_approval"}','pending_approval','installation_pending_approval'),
+  ('github_start_page_not_applicable[connected]','integration.connected',
+    '{"provider":"github","returnTo":"/dashboard"}','connected','none');
+INSERT INTO github_connection_cases (name,action,metadata,expected_step)
+SELECT 'github_provider_filter['||label||']','integration.connected',json_build_object('provider',value),NULL
+FROM (VALUES ('jira','jira'::text),('linear','linear'),('unknown','synthetic-unknown'),
+  ('json_null',NULL)) p(label,value);
+INSERT INTO github_connection_cases (name,metadata,expected_step)
+VALUES ('github_provider_filter[missing]','{}',NULL);
+INSERT INTO github_connection_cases (name,action,expected_step)
+VALUES ('github_action_filter','repo.discovered',NULL);
+INSERT INTO github_connection_cases (name,organization_id,expected_step) VALUES
+  ('github_missing_organization_excluded',NULL,NULL),
+  ('github_unknown_organization_excluded','github-nonexistent-organization',NULL),
+  ('github_existing_organization_included[soft_deleted]','deleted','failed'),
+  ('github_existing_organization_included[banned]','banned','failed'),
+  ('github_existing_organization_included[nonstandard]','nonstandard','failed');
+INSERT INTO github_connection_cases (name,metadata,expected_step)
+SELECT 'github_nonobject_metadata_excluded['||label||']',value,NULL
+FROM (VALUES ('array','[{"provider":"github"}]'::json),('string','"github"'),
+  ('number','1'),('boolean','true'),('json_null','null')) m(label,value);
+INSERT INTO github_connection_cases (name,metadata,expected_step) VALUES
+  ('github_json_unrepresentable_values_excluded[nul]','{"provider":"github","ignored":"\u0000"}',NULL),
+  ('github_json_unrepresentable_values_excluded[oversized_number]','{"provider":"github","ignored":1e1000000}',NULL);
+-- The view must retain repeated starts even when org, metadata and time coincide.
+INSERT INTO github_connection_cases (name,action,metadata,expected_step,expected_reason,expected_page)
+SELECT 'github_repeated_started_entry',action,metadata,expected_step,expected_reason,expected_page
+FROM github_connection_cases WHERE name='github_started_mapping';
+INSERT INTO audit_logs
+  (id,"organizationId",action,metadata,"createdAt","actorId","actorEmail","ipAddress","userAgent","targetType","targetId")
+SELECT name,organization_id,action,
+  CASE WHEN metadata::text IS JSON OBJECT AND pg_input_is_valid(metadata::text,'jsonb')
+    THEN (metadata::text::jsonb || '{"installationId":"synthetic-not-exported"}')::json
+    ELSE metadata END,
+  timestamp '2026-10-17 01:02:03.456','synthetic-not-exported','synthetic-not-exported',
+  'synthetic-not-exported','synthetic-not-exported','synthetic-not-exported','synthetic-not-exported'
+FROM github_connection_cases;
+CREATE TABLE github_connections_fresh AS
+SELECT pg_get_viewdef(c.oid) AS definition,c.relowner,c.relacl,c.reloptions,
+  (SELECT jsonb_agg(jsonb_build_array(a.attname,a.atttypid,a.atttypmod,a.attcollation) ORDER BY a.attnum)
+   FROM pg_attribute a WHERE a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped) AS columns
+FROM pg_class c WHERE c.oid='octopus_analytics.github_connection_steps_v1'::regclass;
+-- Only expected synthetic results are granted; the source itself remains denied.
+GRANT SELECT ON github_connection_cases TO octopus_analytics_reader;
+SQL
+check_github_connections() {
+  psql_fixture <<'SQL'
+SET ROLE octopus_analytics_reader;
+DO $$
+DECLARE test_case record; actual record;
+BEGIN
+  IF (SELECT array_agg(column_name::text ORDER BY ordinal_position)
+    FROM information_schema.columns WHERE table_schema='octopus_analytics'
+      AND table_name='github_connection_steps_v1') IS DISTINCT FROM
+    ARRAY['audit_entry_id','organization_id','step','reason','github_error','start_page','recorded_at']
+    THEN RAISE EXCEPTION 'github_column_contract'; END IF;
+  FOR test_case IN SELECT * FROM public.github_connection_cases ORDER BY name LOOP
+    SELECT * INTO actual FROM octopus_analytics.github_connection_steps_v1
+      WHERE audit_entry_id='octopus:audit:'||test_case.name;
+    IF test_case.expected_step IS NULL THEN
+      IF FOUND THEN RAISE EXCEPTION '%: excluded row present',test_case.name; END IF;
+    ELSIF NOT FOUND OR actual.organization_id IS DISTINCT FROM 'octopus:org:'||test_case.organization_id
+      OR actual.step IS DISTINCT FROM test_case.expected_step
+      OR actual.reason IS DISTINCT FROM test_case.expected_reason
+      OR actual.github_error IS DISTINCT FROM test_case.expected_error
+      OR actual.start_page IS DISTINCT FROM test_case.expected_page
+      OR actual.recorded_at IS DISTINCT FROM timestamp '2026-10-17 01:02:03.456' THEN
+      RAISE EXCEPTION '%: projection mismatch',test_case.name;
+    END IF;
+  END LOOP;
+  IF (SELECT count(*) FROM octopus_analytics.github_connection_steps_v1)
+      <> (SELECT count(*) FROM public.github_connection_cases WHERE expected_step IS NOT NULL)
+    OR (SELECT count(DISTINCT audit_entry_id) FROM octopus_analytics.github_connection_steps_v1)
+      <> (SELECT count(*) FROM public.github_connection_cases WHERE expected_step IS NOT NULL)
+    THEN RAISE EXCEPTION 'github_row_grain_and_prefixes'; END IF;
+  IF EXISTS (SELECT FROM octopus_analytics.github_connection_steps_v1
+    WHERE step IS NULL OR step NOT IN ('started','pending_approval','failed','connected')
+      OR reason IS NULL OR reason NOT IN (
+        'installation_pending_approval','github_authorization_denied','installation_already_bound','not_a_member',
+        'invalid_state_malformed','invalid_state_bad_signature','invalid_state_expired',
+        'state_user_mismatch','state_browser_mismatch','replay_detected','state_store_unavailable',
+        'github_verification_not_configured','github_authorization_failed','installation_not_accessible',
+        'invalid_installation_id','no_org_selected','none','not_recorded','other')
+      OR github_error IS NULL OR github_error NOT IN ('access_denied','other','none')
+      OR start_page IS NULL OR start_page NOT IN
+        ('dashboard','repositories','settings_integrations','other','not_recorded','not_applicable'))
+    THEN RAISE EXCEPTION 'github_label_allowlists'; END IF;
+  BEGIN PERFORM id FROM public.audit_logs; RAISE EXCEPTION 'github_reader_source_select_denied'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN UPDATE public.audit_logs SET action='synthetic'; RAISE EXCEPTION 'github_reader_source_write_denied'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  IF has_table_privilege(current_user,'octopus_analytics.github_connection_steps_v1','INSERT,UPDATE,DELETE')
+    THEN RAISE EXCEPTION 'github_reader_view_write_denied: write privilege present'; END IF;
+  BEGIN UPDATE octopus_analytics.github_connection_steps_v1 SET recorded_at=now(); RAISE EXCEPTION 'github_reader_view_write_denied'; EXCEPTION WHEN insufficient_privilege OR object_not_in_prerequisite_state THEN NULL; END;
+END $$;
+RESET ROLE;
+DO $$ BEGIN
+  IF (SELECT array_agg(format_type(a.atttypid,a.atttypmod) ORDER BY a.attnum)
+    FROM pg_attribute a WHERE a.attrelid='octopus_analytics.github_connection_steps_v1'::regclass
+      AND a.attnum>0 AND NOT a.attisdropped) IS DISTINCT FROM
+    ARRAY['text','text','text','text','text','text','timestamp(3) without time zone']
+    THEN RAISE EXCEPTION 'github_column_types_and_timestamp'; END IF;
+  IF EXISTS (SELECT FROM pg_class c CROSS JOIN LATERAL aclexplode(c.relacl) a
+    WHERE c.oid IN ('octopus_analytics.github_connection_steps_v1'::regclass,'public.audit_logs'::regclass) AND a.grantee=0)
+    OR EXISTS (SELECT FROM pg_attribute att CROSS JOIN LATERAL aclexplode(att.attacl) a
+      WHERE att.attrelid IN ('octopus_analytics.github_connection_steps_v1'::regclass,'public.audit_logs'::regclass) AND a.grantee=0)
+    OR EXISTS (SELECT FROM pg_namespace n CROSS JOIN LATERAL aclexplode(n.nspacl) a
+      WHERE n.nspname='octopus_analytics' AND a.grantee=0)
+    THEN RAISE EXCEPTION 'github_public_access_denied'; END IF;
+END $$;
+SQL
+}
+check_github_connections
+printf '%s\n' 'PASS: github fresh JSON mapping cases, reader SELECT, seven-column contract/types, row grain, label allowlists, source/write denials and PUBLIC denial'
+psql_fixture <<'SQL'
+DROP VIEW octopus_analytics.github_connection_steps_v1;
+CREATE TABLE github_connections_baseline AS
+SELECT c.oid,c.relname,c.relowner,c.relacl,c.reloptions,pg_get_viewdef(c.oid) AS definition
+FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+WHERE n.nspname='octopus_analytics' AND c.relkind='v';
+CREATE TABLE github_connections_source_baseline AS
+SELECT a.attnum,a.attname,a.atttypid,a.atttypmod,a.attnotnull
+FROM pg_attribute a WHERE a.attrelid='public.audit_logs'::regclass AND a.attnum>0 AND NOT a.attisdropped;
+SQL
+for prerequisite in schema role view table source_kind id organizationId action metadata createdAt target; do
+  case "$prerequisite" in
+    schema) setup='ALTER SCHEMA octopus_analytics RENAME TO github_saved_schema;'; message='Analytics schema missing;' ;;
+    role) setup='ALTER ROLE octopus_analytics_reader RENAME TO github_saved_role;'; message='Analytics reader role missing;' ;;
+    view) setup='ALTER VIEW octopus_analytics.organizations_v1 RENAME TO github_saved_view;'; message='Analytics organizations_v1 view missing;' ;;
+    table) setup='ALTER TABLE public.audit_logs RENAME TO github_saved_table;'; message='Source table public.audit_logs missing;' ;;
+    source_kind) setup='ALTER TABLE public.audit_logs RENAME TO github_saved_table; CREATE VIEW public.audit_logs AS SELECT * FROM public.github_saved_table;'; message='Source table public.audit_logs missing;' ;;
+    target) setup='CREATE TABLE octopus_analytics.github_connection_steps_v1 (id int);'; message='Analytics github_connection_steps_v1 already exists and is not a view;' ;;
+    *) setup="ALTER TABLE public.audit_logs RENAME COLUMN \"$prerequisite\" TO github_saved_column;"
+       message="Source column public.audit_logs.\"$prerequisite\" missing;" ;;
+  esac
+  if output=$({ printf 'BEGIN;\n%s\n' "$setup"; cat update-github-connection-steps.sql; } | psql_fixture 2>&1); then
+    echo "GitHub update unexpectedly accepted missing/invalid $prerequisite" >&2; exit 1
+  fi
+  [[ "$output" == *"$message"* ]] || { echo 'Expected GitHub refusal message not found' >&2; exit 1; }
+  psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF to_regclass('octopus_analytics.github_connection_steps_v1') IS NOT NULL
+    OR to_regnamespace('octopus_analytics') IS NULL
+    OR NOT EXISTS (SELECT FROM pg_roles WHERE rolname='octopus_analytics_reader')
+    OR EXISTS (SELECT FROM github_connections_baseline b LEFT JOIN pg_class c ON c.oid=b.oid
+      WHERE c.oid IS NULL OR c.relname IS DISTINCT FROM b.relname OR c.relowner IS DISTINCT FROM b.relowner
+        OR c.relacl IS DISTINCT FROM b.relacl OR c.reloptions IS DISTINCT FROM b.reloptions
+        OR pg_get_viewdef(c.oid) IS DISTINCT FROM b.definition)
+    OR EXISTS (SELECT FROM github_connections_source_baseline b LEFT JOIN pg_attribute a
+      ON a.attrelid='public.audit_logs'::regclass AND a.attnum=b.attnum
+      WHERE a.attname IS DISTINCT FROM b.attname OR a.atttypid IS DISTINCT FROM b.atttypid
+        OR a.atttypmod IS DISTINCT FROM b.atttypmod OR a.attnotnull IS DISTINCT FROM b.attnotnull)
+    THEN RAISE EXCEPTION 'github_update_prerequisite_failure: installed objects changed'; END IF;
+END $$;
+SQL
+  printf 'PASS: github_update_prerequisite_failure[%s] stops and rolls back\n' "$prerequisite"
+done
+for iteration in 1 2; do
+  if [[ "$iteration" == 2 ]]; then
+    psql_fixture -c "CREATE TABLE github_connections_previous AS SELECT oid,relowner,relacl,reloptions FROM pg_class WHERE oid='octopus_analytics.github_connection_steps_v1'::regclass"
+    psql_fixture -c 'GRANT SELECT ON octopus_analytics.github_connection_steps_v1 TO PUBLIC'
+  fi
+  psql_fixture < update-github-connection-steps.sql
+  psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_class c CROSS JOIN github_connections_fresh f
+    WHERE c.oid='octopus_analytics.github_connection_steps_v1'::regclass
+      AND c.relowner=f.relowner AND c.relacl IS NOT DISTINCT FROM f.relacl
+      AND c.reloptions IS NOT DISTINCT FROM f.reloptions AND 'security_barrier=true'=ANY(c.reloptions)
+      AND pg_get_viewdef(c.oid)=f.definition
+      AND (SELECT jsonb_agg(jsonb_build_array(a.attname,a.atttypid,a.atttypmod,a.attcollation) ORDER BY a.attnum)
+        FROM pg_attribute a WHERE a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped)=f.columns)
+    THEN RAISE EXCEPTION 'github_fresh_update_parity'; END IF;
+  IF to_regclass('github_connections_previous') IS NOT NULL THEN
+    IF NOT EXISTS (SELECT FROM pg_class c CROSS JOIN github_connections_previous p
+      WHERE c.oid='octopus_analytics.github_connection_steps_v1'::regclass AND c.oid=p.oid
+        AND c.relowner=p.relowner AND c.relacl IS NOT DISTINCT FROM p.relacl
+        AND c.reloptions IS NOT DISTINCT FROM p.reloptions)
+      THEN RAISE EXCEPTION 'github_repeat_update_preserves_identity'; END IF;
+  END IF;
+END $$;
+SQL
+  check_github_connections
+  printf 'PASS: github update %s matches fresh install, retains identity/owner/barrier/grants and removes PUBLIC grants\n' "$iteration"
+done
+# The seven excluded columns must never become update prerequisites.
+psql_fixture <<'SQL'
+ALTER TABLE audit_logs DROP COLUMN category, DROP COLUMN "actorId", DROP COLUMN "actorEmail",
+  DROP COLUMN "ipAddress", DROP COLUMN "userAgent", DROP COLUMN "targetType", DROP COLUMN "targetId";
+SQL
+psql_fixture < update-github-connection-steps.sql
+check_github_connections
+printf '%s\n' 'PASS: github_excluded_columns_not_prerequisites'
+# JSON-only values have already been checked as excluded. Remove just those rows
+# before changing this disposable source to JSONB, which cannot store them.
+psql_fixture <<'SQL'
+CREATE TABLE github_connections_json_results AS
+SELECT * FROM octopus_analytics.github_connection_steps_v1;
+DELETE FROM audit_logs WHERE NOT pg_input_is_valid(metadata::text,'jsonb');
+DROP VIEW octopus_analytics.github_connection_steps_v1;
+ALTER TABLE audit_logs ALTER COLUMN metadata TYPE jsonb USING metadata::text::jsonb;
+SQL
+psql_fixture < update-github-connection-steps.sql
+check_github_connections
+psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF EXISTS (
+    (SELECT * FROM octopus_analytics.github_connection_steps_v1 EXCEPT ALL SELECT * FROM github_connections_json_results)
+    UNION ALL
+    (SELECT * FROM github_connections_json_results EXCEPT ALL SELECT * FROM octopus_analytics.github_connection_steps_v1)
+  ) THEN RAISE EXCEPTION 'github_json_storage_parity'; END IF;
+END $$;
+SQL
+printf '%s\n' 'PASS: github_json_storage_parity[json,jsonb], including safe exclusion of JSON-only NUL and oversized-number values'
+# Match the outcomes scale fixture exactly: keep 42 validated functional rows,
+# then add 10,000 organisations x 10 entries, for 100,042 total source/output rows.
+psql_fixture <<'SQL'
+DELETE FROM audit_logs WHERE id NOT IN (
+  SELECT name FROM github_connection_cases WHERE expected_step IS NOT NULL ORDER BY name LIMIT 42
+);
+INSERT INTO audit_logs (id,"organizationId",action,metadata,"createdAt")
+SELECT 'github-scale-'||i||'-'||j,'scale-'||i,
+  CASE j%4 WHEN 0 THEN 'integration.install_started' WHEN 1 THEN 'integration.connected'
+    ELSE 'integration.install_failed' END,
+  jsonb_build_object('provider','github','returnTo','/dashboard','reason',
+    CASE WHEN j%4=2 THEN 'installation_pending_approval' ELSE 'github_authorization_failed' END),
+  timestamp '2026-10-17 01:02:03.456'
+FROM generate_series(1,10000) i CROSS JOIN generate_series(1,10) j;
+ANALYZE audit_logs;
+SET ROLE octopus_analytics_reader;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM octopus_analytics.github_connection_steps_v1) <> 100042
+    OR (SELECT count(*) FROM octopus_analytics.github_connection_steps_v1
+    WHERE audit_entry_id LIKE 'octopus:audit:github-scale-%') <> 100000
+    OR (SELECT count(DISTINCT audit_entry_id) FROM octopus_analytics.github_connection_steps_v1
+      WHERE audit_entry_id LIKE 'octopus:audit:github-scale-%') <> 100000
+    OR EXISTS (SELECT FROM octopus_analytics.github_connection_steps_v1
+      WHERE audit_entry_id LIKE 'octopus:audit:github-scale-%' GROUP BY step
+      HAVING count(*) <> CASE WHEN step IN ('connected','pending_approval') THEN 30000 ELSE 20000 END)
+    THEN RAISE EXCEPTION 'github_scale_projection: cardinality or steps'; END IF;
+END $$;
+RESET ROLE;
+SQL
+github_connections_plan=$(psql_fixture -qAt -c "SET ROLE octopus_analytics_reader; SET statement_timeout = '15s'" -c 'EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT * FROM octopus_analytics.github_connection_steps_v1')
+ANALYTICS_TEST_PLAN="$github_connections_plan" python3 - <<'PYTEST'
+import json, os
+p = json.loads(os.environ['ANALYTICS_TEST_PLAN'])[0]
+assert p['Plan']['Actual Rows'] == 100042, p['Plan']['Actual Rows']
+scans = []
+def visit(n, workers=0):
+    workers = n.get('Workers Planned', workers)
+    if n.get('Relation Name') == 'audit_logs':
+        scans.append(n)
+        # A parallel scan reports one loop per participating worker/leader.
+        allowed_loops = workers + 1 if n.get('Parallel Aware') else 1
+        assert n['Actual Loops'] <= allowed_loops, 'repeated audit source scan'
+    if n.get('Parent Relationship') == 'SubPlan':
+        assert n['Actual Loops'] <= 1, 'per-entry subplan'
+    for child in n.get('Plans', []):
+        visit(child, workers)
+visit(p['Plan'])
+assert len(scans) == 1, 'expected one audit source scan'
+assert p['Execution Time'] < 15000, p['Execution Time']
+print(f"PASS: github_scale_projection, 100042 rows, execution {p['Execution Time']} ms / 15000 ms timeout")
+PYTEST
+psql_fixture <<'SQL'
+REVOKE SELECT ON github_connection_cases FROM octopus_analytics_reader;
+DROP TABLE github_connection_cases,github_connections_fresh,github_connections_previous,
+  github_connections_baseline,github_connections_source_baseline,github_connections_json_results;
 SQL

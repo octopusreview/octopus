@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 436" width="900" height="545" role="img" aria-labelledby="title desc">
+  <title id="title">API price and benchmark cost per task</title>
+  <desc id="desc">A single call with 50,000 uncached input and 2,000 output tokens costs 48 cents for Astra and Fable and 24 cents for Opus. Artificial Analysis medium-effort tasks cost $1.01, $3.80 and $2.45 respectively. Each column starts at zero and uses its own scale.</desc>
+  <rect width="720" height="436" fill="#151917"/>
+  <g font-family="system-ui, sans-serif" fill="#fafaf9">
+    <text x="28" y="45" font-size="31" font-weight="650">Fixed API call vs. benchmark task</text>
+    <text x="28" y="81" font-size="21" fill="#bac4be">USD · 50k input + 2k output vs. medium-effort tasks</text>
+    <path d="M28 104H692M28 363H692" stroke="#45504a"/>
+    <g font-size="22" font-weight="550" text-anchor="middle">
+      <text x="364" y="139" fill="#57dbac">Fixed call</text>
+      <text x="584" y="139" fill="#a5bdfb">AA task</text>
+    </g>
+    <g font-size="24" font-weight="550">
+      <text x="28" y="192">GPT-6.3 Astra</text>
+      <text x="28" y="262">Claude Fable 5.2</text>
+      <text x="28" y="332">Claude Opus 5.5</text>
+    </g>
+    <g fill="#2b3430">
+      <path d="M264 167h200v38H264zM264 237h200v38H264zM264 307h200v38H264z"/>
+      <path d="M484 167h200v38H484zM484 237h200v38H484zM484 307h200v38H484z"/>
+    </g>
+    <path fill="#125640" d="M264 167h192v38H264zM264 237h192v38H264zM264 307h96v38H264z"/>
+    <path fill="#354f82" d="M484 167h50.5v38H484zM484 237h190v38H484zM484 307h122.5v38H484z"/>
+    <g text-anchor="middle" font-size="25" font-weight="670" font-variant-numeric="tabular-nums">
+      <text x="364" y="195">$0.48</text><text x="584" y="195">$1.01</text>
+      <text x="364" y="265">$0.48</text><text x="584" y="265">$3.80</text>
+      <text x="364" y="335">$0.24</text><text x="584" y="335">$2.45</text>
+    </g>
+    <g fill="#bac4be" font-size="19">
+      <text x="28" y="393">Column scales</text>
+      <text x="364" y="393" text-anchor="middle">$0 to $0.50</text>
+      <text x="584" y="393" text-anchor="middle">$0 to $4</text>
+      <text x="28" y="421">OpenAI, Anthropic and Artificial Analysis (AA) · 12 Dec 2026</text>
+    </g>
+  </g>
+</svg>

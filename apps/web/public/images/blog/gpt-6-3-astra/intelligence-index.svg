@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 404" width="900" height="505" role="img" aria-labelledby="title desc">
+  <title id="title">Artificial Analysis Intelligence Index by reasoning effort</title>
+  <desc id="desc">At medium then max effort, GPT-6.3 Astra scores 57 then 64, Claude Fable 5.2 scores 56 then 65 and Claude Opus 5.5 scores 48 then 59. A one-point lead reverses between Astra and Fable.</desc>
+  <rect width="720" height="404" fill="#151917"/>
+  <g font-family="system-ui, sans-serif" fill="#fafaf9">
+    <text x="28" y="45" font-size="31" font-weight="650">Intelligence Index by effort</text>
+    <circle cx="38" cy="80" r="9" fill="#57dbac"/>
+    <path fill="#a5bdfb" d="M179 69l11 11-11 11-11-11z"/>
+    <g font-size="21" fill="#d5dcd7">
+      <text x="58" y="87">Medium</text><text x="201" y="87">Max</text>
+      <text x="692" y="87" text-anchor="end">Higher scores are better</text>
+    </g>
+    <path d="M28 109H692M28 347H692" stroke="#45504a"/>
+    <path d="M278 128V310M358 128V310M438 128V310M518 128V310M598 128V310M678 128V310" stroke="#36403c" stroke-dasharray="4 5"/>
+    <g font-size="24" font-weight="550">
+      <text x="28" y="164">GPT-6.3 Astra</text>
+      <text x="28" y="230">Claude Fable 5.2</text>
+      <text x="28" y="296">Claude Opus 5.5</text>
+    </g>
+    <path d="M470 156H582M454 222H598M326 288H502" stroke="#7e8f86" stroke-width="4"/>
+    <g fill="#57dbac" font-size="25" font-weight="660" text-anchor="end">
+      <circle cx="470" cy="156" r="9"/><text x="451" y="164">57</text>
+      <circle cx="454" cy="222" r="9"/><text x="435" y="230">56</text>
+      <circle cx="326" cy="288" r="9"/><text x="307" y="296">48</text>
+    </g>
+    <g fill="#a5bdfb" font-size="25" font-weight="660">
+      <path d="M582 145l11 11-11 11-11-11z"/><text x="603" y="164">64</text>
+      <path d="M598 211l11 11-11 11-11-11z"/><text x="619" y="230">65</text>
+      <path d="M502 277l11 11-11 11-11-11z"/><text x="523" y="296">59</text>
+    </g>
+    <g font-size="19" fill="#bac4be" text-anchor="middle">
+      <text x="278" y="331">45</text><text x="358" y="331">50</text><text x="438" y="331">55</text>
+      <text x="518" y="331">60</text><text x="598" y="331">65</text><text x="678" y="331">70</text>
+    </g>
+    <text x="28" y="382" font-size="20" fill="#bac4be">Artificial Analysis · Index v5.0.2 · 12 Dec 2026</text>
+  </g>
+</svg>

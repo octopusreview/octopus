@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 404" width="900" height="505" role="img" aria-labelledby="title desc">
+  <title id="title">Estimated minutes per benchmark task</title>
+  <desc id="desc">At medium reasoning effort, Artificial Analysis estimates 2.2 minutes for GPT-6.3 Astra, 6.7 for Claude Fable 5.2 and 6.8 for Claude Opus 5.5. This measures model time on benchmark tasks.</desc>
+  <rect width="720" height="404" fill="#151917"/>
+  <g font-family="system-ui, sans-serif" fill="#fafaf9">
+    <text x="28" y="45" font-size="31" font-weight="650">Estimated minutes per task</text>
+    <text x="28" y="81" font-size="21" fill="#bac4be">Intelligence Index · Medium effort · Lower is faster</text>
+    <path d="M28 104H692M28 347H692" stroke="#45504a"/>
+    <g font-size="24" font-weight="550">
+      <text x="28" y="149">GPT-6.3 Astra</text>
+      <text x="28" y="222">Claude Fable 5.2</text>
+      <text x="28" y="295">Claude Opus 5.5</text>
+    </g>
+    <g text-anchor="end" font-size="26" font-weight="670">
+      <text x="692" y="149" fill="#57dbac">2.2 min</text>
+      <text x="692" y="222">6.7 min</text>
+      <text x="692" y="295">6.8 min</text>
+    </g>
+    <g fill="none" stroke-width="15">
+      <path stroke="#2b3430" d="M28 171H686M28 244H686M28 317H686"/>
+      <path stroke="#50d6a6" d="M28 171h206.8"/>
+      <path stroke="#9fb9f5" d="M28 244h629.8"/>
+      <path stroke="#b4bcb7" d="M28 317h639.2"/>
+    </g>
+    <text x="28" y="382" font-size="20" fill="#bac4be">Artificial Analysis · Model time only · 12 Dec 2026</text>
+  </g>
+</svg>

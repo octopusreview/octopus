@@ -1,7 +1,7 @@
 ---
 title: GPT-6.3 Astra vs Claude Fable 5.2 for code review
 slug: gpt-6-3-astra-vs-claude-fable-5-2-code-review
-excerpt: Compare GPT-6.3 Astra and Claude Fable 5.2 on API pricing, speed and intelligence. See why costs differ and how to test both on the same pull request.
+excerpt: Compare GPT-6.3 Astra and Claude Fable 5.2 on API pricing, speed and intelligence. See why costs differ and how to test both on the same diff.
 category: Product
 tags: [GPT-6.3 Astra, Claude Fable 5.2, Claude Opus 5.5, Code Review, Models, Pricing]
 authorName: Octopus Team
@@ -55,16 +55,18 @@ The index covers nine evaluations, including coding and research. For a narrower
 
 ## How to test Astra and Fable on the same diff
 
-Pick a pull request with a bug you already understand. Say an export appends a page of rows to a file, then records the next page number. A timeout between those steps causes the retry to append the same rows twice.
+Pick a change with a bug you already understand. Say an export appends a page of rows to a file, then records the next page number. A timeout between those steps causes the retry to append the same rows twice.
 
-A useful review should spot the gap between the write and the checkpoint. A particularly good one will suggest a test that interrupts the export after the write, resumes it and checks for duplicate rows. Give both models the change without telling them the answer.
+A useful review should spot the gap between the write and the checkpoint. A particularly good one will suggest a test that interrupts the export after the write, resumes it and checks for duplicate rows. Use the same title, description and review instructions for both pull requests without giving away the bug.
 
 1. Choose a test repository where you can manage settings. Open [Settings → Models](/settings/models), find it under **Repository Models** and select the pencil.
 2. Note the current selection. Under **Review & Chat Model**, choose **GPT-6.3 Astra** and select the check mark to save.
 3. Open a non-draft pull request. If Auto Review is off, comment `@octopus` to request a review. Wait for it to finish. Each run can incur charges.
-4. Select **Claude Fable 5.2**, save and repeat with the same diff on a fresh pull request. Keep the base revision and review instructions identical. A fresh thread keeps the first review's comments out of the second test.
+4. Select **Claude Fable 5.2**, save and repeat step 3 on a fresh pull request with the same base revision and diff.
 5. Restore the previous selection. If the repository inherited its model, choose **Org Default**.
 
-For each run, record the issue the reviewer caught, comments you'd dismiss, elapsed time and total cost. Repeat with a few ordinary changes, including one you know is clean. Alternate which model goes first so a warm cache doesn't always favor the same one. Count missed bugs and failed reviews, too.
+Separate pull requests avoid the filters Octopus applies to follow-up reviews. Octopus can still include summaries of similar reviews from your organization in the second model's prompt. If Astra flags the duplicate rows, Fable may see that finding before it reviews the diff.
 
-If Fable spots the duplicate rows and Astra misses them, the extra wait may be worthwhile. If both catch the bug, compare your actual bill and time to publication. You can [choose a model per repository](/docs/choosing-a-model) without changing the rest of the organization.
+Repeat with a few ordinary changes, including one you know is clean. Alternate which model goes first and record the order. A warm cache and shared review history can both affect the second run. For each review, note the bugs caught or missed, comments you'd dismiss, elapsed time and total cost. Count failed reviews, too.
+
+If both models flag the duplicate rows, you can't tell whether the second would have caught the bug on its own. Look at what each model catches when it goes first. If the reviews are equally useful, compare your actual bill and time to publication. You can [choose a model per repository](/docs/choosing-a-model) without changing the rest of the organization.

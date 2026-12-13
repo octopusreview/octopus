@@ -26,6 +26,7 @@ import { BuyCreditsButton } from "@/components/dashboard/buy-credits-button";
 import { getCustomerPaymentMethods } from "@/lib/stripe";
 import { getOnboardingRepositoryUrl, getRepositoryReadiness } from "@/lib/repository-onboarding";
 import { hasOrgPermission } from "@/lib/org-permissions";
+import { WELCOME_DEFERRED_REASON } from "@/lib/org-create";
 
 // --- Constants ---
 
@@ -290,6 +291,17 @@ export default async function DashboardPage({
   // there is nothing else to show until code is connected. Also skips the
   // chart queries below, which would all be empty for this cohort.
   if (!githubConnected && !bitbucketConnected && !gitlabConnected && !forgejoConnected && totalRepos === 0) {
+    const ownerMember = await prisma.organizationMember.findFirst({
+      where: { organizationId: org.id, role: "owner", deletedAt: null },
+      orderBy: { createdAt: "asc" },
+      select: {
+        user: { select: { welcomeGrantedAt: true } },
+        organization: { select: { welcomeRiskReason: true } },
+      },
+    });
+    const welcomePending = ownerMember?.user.welcomeGrantedAt === null &&
+      ownerMember.organization.welcomeRiskReason === WELCOME_DEFERRED_REASON;
+
     return (
       <div className="mx-auto max-w-6xl p-6 md:p-10">
         <div>
@@ -300,6 +312,7 @@ export default async function DashboardPage({
         </div>
         <ProvidersBanner
           hero
+          welcomePending={welcomePending}
           githubConnected={githubConnected}
           bitbucketConnected={bitbucketConnected}
           gitlabConnected={gitlabConnected}

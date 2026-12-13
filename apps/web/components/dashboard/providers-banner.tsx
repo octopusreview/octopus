@@ -28,6 +28,7 @@ import {
 } from "@tabler/icons-react";
 import { startGitlabOAuth } from "@/app/(app)/settings/integrations/actions";
 import { trackEvent } from "@/lib/analytics";
+import { WELCOME_FREE_CREDITS } from "@/lib/constants";
 
 const DEFAULT_GITLAB_HOST = "https://gitlab.com";
 const GITLAB_REQUIRED_SCOPES =
@@ -51,6 +52,7 @@ export function ProvidersBanner({
   githubAppSlug,
   gitlabRedirectUri,
   hero = false,
+  welcomePending = false,
 }: {
   githubConnected: boolean;
   bitbucketConnected: boolean;
@@ -60,6 +62,7 @@ export function ProvidersBanner({
   gitlabRedirectUri: string | null;
   /** Connect-first empty state: bigger headline, not dismissible. */
   hero?: boolean;
+  welcomePending?: boolean;
 }) {
   const [dismissed, setDismissed] = useState(false);
   const [bbDialogOpen, setBbDialogOpen] = useState(false);
@@ -106,6 +109,11 @@ export function ProvidersBanner({
             <p className={hero ? "text-muted-foreground mt-1 text-sm" : "text-muted-foreground mt-0.5 text-xs"}>
               Link your repositories to get AI-powered code reviews on every pull request.
             </p>
+            {hero && welcomePending && (
+              <p className="text-muted-foreground mt-1 text-sm">
+                Connect GitHub, GitLab or Bitbucket to unlock your ${WELCOME_FREE_CREDITS} in free credits.
+              </p>
+            )}
           </div>
           {!hero && (
             <button

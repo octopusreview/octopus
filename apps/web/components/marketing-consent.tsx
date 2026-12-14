@@ -3,13 +3,14 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
+import { FIRST_TOUCH_STORAGE } from "@/lib/signup-source";
 import { Button } from "@/components/ui/button";
-import { ATTRIBUTION_COOKIE, CONSENT_STORAGE, SESSION_STORAGE, VISIT_COOKIE, parseMarketingConsent, type MarketingConsent } from "@/lib/marketing-consent";
+import { ATTRIBUTION_COOKIE, CONSENT_STORAGE, SESSION_STORAGE, VISIT_COOKIE, parseMarketingConsent, marketingScriptsAllowed, type MarketingConsent } from "@/lib/marketing-consent";
 
 function snapshot() {
   try { return localStorage.getItem(CONSENT_STORAGE); } catch { return null; }
 }
-function clearTracking() {
+function clearTracking(keepFirstTouch = false) {
   document.cookie = `${VISIT_COOKIE}=; Path=/; Secure; SameSite=Lax; Max-Age=0`;
   document.cookie = `${ATTRIBUTION_COOKIE}=; Path=/; Secure; SameSite=Lax; Max-Age=0`;
   for (const part of document.cookie.split(";")) {
@@ -20,14 +21,14 @@ function clearTracking() {
       }
     }
   }
-  try { sessionStorage.removeItem(SESSION_STORAGE); } catch { /* Storage may be disabled. */ }
+  try { sessionStorage.removeItem(SESSION_STORAGE); if (!keepFirstTouch) sessionStorage.removeItem(FIRST_TOUCH_STORAGE); } catch { /* Storage may be disabled. */ }
 }
 function subscribe(listener: () => void) {
   const storage = (event: StorageEvent) => {
     if (event.key !== CONSENT_STORAGE) return;
     const consent = parseMarketingConsent(event.newValue);
     if (!consent?.analytics || !consent?.attribution) {
-      clearTracking();
+      clearTracking(consent?.attribution === true);
       window.location.reload();
     }
     listener();
@@ -48,6 +49,7 @@ export function MarketingConsentControls() {
   const analyticsGranted = consent?.analytics === true;
   const attributionGranted = consent?.attribution === true;
   const hosted = typeof window !== "undefined" && window.location.origin === "https://octopus-review.ai";
+  const scriptsAllowed = marketingScriptsAllowed(pathname, search);
 
   useEffect(() => {
     if (!analyticsGranted) return;
@@ -69,7 +71,7 @@ export function MarketingConsentControls() {
 
   function save(next: MarketingConsent) {
     const changed = consent !== null && (analyticsGranted !== next.analytics || attributionGranted !== next.attribution);
-    if (!next.analytics || !next.attribution) clearTracking();
+    if (!next.analytics || !next.attribution) clearTracking(next.attribution);
     try { localStorage.setItem(CONSENT_STORAGE, JSON.stringify(next)); } catch { clearTracking(); return; }
     window.dispatchEvent(new Event("octopus-consent"));
     setOpen(false);
@@ -78,11 +80,11 @@ export function MarketingConsentControls() {
   }
 
   return <>
-    {hosted && analyticsGranted && <>
+    {hosted && scriptsAllowed && analyticsGranted && <>
       <Script src="https://www.googletagmanager.com/gtag/js?id=G-BNFCHLD0BY" strategy="afterInteractive" />
       <Script id="google-analytics" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{analytics_storage:'granted',ad_storage:'${attributionGranted ? 'granted' : 'denied'}',ad_user_data:'${attributionGranted ? 'granted' : 'denied'}',ad_personalization:'denied'});gtag('set','ads_data_redaction',true);gtag('js',new Date());gtag('config','G-BNFCHLD0BY',{allow_google_signals:false,allow_ad_personalization_signals:false});`}</Script>
     </>}
-    {hosted && attributionGranted && <Script id="twitter-pixel" strategy="afterInteractive">{`!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');twq('config','rc11o');`}</Script>}
+    {hosted && scriptsAllowed && attributionGranted && <Script id="twitter-pixel" strategy="afterInteractive">{`!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');twq('config','rc11o');`}</Script>}
     {(!consent || open) ? <section aria-label="Privacy choices" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-lg rounded-xl border bg-background p-5 text-foreground shadow-lg">
       <h2 className="text-base font-semibold">Your privacy choices</h2>
       <p className="mt-2 text-sm text-muted-foreground">Essential cookies keep you signed in. You can separately allow usage analytics and advertising measurement, and change your choices at any time.</p>

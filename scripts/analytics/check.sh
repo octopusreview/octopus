@@ -47,6 +47,7 @@ fi
 psql_fixture <<'SQL'
 CREATE TABLE organizations (id text PRIMARY KEY,"createdAt" timestamp NOT NULL DEFAULT now(),type int,"bannedAt" timestamp,"deletedAt" timestamp,"anthropicApiKey" text,"creationSource" text,"creatorFirstOrganization" boolean);
 CREATE TABLE users (id text PRIMARY KEY,"createdAt" timestamp NOT NULL DEFAULT now(),"signupMethod" text,"arrivalSource" text);
+CREATE TABLE signup_sources ("userId" text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, source text, medium text, campaign text, referrer text, "entryPath" text NOT NULL, "captureRoute" text NOT NULL CHECK ("captureRoute" IN ('url','session')), "capturedAt" timestamp NOT NULL DEFAULT now());
 CREATE TABLE organization_members (id text PRIMARY KEY,"organizationId" text NOT NULL,"userId" text NOT NULL,role text NOT NULL,"createdAt" timestamp NOT NULL DEFAULT now(),"deletedAt" timestamp, UNIQUE ("organizationId","userId"));
 CREATE INDEX organization_members_userId_idx ON organization_members ("userId");
 CREATE TABLE accounts (id text PRIMARY KEY,"userId" text NOT NULL,"providerId" text NOT NULL,"createdAt" timestamp NOT NULL DEFAULT now());
@@ -976,3 +977,165 @@ psql_fixture <<'SQL'
 REVOKE SELECT ON outcome_cases FROM octopus_analytics_reader;
 DROP TABLE outcome_cases,outcomes_fresh,outcomes_previous,outcomes_baseline,outcomes_source_baseline;
 SQL
+
+# Source view: one row per organisation, same unique-owner rule as signup method.
+psql_fixture <<'SQL'
+INSERT INTO organizations (id, "createdAt", "creationSource") VALUES
+  ('source-test', '2026-01-01', 'auto_default'), ('source-none', '2026-01-01', 'auto_default'),
+  ('source-missing', '2026-01-01', 'auto_default'), ('source-ambiguous', '2026-01-01', 'auto_default'),
+  ('source-gone', '2026-01-01', 'auto_default');
+INSERT INTO users (id) VALUES ('source-user'), ('source-user-2'), ('source-user-3');
+INSERT INTO organization_members (id, "organizationId", "userId", role, "createdAt") VALUES
+  ('source-member', 'source-test', 'source-user', 'owner', '2026-01-01'),
+  ('source-member-none', 'source-none', 'source-user-2', 'owner', '2026-01-01'),
+  ('source-member-missing', 'source-missing', 'source-user-3', 'owner', '2026-01-01'),
+  ('source-member-gone', 'source-gone', 'nonexistent-user', 'owner', '2026-01-01'),
+  ('source-member-2', 'source-ambiguous', 'source-user', 'owner', '2026-01-01'),
+  ('source-member-3', 'source-ambiguous', 'source-user-2', 'owner', '2026-01-01');
+INSERT INTO signup_sources ("userId", source, medium, campaign, referrer, "entryPath", "captureRoute", "capturedAt") VALUES
+  ('source-user', 'search', 'organic', 'launch', 'example.com', '/docs', 'session', '2026-01-02'),
+  ('source-user-2', NULL, NULL, NULL, NULL, '/', 'url', '2026-01-03');
+DO $$ BEGIN
+ IF (SELECT count(*) FROM octopus_analytics.organization_signup_source_v1) <> (SELECT count(*) FROM organizations)
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-test' AND source_status='recorded' AND utm_source='search' AND entry_path='/docs' AND capture_route='session' AND captured_at='2026-01-02')
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-none' AND source_status='none_seen' AND capture_route='url' AND captured_at='2026-01-03')
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-missing' AND source_status='not_recorded' AND capture_route IS NULL AND captured_at IS NULL)
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-ambiguous' AND source_status='no_creator' AND utm_source IS NULL)
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-gone' AND source_status='no_creator')
+ THEN RAISE EXCEPTION 'signup source view mismatch'; END IF;
+ IF has_table_privilege('public', 'octopus_analytics.organization_signup_source_v1', 'SELECT')
+   OR NOT has_table_privilege('octopus_analytics_reader', 'octopus_analytics.organization_signup_source_v1', 'SELECT')
+ THEN RAISE EXCEPTION 'signup source grants mismatch'; END IF;
+END $$;
+CREATE TABLE signup_source_fresh AS SELECT relowner, reloptions, pg_get_viewdef(oid) AS definition
+  FROM pg_class WHERE oid='octopus_analytics.organization_signup_source_v1'::regclass;
+DROP VIEW octopus_analytics.organization_signup_source_v1;
+SQL
+psql_fixture < update-organization-signup-source.sql
+psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_class c CROSS JOIN signup_source_fresh f
+    WHERE c.oid='octopus_analytics.organization_signup_source_v1'::regclass
+    AND c.relowner=f.relowner AND c.reloptions IS NOT DISTINCT FROM f.reloptions
+    AND 'security_barrier=true'=ANY(c.reloptions) AND pg_get_viewdef(c.oid)=f.definition)
+  THEN RAISE EXCEPTION 'signup source fresh/upgrade owner, barrier or definition mismatch'; END IF;
+END $$;
+SET ROLE octopus_analytics_reader;
+SELECT count(*) FROM octopus_analytics.organization_signup_source_v1;
+RESET ROLE;
+CREATE TABLE signup_source_previous AS SELECT oid,relowner,reloptions FROM pg_class
+  WHERE oid='octopus_analytics.organization_signup_source_v1'::regclass;
+SQL
+psql_fixture < update-organization-signup-source.sql
+psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_class c CROSS JOIN signup_source_previous p
+    WHERE c.oid='octopus_analytics.organization_signup_source_v1'::regclass
+    AND c.oid=p.oid AND c.relowner=p.relowner AND c.reloptions IS NOT DISTINCT FROM p.reloptions)
+  THEN RAISE EXCEPTION 'repeat signup source update changed owner or barrier'; END IF;
+END $$;
+SQL
+# Missing source tables, columns and a target occupied by a table fail before changes.
+psql_fixture -c 'ALTER TABLE signup_sources RENAME TO signup_sources_missing'
+if output=$(psql_fixture < update-organization-signup-source.sql 2>&1); then
+  echo 'FAIL: signup source update accepted a missing table' >&2; exit 1
+fi
+[[ "$output" == *'Source table public.signup_sources missing'* ]] || { echo 'Missing source-table refusal message' >&2; exit 1; }
+psql_fixture -c 'ALTER TABLE signup_sources_missing RENAME TO signup_sources'
+psql_fixture -c 'ALTER TABLE signup_sources RENAME COLUMN "captureRoute" TO "captureRoute_missing"'
+if output=$(psql_fixture < update-organization-signup-source.sql 2>&1); then
+  echo 'FAIL: signup source update accepted a missing column' >&2; exit 1
+fi
+[[ "$output" == *'Source columns missing from public.signup_sources'* ]] || { echo 'Missing source-column refusal message' >&2; exit 1; }
+psql_fixture -c 'ALTER TABLE signup_sources RENAME COLUMN "captureRoute_missing" TO "captureRoute"'
+psql_fixture -c 'ALTER VIEW octopus_analytics.organization_signup_source_v1 RENAME TO signup_source_saved'
+psql_fixture -c 'CREATE TABLE octopus_analytics.organization_signup_source_v1 (id text)'
+if output=$(psql_fixture < update-organization-signup-source.sql 2>&1); then
+  echo 'FAIL: signup source update accepted a non-view target' >&2; exit 1
+fi
+[[ "$output" == *'Analytics organization_signup_source_v1 already exists and is not a view'* ]] || { echo 'Missing non-view refusal message' >&2; exit 1; }
+psql_fixture -c 'DROP TABLE octopus_analytics.organization_signup_source_v1'
+psql_fixture -c 'ALTER VIEW octopus_analytics.signup_source_saved RENAME TO organization_signup_source_v1'
+psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-test' AND source_status='recorded' AND capture_route='session' AND captured_at='2026-01-02')
+    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-none' AND source_status='none_seen')
+    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-missing' AND source_status='not_recorded')
+    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-ambiguous' AND source_status='no_creator')
+    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-gone' AND source_status='no_creator')
+  THEN RAISE EXCEPTION 'signup source update contract mismatch'; END IF;
+END $$;
+SQL
+# Each shared prerequisite must fail with a useful message and roll back.
+for prerequisite in schema role view; do
+  case "$prerequisite" in
+    schema) setup='ALTER SCHEMA octopus_analytics RENAME TO source_saved_schema;'; message='Analytics schema missing;' ;;
+    role) setup='ALTER ROLE octopus_analytics_reader RENAME TO source_saved_role;'; message='Analytics reader role missing;' ;;
+    view) setup='ALTER VIEW octopus_analytics.organizations_v1 RENAME TO source_saved_view;'; message='Analytics organizations_v1 view missing;' ;;
+  esac
+  if output=$({ printf 'BEGIN;\n%s\n' "$setup"; cat update-organization-signup-source.sql; } | psql_fixture 2>&1); then
+    echo "FAIL: signup source update accepted missing $prerequisite" >&2; exit 1
+  fi
+  [[ "$output" == *"$message"* ]] || { echo 'Missing signup source prerequisite refusal message' >&2; exit 1; }
+done
+
+# Compare both creator views on the same 100,000-organisation synthetic cohort.
+# Most creators have source data; every fifth does not, and every tenth
+# organisation has two timestamp-matched owners and therefore no unique creator.
+psql_fixture <<'SQL'
+INSERT INTO organizations (id, "createdAt", "creationSource")
+SELECT 'source-scale-org-'||i, timestamp '2026-12-01', 'auto_default'
+FROM generate_series(1, 100000) i;
+INSERT INTO users (id, "createdAt", "signupMethod")
+SELECT 'source-scale-user-'||i, timestamp '2026-12-01', CASE WHEN i%3=0 THEN 'github' END
+FROM generate_series(1, 100000) i;
+INSERT INTO organization_members (id, "organizationId", "userId", role, "createdAt")
+SELECT 'source-scale-member-'||i, 'source-scale-org-'||i, 'source-scale-user-'||i, 'owner', timestamp '2026-12-01'
+FROM generate_series(1, 100000) i;
+INSERT INTO users (id, "createdAt")
+SELECT 'source-scale-second-user-'||i, timestamp '2026-12-01'
+FROM generate_series(1, 100000) i WHERE i%20 IN (0,1);
+INSERT INTO organization_members (id, "organizationId", "userId", role, "createdAt")
+SELECT 'source-scale-second-member-'||i, 'source-scale-org-'||i, 'source-scale-second-user-'||i, 'owner', timestamp '2026-12-01'
+FROM generate_series(1, 100000) i WHERE i%20 IN (0,1);
+INSERT INTO signup_sources ("userId", source, medium, referrer, "entryPath", "captureRoute")
+SELECT 'source-scale-user-'||i, CASE WHEN i%3=0 THEN 'newsletter' END,
+  CASE WHEN i%7=0 THEN 'paid_social' END, CASE WHEN i%2=0 THEN 'example.test' END,
+  '/docs', CASE WHEN i%2=0 THEN 'session' ELSE 'url' END
+FROM generate_series(1, 100000) i WHERE i%5<>0;
+INSERT INTO accounts (id, "userId", "providerId", "createdAt")
+SELECT 'source-scale-account-'||i, 'source-scale-user-'||i,
+  CASE WHEN i%2=0 THEN 'google' ELSE 'github' END, timestamp '2026-12-01'
+FROM generate_series(1, 100000) i WHERE i%4<>0;
+ANALYZE organizations;
+ANALYZE organization_members;
+ANALYZE users;
+ANALYZE signup_sources;
+ANALYZE accounts;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM organizations WHERE id LIKE 'source-scale-org-%') <> 100000
+    OR (SELECT count(*) FROM signup_sources WHERE "userId" LIKE 'source-scale-user-%') <> 80000
+    OR (SELECT count(*) FROM octopus_analytics.organization_signup_source_v1
+      WHERE organization_id LIKE 'octopus:org:source-scale-org-%' AND source_status='no_creator') <> 10000
+  THEN RAISE EXCEPTION 'source scale fixture distribution mismatch'; END IF;
+END $$;
+SQL
+for view in organization_signup_source_v1 organization_signup_method_v1; do
+  for projection in count all; do
+    if [[ "$projection" == count ]]; then query="SELECT count(*) FROM octopus_analytics.$view"; else query="SELECT * FROM octopus_analytics.$view"; fi
+    plan=$(psql_fixture -qAt -c "SET ROLE octopus_analytics_reader; SET statement_timeout = '15s'" -c "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) $query")
+    ANALYTICS_TEST_PLAN="$plan" ANALYTICS_TEST_VIEW="$view" ANALYTICS_TEST_PROJECTION="$projection" python3 - <<'PYTEST'
+import json, os
+plan = json.loads(os.environ['ANALYTICS_TEST_PLAN'])[0]
+joins = []
+def walk(node):
+    kind = node['Node Type']
+    if 'Join' in kind or kind == 'Nested Loop': joins.append(kind)
+    for child in node.get('Plans', []): walk(child)
+walk(plan['Plan'])
+elapsed = plan['Execution Time']
+assert elapsed < 15000, f"execution {elapsed} ms exceeds 15000 ms"
+print(f"PASS: {os.environ['ANALYTICS_TEST_VIEW']} {os.environ['ANALYTICS_TEST_PROJECTION']}: {elapsed:.3f} ms; joins: {', '.join(joins) or 'none'}")
+PYTEST
+  done
+done

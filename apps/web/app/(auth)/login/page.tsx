@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { signupSourceEnabled } from "@/lib/signup-source-server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginContent } from "./login-content";
@@ -23,7 +25,8 @@ export const dynamic = "force-dynamic";
  * secrets) and passes it to the client form, so unconfigured buttons render
  * disabled on first paint — no client round-trip, no public endpoint.
  */
-export default function LoginPage() {
+export default async function LoginPage() {
+  const sourceEnabled = signupSourceEnabled((await headers()).get("host"));
   const socialEnabled = {
     google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
     github: Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET),
@@ -35,7 +38,7 @@ export default function LoginPage() {
 
   return (
     <Suspense>
-      <LoginContent socialEnabled={socialEnabled} passwordAuth={passwordAuth} />
+      <LoginContent socialEnabled={socialEnabled} passwordAuth={passwordAuth} sourceEnabled={sourceEnabled} />
     </Suspense>
   );
 }

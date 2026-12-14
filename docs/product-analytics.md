@@ -400,3 +400,7 @@ First analysis: identify the largest observed drop-off with its cohort size and
 coverage limits, propose one explanation and one testable improvement. Track a
 primary conversion metric and review-success/error guardrails. Do not attribute
 causality to the early purchase prompt before measuring it.
+
+### Organisation signup source
+
+`octopus_analytics.organization_signup_source_v1` has one row per organisation and uses the same unique creator rule as `organization_signup_method_v1`. Its columns are `organization_id`, `source`, `medium`, `campaign`, `referrer`, and `entry_path`; source fields are null when no eligible creator capture exists. The referrer is a domain or `private`, and the entry path is allowlisted. Capture is limited to recent accounts and is not a complete acquisition census. Install the update using `scripts/analytics/update-organization-signup-source.sql` after applying the database migration. `scripts/analytics/posthog/signup_source_by_channel.sql` groups eligible organisations by source.

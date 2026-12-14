@@ -47,6 +47,7 @@ fi
 psql_fixture <<'SQL'
 CREATE TABLE organizations (id text PRIMARY KEY,"createdAt" timestamp NOT NULL DEFAULT now(),type int,"bannedAt" timestamp,"deletedAt" timestamp,"anthropicApiKey" text,"creationSource" text,"creatorFirstOrganization" boolean);
 CREATE TABLE users (id text PRIMARY KEY,"createdAt" timestamp NOT NULL DEFAULT now(),"signupMethod" text,"arrivalSource" text);
+CREATE TABLE signup_sources ("userId" text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, source text, medium text, campaign text, referrer text, "entryPath" text NOT NULL, "createdAt" timestamp NOT NULL DEFAULT now());
 CREATE TABLE organization_members (id text PRIMARY KEY,"organizationId" text NOT NULL,"userId" text NOT NULL,role text NOT NULL,"createdAt" timestamp NOT NULL DEFAULT now(),"deletedAt" timestamp, UNIQUE ("organizationId","userId"));
 CREATE INDEX organization_members_userId_idx ON organization_members ("userId");
 CREATE TABLE accounts (id text PRIMARY KEY,"userId" text NOT NULL,"providerId" text NOT NULL,"createdAt" timestamp NOT NULL DEFAULT now());
@@ -976,3 +977,26 @@ psql_fixture <<'SQL'
 REVOKE SELECT ON outcome_cases FROM octopus_analytics_reader;
 DROP TABLE outcome_cases,outcomes_fresh,outcomes_previous,outcomes_baseline,outcomes_source_baseline;
 SQL
+
+# Source view: one row per organisation, same unique-owner rule as signup method.
+psql_fixture <<'SQL'
+INSERT INTO organizations (id, "createdAt", "creationSource") VALUES
+  ('source-test', '2026-01-01', 'auto_default'), ('source-ambiguous', '2026-01-01', 'auto_default');
+INSERT INTO users (id) VALUES ('source-user'), ('source-user-2');
+INSERT INTO organization_members (id, "organizationId", "userId", role, "createdAt") VALUES
+  ('source-member', 'source-test', 'source-user', 'owner', '2026-01-01'),
+  ('source-member-2', 'source-ambiguous', 'source-user', 'owner', '2026-01-01'),
+  ('source-member-3', 'source-ambiguous', 'source-user-2', 'owner', '2026-01-01');
+INSERT INTO signup_sources ("userId", source, medium, campaign, referrer, "entryPath") VALUES
+  ('source-user', 'search', 'organic', 'launch', 'example.com', '/docs');
+DO $$ BEGIN
+ IF (SELECT count(*) FROM octopus_analytics.organization_signup_source_v1) <> (SELECT count(*) FROM organizations)
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-test' AND source='search' AND entry_path='/docs')
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-ambiguous' AND source IS NULL)
+ THEN RAISE EXCEPTION 'signup source view mismatch'; END IF;
+ IF has_table_privilege('public', 'octopus_analytics.organization_signup_source_v1', 'SELECT')
+   OR NOT has_table_privilege('octopus_analytics_reader', 'octopus_analytics.organization_signup_source_v1', 'SELECT')
+ THEN RAISE EXCEPTION 'signup source grants mismatch'; END IF;
+END $$;
+SQL
+psql_fixture < update-organization-signup-source.sql

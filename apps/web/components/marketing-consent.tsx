@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
+import { FIRST_TOUCH_STORAGE } from "@/lib/signup-source";
 import { Button } from "@/components/ui/button";
 import { ATTRIBUTION_COOKIE, CONSENT_STORAGE, SESSION_STORAGE, VISIT_COOKIE, parseMarketingConsent, type MarketingConsent } from "@/lib/marketing-consent";
 
@@ -20,7 +21,7 @@ function clearTracking() {
       }
     }
   }
-  try { sessionStorage.removeItem(SESSION_STORAGE); } catch { /* Storage may be disabled. */ }
+  try { sessionStorage.removeItem(SESSION_STORAGE); sessionStorage.removeItem(FIRST_TOUCH_STORAGE); } catch { /* Storage may be disabled. */ }
 }
 function subscribe(listener: () => void) {
   const storage = (event: StorageEvent) => {

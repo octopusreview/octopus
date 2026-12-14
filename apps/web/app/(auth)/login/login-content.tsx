@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { browserSource, decodeSource, FIRST_TOUCH_STORAGE, safeNext } from "@/lib/signup-source";
+import { CONSENT_STORAGE, parseMarketingConsent } from "@/lib/marketing-consent";
 import Image from "next/image";
 import Link from "@/components/link";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -91,13 +93,33 @@ const LOGIN_FEATURES = [
 export function LoginContent({
   socialEnabled,
   passwordAuth,
+  sourceEnabled,
 }: {
   socialEnabled: SocialEnabled;
   passwordAuth: boolean;
+  sourceEnabled: boolean;
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const originalCallback = safeNext(searchParams.get("callbackUrl"));
+  const [source, setSource] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    const update = () => {
+      try {
+        const consent = parseMarketingConsent(localStorage.getItem(CONSENT_STORAGE));
+        if (consent && !consent.attribution) { sessionStorage.removeItem(FIRST_TOUCH_STORAGE); setSource(null); return; }
+        if (!sourceEnabled || location.origin !== "https://octopus-review.ai") { setSource(null); return; }
+        const incoming = searchParams.get("src");
+        setSource(decodeSource(incoming) ? incoming : browserSource());
+      } catch { setSource(null); }
+    };
+    update();
+    window.addEventListener("octopus-consent", update);
+    window.addEventListener("storage", update);
+    return () => { window.removeEventListener("octopus-consent", update); window.removeEventListener("storage", update); };
+  }, [sourceEnabled, searchParams]);
+  const claimParams = new URLSearchParams({ src: source ?? "", next: encodeURIComponent(originalCallback) });
+  const callbackUrl = source ? `/api/signup-source/claim?${claimParams}` : originalCallback;
 
   React.useEffect(() => {
     trackEvent("login_page_view");

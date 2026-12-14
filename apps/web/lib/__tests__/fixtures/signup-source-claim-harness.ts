@@ -1,0 +1,58 @@
+import { mock } from "bun:test";
+import assert from "node:assert/strict";
+import { encodeSource } from "../../signup-source";
+
+let session: object | null = { user: { id: "test-user" } };
+let createdAt = new Date();
+let writes = 0;
+let fail = false;
+let slow = false;
+mock.module("server-only", () => ({}));
+mock.module("@/lib/auth", () => ({ auth: { api: { getSession: async () => { if (slow) await new Promise(resolve => setTimeout(resolve, 1200)); return session; } } } }));
+mock.module("@octopus/db", () => ({ prisma: { $transaction: async (fn: (tx: unknown) => Promise<void>) => {
+  if (fail) throw new Error("synthetic failure");
+  return fn({ user: { findUnique: async () => ({ createdAt }) }, signupSource: { createMany: async (args: { skipDuplicates: boolean }) => { assert.equal(args.skipDuplicates, true); writes++; } } });
+} } }));
+const { GET } = await import("../../../app/api/signup-source/claim/route");
+const src = encodeSource({ source: "search", medium: null, campaign: null, referrer: null, entryPath: "/" });
+const next = "/cli/authorize?code=synthetic%2Fcode&scope=user";
+function request(source = src, host = "octopus-review.ai") {
+  const query = new URLSearchParams({ src: source, next: encodeURIComponent(next) });
+  return new Request(`https://octopus-review.ai/api/signup-source/claim?${query}`, { headers: { host } });
+}
+process.env.SIGNUP_SOURCE_CAPTURE_DISABLED = "false";
+process.env.OCTOPUS_SELF_HOSTED = "false";
+process.env.NEXT_PUBLIC_OCTOPUS_SELF_HOSTED = "false";
+let response = await GET(request());
+assert.equal(response.headers.get("location"), next);
+assert.equal(writes, 1);
+session = null;
+response = await GET(request());
+assert.equal(response.headers.get("location"), next);
+assert.equal(writes, 1);
+session = { user: { id: "test-user" } };
+createdAt = new Date(Date.now() - 61 * 60_000);
+await GET(request());
+assert.equal(writes, 1);
+createdAt = new Date();
+await GET(request("invalid"));
+await GET(request(src, "example.com"));
+process.env.SIGNUP_SOURCE_CAPTURE_DISABLED = "true";
+await GET(request());
+process.env.SIGNUP_SOURCE_CAPTURE_DISABLED = "false";
+process.env.OCTOPUS_SELF_HOSTED = "true";
+await GET(request());
+assert.equal(writes, 1);
+process.env.OCTOPUS_SELF_HOSTED = "false";
+fail = true;
+response = await GET(request());
+assert.equal(response.headers.get("location"), next);
+
+fail = false;
+slow = true;
+const started = Date.now();
+response = await GET(request());
+assert.equal(response.headers.get("location"), next);
+assert.ok(Date.now() - started < 1150);
+await new Promise(resolve => setTimeout(resolve, 250));
+assert.equal(writes, 1);

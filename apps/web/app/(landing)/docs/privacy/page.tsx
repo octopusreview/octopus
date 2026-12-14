@@ -83,6 +83,8 @@ export default function PrivacyPage() {
         </P>
       </Section>
 
+      <P>When you create an account, we record how you found us: the campaign tags in the link you followed, the website that referred you (its domain only) and a page of our site you visited before signing up. We use this only to understand which channels bring new users. It isn&apos;t shared with advertising platforms and is deleted with your account.</P>
+
       <Section title="3. How We Use Your Information">
         <UL>
           <li>To provide AI-powered code reviews on your pull requests</li>

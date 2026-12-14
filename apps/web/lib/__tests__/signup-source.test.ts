@@ -1,0 +1,66 @@
+import { describe, expect, it } from "bun:test";
+import { browserSource, claimNext, collectSource, decodeSource, encodeSource, entryPath, referrerHost, safeNext } from "../signup-source";
+
+describe("signup source", () => {
+  it("only collects permitted fields and public entry paths", () => {
+    expect(collectSource(new URL("https://octopus-review.ai/docs?utm_source=search&utm_medium=organic&utm_campaign=launch&gclid=ignored&utm_content=ignored"), "https://example.com/private?q=secret")).toEqual({ source: "search", medium: "organic", campaign: "launch", referrer: "example.com", entryPath: "/docs" });
+    expect(entryPath("/blog/a-valid-post")).toBe("/blog/a-valid-post");
+    expect(entryPath("/blog/INVALID")).toBe("other");
+    expect(entryPath("/invitation/token")).toBe("other");
+  });
+  it("removes internal referrers and marks private hosts", () => {
+    expect(referrerHost("https://www.octopus-review.ai/path")).toBeNull();
+    expect(referrerHost("http://localhost:3000/path")).toBe("private");
+    expect(referrerHost("https://127.0.0.1/path")).toBe("private");
+    expect(referrerHost("https://example.com:8443/path")).toBe("private");
+    expect(referrerHost("https://example.com:443/path")).toBe("private");
+  });
+  it("round trips through magic-link verify's additional decodeURIComponent", () => {
+    const source = collectSource(new URL("https://octopus-review.ai/?utm_source=newsletter"), "https://example.com/path");
+    const callback = `/api/signup-source/claim?${new URLSearchParams({ src: encodeSource(source), next: encodeURIComponent("/cli/authorize?code=a%2Fb&scope=user") })}`;
+    const verify = new URL("https://octopus-review.ai/api/auth/magic-link/verify");
+    verify.searchParams.set("callbackURL", callback);
+    const verified = new URL(decodeURIComponent(verify.searchParams.get("callbackURL")!), verify.origin);
+    expect(decodeSource(verified.searchParams.get("src"))).toEqual(source);
+    expect(claimNext(verified.searchParams.get("next"))).toBe("/cli/authorize?code=a%2Fb&scope=user");
+    const oauth = new URL(callback, verify.origin);
+    expect(claimNext(oauth.searchParams.get("next"))).toBe("/cli/authorize?code=a%2Fb&scope=user");
+  });
+  it("rejects tampered records and unsafe redirect paths", () => {
+    expect(decodeSource(btoa(JSON.stringify({ source: "x", medium: null, campaign: null, referrer: "127.0.0.1", entryPath: "/" })))).toBeNull();
+    expect(safeNext("//evil.example/path")).toBe("/dashboard");
+    expect(safeNext("/\\evil.example")).toBe("/dashboard");
+    expect(safeNext("/cli/authorize?code=a%2Fb")).toBe("/cli/authorize?code=a%2Fb");
+  });
+});
+
+it("claims recent accounts without blocking redirects when capture is unavailable", async () => {
+  const child = Bun.spawn(["bun", "lib/__tests__/fixtures/signup-source-claim-harness.ts"], { cwd: `${import.meta.dir}/../..`, stdout: "pipe", stderr: "pipe" });
+  const [exit, stderr] = await Promise.all([child.exited, new Response(child.stderr).text()]);
+  expect({ exit, stderr }).toEqual({ exit: 0, stderr: "" });
+});
+
+it("stores first touch only when both choices are granted and respects refusal", () => {
+  const keys = ["localStorage", "sessionStorage", "location", "document"] as const;
+  const old = keys.map(key => Object.getOwnPropertyDescriptor(globalThis, key));
+  const local = new Map<string, string>();
+  const session = new Map<string, string>();
+  const storage = (map: Map<string, string>) => ({ getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => { map.set(key, value); }, removeItem: (key: string) => { map.delete(key); } });
+  try {
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: storage(local) });
+    Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: storage(session) });
+    Object.defineProperty(globalThis, "location", { configurable: true, value: { href: "https://octopus-review.ai/?utm_source=search" } });
+    Object.defineProperty(globalThis, "document", { configurable: true, value: { referrer: "" } });
+    expect(browserSource()).not.toBeNull();
+    expect(session.size).toBe(0);
+    local.set("octopus-consent-v1", JSON.stringify({ analytics: true, attribution: true }));
+    const first = browserSource();
+    expect(session.size).toBe(1);
+    expect(browserSource()).toBe(first);
+    local.set("octopus-consent-v1", JSON.stringify({ analytics: true, attribution: false }));
+    expect(browserSource()).toBeNull();
+    expect(session.size).toBe(0);
+  } finally {
+    keys.forEach((key, i) => { const descriptor = old[i]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); });
+  }
+});

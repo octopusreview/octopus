@@ -47,6 +47,7 @@ model User {
   @@index([signupIp])
   @@index([createdAt, id])
 
+  signupSource SignupSource?
   emailSends EmailSend[]
   devices    UserDevice[]
 
@@ -67,6 +68,18 @@ model User {
   presences             UserPresence[]
 
   @@map("users")
+}
+
+model SignupSource {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source String?
+  medium String?
+  campaign String?
+  referrer String?
+  entryPath String
+  createdAt DateTime @default(now())
+  @@map("signup_sources")
 }
 
 model Session {

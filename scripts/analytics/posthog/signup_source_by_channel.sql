@@ -7,6 +7,7 @@ WITH params AS (
 classified AS (
   SELECT o.organization_id,
     CASE
+      WHEN s.organization_id = '' THEN 'not_recorded'
       WHEN s.utm_medium IN ('cpc', 'ppc', 'paid', 'paid_search', 'paid_social', 'display') THEN 'paid'
       WHEN s.referrer_host IN ('chatgpt.com', 'l.meta.ai', 'perplexity.ai', 'claude.ai', 'gemini.google.com', 'copilot.microsoft.com') THEN 'ai_assistant'
       WHEN match(s.referrer_host, '(^|\\.)google\\.[a-z]{2,}(\\.[a-z]{2,})?$')

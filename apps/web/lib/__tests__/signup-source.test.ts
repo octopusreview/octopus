@@ -70,3 +70,9 @@ it("stores first touch only when both choices are granted and respects refusal",
     keys.forEach((key, i) => { const descriptor = old[i]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); });
   }
 });
+
+it("retains the first page's source across client navigation", async () => {
+  const child = Bun.spawn(["bun", "lib/__tests__/fixtures/signup-source-provider-harness.tsx"], { cwd: `${import.meta.dir}/../..`, stdout: "pipe", stderr: "pipe" });
+  const [exit, stderr] = await Promise.all([child.exited, new Response(child.stderr).text()]);
+  expect({ exit, stderr }).toEqual({ exit: 0, stderr: "" });
+});

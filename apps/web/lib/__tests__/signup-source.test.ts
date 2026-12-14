@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { browserSource, claimNext, collectSource, decodeSource, encodeSource, entryPath, referrerHost, safeNext } from "../signup-source";
+import { marketingScriptsAllowed } from "../marketing-consent";
+import { browserSource, loginSource, newUserClaim, claimNext, collectSource, decodeSource, encodeSource, entryPath, referrerHost, safeNext } from "../signup-source";
 
 describe("signup source", () => {
   it("only collects permitted fields and public entry paths", () => {
@@ -24,8 +25,8 @@ describe("signup source", () => {
     const source = collectSource(new URL("https://octopus-review.ai/?utm_source=newsletter"), "https://example.com/path");
     const callback = `/api/signup-source/claim?${new URLSearchParams({ src: encodeSource(source), next: encodeURIComponent("/cli/authorize?code=a%2Fb&scope=user") })}`;
     const verify = new URL("https://octopus-review.ai/api/auth/magic-link/verify");
-    verify.searchParams.set("callbackURL", callback);
-    const verified = new URL(decodeURIComponent(verify.searchParams.get("callbackURL")!), verify.origin);
+    verify.searchParams.set("newUserCallbackURL", callback);
+    const verified = new URL(decodeURIComponent(verify.searchParams.get("newUserCallbackURL")!), verify.origin);
     expect(decodeSource(verified.searchParams.get("src"))).toEqual(source);
     expect(claimNext(verified.searchParams.get("next"))).toBe("/cli/authorize?code=a%2Fb&scope=user");
     const oauth = new URL(callback, verify.origin);
@@ -45,7 +46,7 @@ it("claims recent accounts without blocking redirects when capture is unavailabl
   expect({ exit, stderr }).toEqual({ exit: 0, stderr: "" });
 });
 
-it("stores first touch only when both choices are granted and respects refusal", () => {
+it("stores first touch when attribution is granted and respects refusal", () => {
   const keys = ["localStorage", "sessionStorage", "location", "document"] as const;
   const old = keys.map(key => Object.getOwnPropertyDescriptor(globalThis, key));
   const local = new Map<string, string>();
@@ -58,13 +59,18 @@ it("stores first touch only when both choices are granted and respects refusal",
     Object.defineProperty(globalThis, "document", { configurable: true, value: { referrer: "" } });
     expect(browserSource()).not.toBeNull();
     expect(session.size).toBe(0);
-    local.set("octopus-consent-v1", JSON.stringify({ analytics: true, attribution: true }));
-    const first = browserSource();
+    local.set("octopus-consent-v1", JSON.stringify({ analytics: false, attribution: true }));
+    expect(browserSource()).toBeNull();
     expect(session.size).toBe(1);
-    expect(decodeSource(first)?.captureRoute).toBe("url");
-    expect(decodeSource(browserSource())?.captureRoute).toBe("session");
+    const first = loginSource(null, { href: "https://octopus-review.ai/login", referrer: "" });
+    expect(decodeSource(first)?.captureRoute).toBe("session");
+    expect(decodeSource(first)?.source).toBe("search");
+    expect(newUserClaim("/dashboard", first)).toStartWith("/api/signup-source/claim?");
     local.set("octopus-consent-v1", JSON.stringify({ analytics: true, attribution: false }));
     expect(browserSource()).toBeNull();
+    const declined = loginSource(first, { href: "https://octopus-review.ai/login", referrer: "" });
+    expect(declined).toBeNull();
+    expect(newUserClaim("/dashboard", declined)).toBeUndefined();
     expect(session.size).toBe(0);
   } finally {
     keys.forEach((key, i) => { const descriptor = old[i]; if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); });
@@ -75,4 +81,27 @@ it("retains the first page's source across client navigation", async () => {
   const child = Bun.spawn(["bun", "lib/__tests__/fixtures/signup-source-provider-harness.tsx"], { cwd: `${import.meta.dir}/../..`, stdout: "pipe", stderr: "pipe" });
   const [exit, stderr] = await Promise.all([child.exited, new Response(child.stderr).text()]);
   expect({ exit, stderr }).toEqual({ exit: 0, stderr: "" });
+});
+
+it("wraps only safe non-invitation new-user callbacks", () => {
+  const source = encodeSource(collectSource(new URL("https://octopus-review.ai/?utm_source=newsletter"), ""));
+  expect(newUserClaim("/dashboard", null)).toBeUndefined();
+  expect(newUserClaim("/dashboard#section", source)).toBeUndefined();
+  expect(newUserClaim("/invitation/test", source)).toBeUndefined();
+  expect(newUserClaim("/api/invitations/test", source)).toBeUndefined();
+  expect(newUserClaim("/dashboard", source)).toStartWith("/api/signup-source/claim?");
+  expect(safeNext("/中")).toBe("/dashboard");
+  expect(safeNext("/%2fexample")).toBe("/dashboard");
+});
+
+it("passes source only as a safe new-user callback and strips login src", async () => {
+  const child = Bun.spawn(["bun", "lib/__tests__/fixtures/signup-source-login-harness.tsx"], { cwd: `${import.meta.dir}/../..`, stdout: "pipe", stderr: "pipe" });
+  const [exit, stderr] = await Promise.all([child.exited, new Response(child.stderr).text()]);
+  expect({ exit, stderr }).toEqual({ exit: 0, stderr: "" });
+});
+
+it("holds marketing scripts until login src is removed", () => {
+  expect(marketingScriptsAllowed("/login", "src=encoded")).toBe(false);
+  expect(marketingScriptsAllowed("/login", "callbackUrl=%2Fdashboard")).toBe(true);
+  expect(marketingScriptsAllowed("/docs", "src=unrelated")).toBe(true);
 });

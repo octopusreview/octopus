@@ -38,26 +38,52 @@ export function decodeSource(raw: string | null): SignupSource | null {
     return o as SignupSource;
   } catch { return null; }
 }
-export function browserSource(): string | null {
+export type PageTouch = { href: string; referrer: string };
+export function pageTouch(): PageTouch { return { href: location.href, referrer: document.referrer }; }
+
+/** Collect once per page, then decide whether it can be transported or stored. */
+export function browserSource(touch: PageTouch = pageTouch()): string | null {
   try {
     const consent = parseMarketingConsent(localStorage.getItem(CONSENT_STORAGE));
     if (consent && !consent.attribution) { sessionStorage.removeItem(FIRST_TOUCH_STORAGE); return null; }
-    const stored = consent?.analytics && consent.attribution ? decodeSource(sessionStorage.getItem(FIRST_TOUCH_STORAGE)) : null;
-    const source = stored ? { ...stored, captureRoute: "session" as const } : collectSource(new URL(location.href), document.referrer);
-    const encoded = encodeSource(source);
-    if (consent?.analytics && consent.attribution && !stored) sessionStorage.setItem(FIRST_TOUCH_STORAGE, encoded);
-    return encoded;
+    if (consent?.attribution) {
+      if (!decodeSource(sessionStorage.getItem(FIRST_TOUCH_STORAGE))) {
+        sessionStorage.setItem(FIRST_TOUCH_STORAGE, encodeSource(collectSource(new URL(touch.href), touch.referrer)));
+      }
+      return null;
+    }
+    return encodeSource(collectSource(new URL(touch.href), touch.referrer));
   } catch { return null; }
 }
+export function loginSource(incoming: string | null, touch: PageTouch): string | null {
+  try {
+    const consent = parseMarketingConsent(localStorage.getItem(CONSENT_STORAGE));
+    if (consent && !consent.attribution) { sessionStorage.removeItem(FIRST_TOUCH_STORAGE); return null; }
+    if (consent?.attribution) {
+      let stored = decodeSource(sessionStorage.getItem(FIRST_TOUCH_STORAGE));
+      if (!stored) {
+        stored = decodeSource(incoming) ?? collectSource(new URL(touch.href), touch.referrer);
+        sessionStorage.setItem(FIRST_TOUCH_STORAGE, encodeSource(stored));
+      }
+      return encodeSource({ ...stored, captureRoute: "session" });
+    }
+    return decodeSource(incoming) ? incoming : encodeSource(collectSource(new URL(touch.href), touch.referrer));
+  } catch { return null; }
+}
+// Matches Better Auth 1.6.27's relative callback validation.
+export function isSafeCallback(value: string): boolean {
+  return /^\/(?!\/|\\|%2f|%5c)[\w\-.\+/@]*(?:\?[\w\-.\+/=&%@]*)?$/.test(value);
+}
+export function newUserClaim(callback: string, source: string | null): string | undefined {
+  if (!source || !decodeSource(source) || !isSafeCallback(callback) || callback.startsWith("/invitation") || callback.startsWith("/api/invitations")) return undefined;
+  return `/api/signup-source/claim?${new URLSearchParams({ src: source, next: encodeURIComponent(callback) })}`;
+}
 export function claimNext(value: string | null): string {
-  // Better Auth magic-link verification decodes the callback once more than OAuth.
-  // Accept either level so the original destination query survives both flows.
   if (value && /^%2f/i.test(value)) {
     try { return safeNext(decodeURIComponent(value)); } catch { return "/dashboard"; }
   }
   return safeNext(value);
 }
 export function safeNext(value: string | null): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\") || /[\x00-\x1f\x7f]/.test(value)) return "/dashboard";
-  try { const u = new URL(value, "https://octopus-review.ai"); return u.origin === "https://octopus-review.ai" ? value : "/dashboard"; } catch { return "/dashboard"; }
+  return value && isSafeCallback(value) ? value : "/dashboard";
 }

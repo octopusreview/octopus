@@ -340,6 +340,7 @@ One query per measurable entry or measure, in PostHog's HogQL, kept as separate 
 | Payment order | `scripts/analytics/posthog/payment_order.sql` |
 | Refunds observed | `scripts/analytics/posthog/refunds_observed.sql` |
 | First repository provider | `scripts/analytics/posthog/first_repo_provider.sql` |
+| Signup source by channel | `scripts/analytics/posthog/signup_source_by_channel.sql` |
 
 ## Open for agreement
 

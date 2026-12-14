@@ -982,12 +982,14 @@ SQL
 psql_fixture <<'SQL'
 INSERT INTO organizations (id, "createdAt", "creationSource") VALUES
   ('source-test', '2026-01-01', 'auto_default'), ('source-none', '2026-01-01', 'auto_default'),
-  ('source-missing', '2026-01-01', 'auto_default'), ('source-ambiguous', '2026-01-01', 'auto_default');
+  ('source-missing', '2026-01-01', 'auto_default'), ('source-ambiguous', '2026-01-01', 'auto_default'),
+  ('source-gone', '2026-01-01', 'auto_default');
 INSERT INTO users (id) VALUES ('source-user'), ('source-user-2'), ('source-user-3');
 INSERT INTO organization_members (id, "organizationId", "userId", role, "createdAt") VALUES
   ('source-member', 'source-test', 'source-user', 'owner', '2026-01-01'),
   ('source-member-none', 'source-none', 'source-user-2', 'owner', '2026-01-01'),
   ('source-member-missing', 'source-missing', 'source-user-3', 'owner', '2026-01-01'),
+  ('source-member-gone', 'source-gone', 'nonexistent-user', 'owner', '2026-01-01'),
   ('source-member-2', 'source-ambiguous', 'source-user', 'owner', '2026-01-01'),
   ('source-member-3', 'source-ambiguous', 'source-user-2', 'owner', '2026-01-01');
 INSERT INTO signup_sources ("userId", source, medium, campaign, referrer, "entryPath", "captureRoute", "capturedAt") VALUES
@@ -999,25 +1001,59 @@ DO $$ BEGIN
    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-none' AND source_status='none_seen' AND capture_route='url' AND captured_at='2026-01-03')
    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-missing' AND source_status='not_recorded' AND capture_route IS NULL AND captured_at IS NULL)
    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-ambiguous' AND source_status='no_creator' AND utm_source IS NULL)
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-gone' AND source_status='no_creator')
  THEN RAISE EXCEPTION 'signup source view mismatch'; END IF;
  IF has_table_privilege('public', 'octopus_analytics.organization_signup_source_v1', 'SELECT')
    OR NOT has_table_privilege('octopus_analytics_reader', 'octopus_analytics.organization_signup_source_v1', 'SELECT')
  THEN RAISE EXCEPTION 'signup source grants mismatch'; END IF;
 END $$;
+CREATE TABLE signup_source_fresh AS SELECT relowner, reloptions, pg_get_viewdef(oid) AS definition
+  FROM pg_class WHERE oid='octopus_analytics.organization_signup_source_v1'::regclass;
+DROP VIEW octopus_analytics.organization_signup_source_v1;
 SQL
 psql_fixture < update-organization-signup-source.sql
+psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_class c CROSS JOIN signup_source_fresh f
+    WHERE c.oid='octopus_analytics.organization_signup_source_v1'::regclass
+    AND c.relowner=f.relowner AND c.reloptions IS NOT DISTINCT FROM f.reloptions
+    AND 'security_barrier=true'=ANY(c.reloptions) AND pg_get_viewdef(c.oid)=f.definition)
+  THEN RAISE EXCEPTION 'signup source fresh/upgrade owner, barrier or definition mismatch'; END IF;
+END $$;
+SET ROLE octopus_analytics_reader;
+SELECT count(*) FROM octopus_analytics.organization_signup_source_v1;
+RESET ROLE;
+CREATE TABLE signup_source_previous AS SELECT oid,relowner,reloptions FROM pg_class
+  WHERE oid='octopus_analytics.organization_signup_source_v1'::regclass;
+SQL
 psql_fixture < update-organization-signup-source.sql
-# Missing source columns and a target occupied by a table fail before changes.
+psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_class c CROSS JOIN signup_source_previous p
+    WHERE c.oid='octopus_analytics.organization_signup_source_v1'::regclass
+    AND c.oid=p.oid AND c.relowner=p.relowner AND c.reloptions IS NOT DISTINCT FROM p.reloptions)
+  THEN RAISE EXCEPTION 'repeat signup source update changed owner or barrier'; END IF;
+END $$;
+SQL
+# Missing source tables, columns and a target occupied by a table fail before changes.
+psql_fixture -c 'ALTER TABLE signup_sources RENAME TO signup_sources_missing'
+if output=$(psql_fixture < update-organization-signup-source.sql 2>&1); then
+  echo 'FAIL: signup source update accepted a missing table' >&2; exit 1
+fi
+[[ "$output" == *'Source table public.signup_sources missing'* ]] || { echo 'Missing source-table refusal message' >&2; exit 1; }
+psql_fixture -c 'ALTER TABLE signup_sources_missing RENAME TO signup_sources'
 psql_fixture -c 'ALTER TABLE signup_sources RENAME COLUMN "captureRoute" TO "captureRoute_missing"'
-if psql_fixture < update-organization-signup-source.sql >/dev/null 2>&1; then
+if output=$(psql_fixture < update-organization-signup-source.sql 2>&1); then
   echo 'FAIL: signup source update accepted a missing column' >&2; exit 1
 fi
+[[ "$output" == *'Source columns missing from public.signup_sources'* ]] || { echo 'Missing source-column refusal message' >&2; exit 1; }
 psql_fixture -c 'ALTER TABLE signup_sources RENAME COLUMN "captureRoute_missing" TO "captureRoute"'
 psql_fixture -c 'ALTER VIEW octopus_analytics.organization_signup_source_v1 RENAME TO signup_source_saved'
 psql_fixture -c 'CREATE TABLE octopus_analytics.organization_signup_source_v1 (id text)'
-if psql_fixture < update-organization-signup-source.sql >/dev/null 2>&1; then
+if output=$(psql_fixture < update-organization-signup-source.sql 2>&1); then
   echo 'FAIL: signup source update accepted a non-view target' >&2; exit 1
 fi
+[[ "$output" == *'Analytics organization_signup_source_v1 already exists and is not a view'* ]] || { echo 'Missing non-view refusal message' >&2; exit 1; }
 psql_fixture -c 'DROP TABLE octopus_analytics.organization_signup_source_v1'
 psql_fixture -c 'ALTER VIEW octopus_analytics.signup_source_saved RENAME TO organization_signup_source_v1'
 psql_fixture <<'SQL'
@@ -1026,6 +1062,19 @@ DO $$ BEGIN
     OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-none' AND source_status='none_seen')
     OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-missing' AND source_status='not_recorded')
     OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-ambiguous' AND source_status='no_creator')
+    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-gone' AND source_status='no_creator')
   THEN RAISE EXCEPTION 'signup source update contract mismatch'; END IF;
 END $$;
 SQL
+# Each shared prerequisite must fail with a useful message and roll back.
+for prerequisite in schema role view; do
+  case "$prerequisite" in
+    schema) setup='ALTER SCHEMA octopus_analytics RENAME TO source_saved_schema;'; message='Analytics schema missing;' ;;
+    role) setup='ALTER ROLE octopus_analytics_reader RENAME TO source_saved_role;'; message='Analytics reader role missing;' ;;
+    view) setup='ALTER VIEW octopus_analytics.organizations_v1 RENAME TO source_saved_view;'; message='Analytics organizations_v1 view missing;' ;;
+  esac
+  if output=$({ printf 'BEGIN;\n%s\n' "$setup"; cat update-organization-signup-source.sql; } | psql_fixture 2>&1); then
+    echo "FAIL: signup source update accepted missing $prerequisite" >&2; exit 1
+  fi
+  [[ "$output" == *"$message"* ]] || { echo 'Missing signup source prerequisite refusal message' >&2; exit 1; }
+done

@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Privacy Policy
         </h1>
-        <p className="mt-3 text-sm text-[#555]">Last updated: September 2026</p>
+        <p className="mt-3 text-sm text-[#555]">Last updated: December 2026</p>
       </div>
 
       <Section title="1. Introduction">
@@ -81,7 +81,7 @@ export default function PrivacyPage() {
           optional visitor attribution. We track AI token consumption per
           organization for billing purposes.
         </P>
-        <P>When you create an account, we record how you found us: the campaign tags in the link you followed, the website that referred you (its domain only) and a page of our site you visited before signing up. We use this only to understand which channels bring new users. We don&apos;t send this record to advertising platforms and it is deleted with your account.</P>
+        <P>When you create an account, we record how you found us: the campaign tags in the link you followed, the website that referred you (its domain only) and a page of our site you visited before signing up. We use this only to understand which channels bring new users. We don&apos;t record it if you decline advertising measurement in your privacy choices. We don&apos;t send this record to advertising platforms.</P>
       </Section>
 
       <Section title="3. How We Use Your Information">

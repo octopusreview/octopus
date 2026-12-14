@@ -269,14 +269,18 @@ plan and reassess indexing if the account table grows substantially.
 | Column | Meaning |
 | --- | --- |
 | `organization_id` | Restricted organisation identifier. |
-| `source_status` | `no_creator` when no unique creator; `not_recorded` when that creator has no capture; `recorded` when any UTM or referrer is present; otherwise `none_seen`. |
+| `source_status` | `no_creator` when no unique creator or its user no longer exists; `not_recorded` when that creator has no capture; `recorded` when any UTM or referrer is present; otherwise `none_seen`. |
 | `utm_source`, `utm_medium`, `utm_campaign` | Cleaned campaign tags, or null. |
 | `referrer_host` | Cleaned referring domain, `private`, or null. |
 | `entry_path` | Allowlisted public entry path or `other`; null if not recorded. |
 | `capture_route` | `url` or `session`; null if not recorded. |
 | `captured_at` | Capture timestamp; null if not recorded. |
 
-A source claim is accepted only within 60 minutes of account creation. Capture is incomplete: **no source seen is never direct**. For an existing installation, first apply migration `20261214120000_signup_sources`, then run `scripts/analytics/update-organization-signup-source.sql` through the operator connection and add the view to PostHog. The update is repeatable. Fresh installs use `access.sql`. The channel query is `scripts/analytics/posthog/signup_source_by_channel.sql`. It uses `tagged_other` for non-paid source or campaign tags without a referrer, and `other` for the otherwise unclassified case of a non-paid medium alone.
+A GET claim is accepted only within 60 minutes of account creation; the first write wins. Consent withdrawn after a magic link was sent can still be recorded. Free-text UTM values and personal subdomains can identify a person, so this view remains restricted to the reader role.
+
+`SIGNUP_SOURCE_CAPTURE_DISABLED=true` stops recording. Links on cached pages may still carry `src` until the next build; the login page strips it.
+
+Capture is incomplete: **no source seen is never direct**. For an existing installation, first apply migration `20261214120000_signup_sources`, then run `scripts/analytics/update-organization-signup-source.sql` through the operator connection and add the view to PostHog. The update is repeatable. Fresh installs use `access.sql`. The channel query is `scripts/analytics/posthog/signup_source_by_channel.sql`. It counts `no_creator` in `not_recorded`. It uses `tagged_other` for non-paid source or campaign tags without a referrer, and `other` for the otherwise unclassified case of a non-paid medium alone.
 
 
 ## Operator setup

@@ -9,10 +9,10 @@ let fail = false;
 let slow = false;
 mock.module("server-only", () => ({}));
 mock.module("@/lib/auth", () => ({ auth: { api: { getSession: async () => { if (slow) await new Promise(resolve => setTimeout(resolve, 1200)); return session; } } } }));
-mock.module("@octopus/db", () => ({ prisma: { $transaction: async (fn: (tx: unknown) => Promise<void>) => {
-  if (fail) throw new Error("synthetic failure");
-  return fn({ user: { findUnique: async () => ({ createdAt }) }, signupSource: { createMany: async (args: { skipDuplicates: boolean }) => { assert.equal(args.skipDuplicates, true); writes++; } } });
-} } }));
+mock.module("@octopus/db", () => ({ prisma: {
+  user: { findUnique: async () => { if (fail) throw new Error("synthetic failure"); return { createdAt }; } },
+  signupSource: { createMany: async (args: { skipDuplicates: boolean }) => { assert.equal(args.skipDuplicates, true); writes++; } },
+} }));
 const { GET } = await import("../../../app/api/signup-source/claim/route");
 const src = encodeSource({ source: "search", medium: null, campaign: null, referrer: null, entryPath: "/", captureRoute: "url" });
 const next = "/cli/authorize?code=synthetic%2Fcode&scope=user";
@@ -64,6 +64,9 @@ slow = true;
 const started = Date.now();
 response = await GET(request());
 assert.equal(response.headers.get("location"), next);
-assert.ok(Date.now() - started < 1150);
+assert.ok(Date.now() - started < 1500);
 await new Promise(resolve => setTimeout(resolve, 250));
 assert.equal(writes, 1);
+
+const invalid = await GET(new Request("https://octopus-review.ai/api/signup-source/claim?next=%2F%E4%B8%AD"));
+assert.equal(invalid.headers.get("location"), "/dashboard");

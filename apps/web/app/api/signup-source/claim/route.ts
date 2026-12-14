@@ -18,12 +18,11 @@ export async function GET(request: Request): Promise<Response> {
       (async () => {
         const session = await auth.api.getSession({ headers: request.headers });
         if (!session || expired) return;
-        await prisma.$transaction(async tx => {
-          const user = await tx.user.findUnique({ where: { id: session.user.id }, select: { createdAt: true } });
-          const age = user ? Date.now() - user.createdAt.getTime() : -1;
-          if (age < 0 || age > 60 * 60 * 1000) return;
-          await tx.signupSource.createMany({ data: [{ userId: session.user.id, ...source }], skipDuplicates: true });
-        }, { maxWait: 500, timeout: 800 });
+        const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { createdAt: true } });
+        if (expired) return;
+        const age = user ? Date.now() - user.createdAt.getTime() : -1;
+        if (age < 0 || age > 60 * 60 * 1000) return;
+        await prisma.signupSource.createMany({ data: [{ userId: session.user.id, ...source }], skipDuplicates: true });
       })(),
       new Promise<void>(resolve => { timer = setTimeout(() => { expired = true; resolve(); }, 1000); }),
       ]);

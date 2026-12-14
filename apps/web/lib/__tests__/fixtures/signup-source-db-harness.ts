@@ -1,0 +1,50 @@
+import { mock } from "bun:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { Client } from "pg";
+import { collectSource, encodeSource } from "../../signup-source";
+
+const url = new URL(process.env.DATABASE_URL ?? "http://invalid");
+assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(url.hostname));
+assert.match(url.pathname.slice(1), /(^|[-_])test($|[-_])/);
+const databaseName = `signup_source_test_${randomUUID().replaceAll("-", "")}`;
+const admin = new Client({ connectionString: url.toString() });
+await admin.connect();
+let db: Client | undefined;
+let prisma: (typeof import("@octopus/db"))["prisma"] | undefined;
+try {
+  await admin.query(`CREATE DATABASE "${databaseName}"`);
+  url.pathname = `/${databaseName}`;
+  db = new Client({ connectionString: url.toString() });
+  await db.connect();
+  await db.query('CREATE TABLE users (id TEXT PRIMARY KEY, "createdAt" TIMESTAMP(3) NOT NULL)');
+  await db.query(await readFile(new URL("../../../../../packages/db/prisma/migrations/20261214120000_signup_sources/migration.sql", import.meta.url), "utf8"));
+  await db.query('INSERT INTO users (id, "createdAt") VALUES ($1, $2), ($3, $4)', ["new", new Date(Date.now() - 59 * 60_000), "old", new Date(Date.now() - 61 * 60_000)]);
+  process.env.DATABASE_URL = url.toString();
+  process.env.BETTER_AUTH_URL = "https://octopus-review.ai";
+  process.env.OCTOPUS_SELF_HOSTED = "false";
+  process.env.NEXT_PUBLIC_OCTOPUS_SELF_HOSTED = "false";
+  process.env.SIGNUP_SOURCE_CAPTURE_DISABLED = "false";
+  let userId = "new";
+  mock.module("server-only", () => ({}));
+  mock.module("@/lib/auth", () => ({ auth: { api: { getSession: async () => ({ user: { id: userId } }) } } }));
+  ({ prisma } = await import("@octopus/db"));
+  const { GET } = await import("../../../app/api/signup-source/claim/route");
+  const source = collectSource(new URL("https://octopus-review.ai/?utm_source=first"), "");
+  const call = (value: typeof source) => GET(new Request(`https://octopus-review.ai/api/signup-source/claim?${new URLSearchParams({ src: encodeSource(value), next: "/dashboard" })}`));
+  assert.equal((await call(source)).status, 302);
+  await call({ ...source, source: "second" });
+  assert.equal((await db.query('SELECT source FROM signup_sources WHERE "userId"=$1', ["new"])).rows[0].source, "first");
+  await assert.rejects(db.query('UPDATE signup_sources SET "captureRoute"=$1 WHERE "userId"=$2', ["invalid", "new"]));
+  userId = "old";
+  await call(source);
+  assert.equal((await db.query('SELECT count(*)::int AS count FROM signup_sources WHERE "userId"=$1', ["old"])).rows[0].count, 0);
+  await db.query('DELETE FROM users WHERE id=$1', ["new"]);
+  assert.equal((await db.query('SELECT count(*)::int AS count FROM signup_sources')).rows[0].count, 0);
+} finally {
+  await prisma?.$disconnect();
+  await db?.end();
+  await admin.query(`DROP DATABASE IF EXISTS "${databaseName}"`);
+  await admin.end();
+}

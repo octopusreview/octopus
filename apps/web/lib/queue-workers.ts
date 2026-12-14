@@ -39,6 +39,10 @@ export interface ProcessReviewJob {
 export async function registerWorkers(pgBoss: PgBoss, config: QueueConfig, registrations?: string[]): Promise<string[]> {
   const { work, queues } = fenceWorkers(pgBoss, registrations);
   const boss = { work };
+  await boss.work("reminder-emails", { localConcurrency: 1 }, async jobs => {
+    const { runReminderEmails } = await import("./reminder-emails");
+    for (const job of jobs) await runReminderEmails({ signal: job.signal });
+  });
   await boss.work("discover-models", { localConcurrency: 1 }, async (jobs) => {
     const { refreshModelDiscovery } = await import("./providers/model-discovery");
     for (const job of jobs) await refreshModelDiscovery(job.signal);

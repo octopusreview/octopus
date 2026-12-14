@@ -1,7 +1,10 @@
+import "server-only";
 import { render } from "@react-email/components";
 import { prisma } from "@octopus/db";
 import { EmailLayout } from "@/emails/components/layout";
 import { createElement } from "react";
+
+export type EmailSkipReason = "opted_out" | "template_unavailable";
 
 interface RenderResult {
   from: string;
@@ -16,13 +19,25 @@ interface RenderResult {
 export async function renderEmailTemplate(
   slug: string,
   variables: Record<string, string>,
-  options?: { userId?: string },
+  options?: { userId?: string; onSkipped?: (reason: EmailSkipReason) => void },
 ): Promise<RenderResult | null> {
+  // Reminder callers need opt-out to take precedence even if the template is unavailable.
+  if (options?.onSkipped && options.userId) {
+    const user = await prisma.user.findUnique({
+      where: { id: options.userId }, select: { marketingEmailsEnabled: true },
+    });
+    if (!user || !user.marketingEmailsEnabled) {
+      options.onSkipped("opted_out");
+      return null;
+    }
+  }
+
   const template = await prisma.emailTemplate.findUnique({
     where: { slug },
   });
 
   if (!template || !template.enabled) {
+    options?.onSkipped?.("template_unavailable");
     console.warn(`[email-renderer] Template "${slug}" not found or disabled`);
     return null;
   }
@@ -34,7 +49,7 @@ export async function renderEmailTemplate(
       select: { marketingEmailsEnabled: true },
     });
     if (user && !user.marketingEmailsEnabled) {
-      console.log(`[email-renderer] User ${options.userId} opted out of marketing emails, skipping "${slug}"`);
+      options.onSkipped?.("opted_out");
       return null;
     }
   }
@@ -59,6 +74,7 @@ export async function renderEmailTemplate(
     buttonText,
     buttonUrl,
     signature,
+    unsubscribeUrl: variables.unsubscribeUrl,
   });
 
   const html = await render(element);

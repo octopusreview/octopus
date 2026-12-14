@@ -1078,3 +1078,64 @@ for prerequisite in schema role view; do
   fi
   [[ "$output" == *"$message"* ]] || { echo 'Missing signup source prerequisite refusal message' >&2; exit 1; }
 done
+
+# Compare both creator views on the same 100,000-organisation synthetic cohort.
+# Most creators have source data; every fifth does not, and every tenth
+# organisation has two timestamp-matched owners and therefore no unique creator.
+psql_fixture <<'SQL'
+INSERT INTO organizations (id, "createdAt", "creationSource")
+SELECT 'source-scale-org-'||i, timestamp '2026-12-01', 'auto_default'
+FROM generate_series(1, 100000) i;
+INSERT INTO users (id, "createdAt", "signupMethod")
+SELECT 'source-scale-user-'||i, timestamp '2026-12-01', CASE WHEN i%3=0 THEN 'github' END
+FROM generate_series(1, 100000) i;
+INSERT INTO organization_members (id, "organizationId", "userId", role, "createdAt")
+SELECT 'source-scale-member-'||i, 'source-scale-org-'||i, 'source-scale-user-'||i, 'owner', timestamp '2026-12-01'
+FROM generate_series(1, 100000) i;
+INSERT INTO users (id, "createdAt")
+SELECT 'source-scale-second-user-'||i, timestamp '2026-12-01'
+FROM generate_series(1, 100000) i WHERE i%20 IN (0,1);
+INSERT INTO organization_members (id, "organizationId", "userId", role, "createdAt")
+SELECT 'source-scale-second-member-'||i, 'source-scale-org-'||i, 'source-scale-second-user-'||i, 'owner', timestamp '2026-12-01'
+FROM generate_series(1, 100000) i WHERE i%20 IN (0,1);
+INSERT INTO signup_sources ("userId", source, medium, referrer, "entryPath", "captureRoute")
+SELECT 'source-scale-user-'||i, CASE WHEN i%3=0 THEN 'newsletter' END,
+  CASE WHEN i%7=0 THEN 'paid_social' END, CASE WHEN i%2=0 THEN 'example.test' END,
+  '/docs', CASE WHEN i%2=0 THEN 'session' ELSE 'url' END
+FROM generate_series(1, 100000) i WHERE i%5<>0;
+INSERT INTO accounts (id, "userId", "providerId", "createdAt")
+SELECT 'source-scale-account-'||i, 'source-scale-user-'||i,
+  CASE WHEN i%2=0 THEN 'google' ELSE 'github' END, timestamp '2026-12-01'
+FROM generate_series(1, 100000) i WHERE i%4<>0;
+ANALYZE organizations;
+ANALYZE organization_members;
+ANALYZE users;
+ANALYZE signup_sources;
+ANALYZE accounts;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM organizations WHERE id LIKE 'source-scale-org-%') <> 100000
+    OR (SELECT count(*) FROM signup_sources WHERE "userId" LIKE 'source-scale-user-%') <> 80000
+    OR (SELECT count(*) FROM octopus_analytics.organization_signup_source_v1
+      WHERE organization_id LIKE 'octopus:org:source-scale-org-%' AND source_status='no_creator') <> 10000
+  THEN RAISE EXCEPTION 'source scale fixture distribution mismatch'; END IF;
+END $$;
+SQL
+for view in organization_signup_source_v1 organization_signup_method_v1; do
+  for projection in count all; do
+    if [[ "$projection" == count ]]; then query="SELECT count(*) FROM octopus_analytics.$view"; else query="SELECT * FROM octopus_analytics.$view"; fi
+    plan=$(psql_fixture -qAt -c "SET ROLE octopus_analytics_reader; SET statement_timeout = '15s'" -c "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) $query")
+    ANALYTICS_TEST_PLAN="$plan" ANALYTICS_TEST_VIEW="$view" ANALYTICS_TEST_PROJECTION="$projection" python3 - <<'PYTEST'
+import json, os
+plan = json.loads(os.environ['ANALYTICS_TEST_PLAN'])[0]
+joins = []
+def walk(node):
+    kind = node['Node Type']
+    if 'Join' in kind or kind == 'Nested Loop': joins.append(kind)
+    for child in node.get('Plans', []): walk(child)
+walk(plan['Plan'])
+elapsed = plan['Execution Time']
+assert elapsed < 15000, f"execution {elapsed} ms exceeds 15000 ms"
+print(f"PASS: {os.environ['ANALYTICS_TEST_VIEW']} {os.environ['ANALYTICS_TEST_PROJECTION']}: {elapsed:.3f} ms; joins: {', '.join(joins) or 'none'}")
+PYTEST
+  done
+done

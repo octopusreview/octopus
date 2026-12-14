@@ -81,9 +81,8 @@ export default function PrivacyPage() {
           optional visitor attribution. We track AI token consumption per
           organization for billing purposes.
         </P>
+        <P>When you create an account, we record how you found us: the campaign tags in the link you followed, the website that referred you (its domain only) and a page of our site you visited before signing up. We use this only to understand which channels bring new users. We don&apos;t send this record to advertising platforms and it is deleted with your account.</P>
       </Section>
-
-      <P>When you create an account, we record how you found us: the campaign tags in the link you followed, the website that referred you (its domain only) and a page of our site you visited before signing up. We use this only to understand which channels bring new users. It isn&apos;t shared with advertising platforms and is deleted with your account.</P>
 
       <Section title="3. How We Use Your Information">
         <UL>

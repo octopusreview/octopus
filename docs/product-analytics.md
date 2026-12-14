@@ -112,7 +112,7 @@ the new column into an existing PostHog source requires the operator step below.
 
 ## Restricted source dataset
 
-`scripts/analytics/access.sql` installs seven security-barrier views and a
+`scripts/analytics/access.sql` installs eight security-barrier views and a
 dedicated `octopus_analytics_reader` role in one transaction. The views export
 opaque namespaced identifiers, bounded states, timestamps and validated cash
 fields. They exclude credentials, names, emails, IPs, PR titles/URLs, source
@@ -126,6 +126,7 @@ content, full audit metadata and payment-provider objects.
 | `octopus_analytics.review_milestones_v1` | `pull_request_id` | First recorded PR/publication; strict activation explicitly unknown. |
 | `octopus_analytics.organization_provenance_v1` | `organization_id` | Creation provenance and creator arrival labels. |
 | `octopus_analytics.organization_signup_method_v1` | `organization_id` | Creator signup method, evidence and independent timing inference. |
+| `octopus_analytics.organization_signup_source_v1` | `organization_id` | Creator signup source, capture route and time. |
 | `octopus_analytics.cash_events_v1` | `event_id` | Deduplicated observed purchases/refunds with integer minor-unit amount and currency. |
 
 `first_index_at` is NULL when no first successful index is on record. That
@@ -142,7 +143,7 @@ rather than selected arbitrarily. Reconcile excluded counts during ingestion.
 
 The installer refuses an existing role/schema and unsafe inherited PUBLIC
 privileges; it never changes other principals' grants. It grants SELECT only on
-these seven views, no future-object privileges. The role starts **NOLOGIN**, with
+these eight views, no future-object privileges. The role starts **NOLOGIN**, with
 no password, a two-connection limit and bounded query/idle timeouts. Read-only
 defaults supplement the actual privilege restrictions; they are not the access
 control themselves. PostgreSQL system metadata and permitted temporary objects
@@ -261,6 +262,23 @@ schema. The view aggregates earliest accounts in bulk, avoiding an account scan
 per organisation. This change adds no index or migration. Check the synthetic
 plan and reassess indexing if the account table grows substantially.
 
+### Organisation signup source
+
+`octopus_analytics.organization_signup_source_v1` has one row per organisation. It uses the identical creator rule as `organization_signup_method_v1`: exactly one owner membership at the organisation's creation timestamp, for an eligible creation source, including removed owners.
+
+| Column | Meaning |
+| --- | --- |
+| `organization_id` | Restricted organisation identifier. |
+| `source_status` | `no_creator` when no unique creator; `not_recorded` when that creator has no capture; `recorded` when any UTM or referrer is present; otherwise `none_seen`. |
+| `utm_source`, `utm_medium`, `utm_campaign` | Cleaned campaign tags, or null. |
+| `referrer_host` | Cleaned referring domain, `private`, or null. |
+| `entry_path` | Allowlisted public entry path or `other`; null if not recorded. |
+| `capture_route` | `url` or `session`; null if not recorded. |
+| `captured_at` | Capture timestamp; null if not recorded. |
+
+A source claim is accepted only within 60 minutes of account creation. Capture is incomplete: **no source seen is never direct**. For an existing installation, first apply migration `20261214120000_signup_sources`, then run `scripts/analytics/update-organization-signup-source.sql` through the operator connection and add the view to PostHog. The update is repeatable. Fresh installs use `access.sql`. The channel query is `scripts/analytics/posthog/signup_source_by_channel.sql`. It uses `tagged_other` for non-paid source or campaign tags without a referrer, and `other` for the otherwise unclassified case of a non-paid medium alone.
+
+
 ## Operator setup
 
 For the review-attempt outcomes view on an existing installation, first apply
@@ -314,12 +332,12 @@ schema or view. It is safe to repeat. Fresh installations use `access.sql` below
    aggregates at scale. Review the SQL through the repository's normal PR gates.
 3. Apply the reviewed `access.sql` using the application's existing DB operator
    connection. Record its exact checksum and aggregate acceptance privately.
-4. Verify the seven projections and deny checks using the restricted role. Then
+4. Verify the eight projections and deny checks using the restricted role. Then
    generate a unique credential through the existing secret channel and enable
    LOGIN only for the approved connection. Never put a password in shell
    arguments, a committed file, an issue or a handover message. Do not share an
    operator credential with the analytics lead.
-5. Configure only this schema and these seven views in the existing PostHog
+5. Configure only this schema and these eight views in the existing PostHog
    project. Verify that the actual connector discovers views and can read them
    with these permissions. If it cannot, keep the source unconfigured and choose
    a separately reviewed projection/export path; do not broaden table grants.
@@ -332,7 +350,7 @@ schema or view. It is safe to repeat. Fresh installations use `access.sql` below
 
 Revoke login first with `ALTER ROLE octopus_analytics_reader NOLOGIN`, then
 terminate only that role's sessions when immediate revocation is required.
-Pause/remove its PostHog source before retiring the views. Remove only the seven
+Pause/remove its PostHog source before retiring the views. Remove only the eight
 named views, schema and principal after checking dependencies; do not use CASCADE.
 Rotation changes the dedicated credential and source config, never app DB secrets.
 
@@ -400,7 +418,3 @@ First analysis: identify the largest observed drop-off with its cohort size and
 coverage limits, propose one explanation and one testable improvement. Track a
 primary conversion metric and review-success/error guardrails. Do not attribute
 causality to the early purchase prompt before measuring it.
-
-### Organisation signup source
-
-`octopus_analytics.organization_signup_source_v1` has one row per organisation and uses the same unique creator rule as `organization_signup_method_v1`. Its columns are `organization_id`, `source`, `medium`, `campaign`, `referrer`, and `entry_path`; source fields are null when no eligible creator capture exists. The referrer is a domain or `private`, and the entry path is allowlisted. Capture is limited to recent accounts and is not a complete acquisition census. Install the update using `scripts/analytics/update-organization-signup-source.sql` after applying the database migration. `scripts/analytics/posthog/signup_source_by_channel.sql` groups eligible organisations by source.

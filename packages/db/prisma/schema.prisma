@@ -78,7 +78,8 @@ model SignupSource {
   campaign String?
   referrer String?
   entryPath String
-  createdAt DateTime @default(now())
+  captureRoute String
+  capturedAt DateTime @default(now())
   @@map("signup_sources")
 }
 

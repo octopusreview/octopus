@@ -157,7 +157,13 @@ WITH creators AS (
   GROUP BY o.id
 )
 SELECT 'octopus:org:' || c.organization_id AS organization_id,
-  s.source, s.medium, s.campaign, s.referrer, s."entryPath" AS entry_path
+  CASE WHEN c.creator_id IS NULL THEN 'no_creator'
+       WHEN s."userId" IS NULL THEN 'not_recorded'
+       WHEN s.source IS NOT NULL OR s.medium IS NOT NULL OR s.campaign IS NOT NULL OR s.referrer IS NOT NULL THEN 'recorded'
+       ELSE 'none_seen' END AS source_status,
+  s.source AS utm_source, s.medium AS utm_medium, s.campaign AS utm_campaign,
+  s.referrer AS referrer_host, s."entryPath" AS entry_path,
+  s."captureRoute" AS capture_route, s."capturedAt" AS captured_at
 FROM creators c LEFT JOIN public.signup_sources s ON s."userId" = c.creator_id;
 
 REVOKE ALL ON octopus_analytics.organization_signup_source_v1 FROM PUBLIC;

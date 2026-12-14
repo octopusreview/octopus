@@ -10,7 +10,7 @@ export async function GET(request: Request): Promise<Response> {
   const redirect = () => new Response(null, { status: 302, headers: { Location: next, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
   try {
     const source = decodeSource(url.searchParams.get("src"));
-    if (!source || !signupSourceEnabled(request.headers.get("host"))) return redirect();
+    if (!source || !signupSourceEnabled()) return redirect();
     let expired = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {

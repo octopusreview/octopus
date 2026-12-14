@@ -101,7 +101,7 @@ export function LoginContent({
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const originalCallback = safeNext(searchParams.get("callbackUrl"));
+  const originalCallback = searchParams.get("callbackUrl") || "/dashboard";
   const [source, setSource] = React.useState<string | null>(null);
   React.useEffect(() => {
     const update = () => {
@@ -118,7 +118,7 @@ export function LoginContent({
     window.addEventListener("storage", update);
     return () => { window.removeEventListener("octopus-consent", update); window.removeEventListener("storage", update); };
   }, [sourceEnabled, searchParams]);
-  const claimParams = new URLSearchParams({ src: source ?? "", next: encodeURIComponent(originalCallback) });
+  const claimParams = new URLSearchParams({ src: source ?? "", next: encodeURIComponent(safeNext(originalCallback)) });
   const callbackUrl = source ? `/api/signup-source/claim?${claimParams}` : originalCallback;
 
   React.useEffect(() => {

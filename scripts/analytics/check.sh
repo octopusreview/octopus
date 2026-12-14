@@ -47,7 +47,7 @@ fi
 psql_fixture <<'SQL'
 CREATE TABLE organizations (id text PRIMARY KEY,"createdAt" timestamp NOT NULL DEFAULT now(),type int,"bannedAt" timestamp,"deletedAt" timestamp,"anthropicApiKey" text,"creationSource" text,"creatorFirstOrganization" boolean);
 CREATE TABLE users (id text PRIMARY KEY,"createdAt" timestamp NOT NULL DEFAULT now(),"signupMethod" text,"arrivalSource" text);
-CREATE TABLE signup_sources ("userId" text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, source text, medium text, campaign text, referrer text, "entryPath" text NOT NULL, "createdAt" timestamp NOT NULL DEFAULT now());
+CREATE TABLE signup_sources ("userId" text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, source text, medium text, campaign text, referrer text, "entryPath" text NOT NULL, "captureRoute" text NOT NULL CHECK ("captureRoute" IN ('url','session')), "capturedAt" timestamp NOT NULL DEFAULT now());
 CREATE TABLE organization_members (id text PRIMARY KEY,"organizationId" text NOT NULL,"userId" text NOT NULL,role text NOT NULL,"createdAt" timestamp NOT NULL DEFAULT now(),"deletedAt" timestamp, UNIQUE ("organizationId","userId"));
 CREATE INDEX organization_members_userId_idx ON organization_members ("userId");
 CREATE TABLE accounts (id text PRIMARY KEY,"userId" text NOT NULL,"providerId" text NOT NULL,"createdAt" timestamp NOT NULL DEFAULT now());
@@ -981,18 +981,24 @@ SQL
 # Source view: one row per organisation, same unique-owner rule as signup method.
 psql_fixture <<'SQL'
 INSERT INTO organizations (id, "createdAt", "creationSource") VALUES
-  ('source-test', '2026-01-01', 'auto_default'), ('source-ambiguous', '2026-01-01', 'auto_default');
-INSERT INTO users (id) VALUES ('source-user'), ('source-user-2');
+  ('source-test', '2026-01-01', 'auto_default'), ('source-none', '2026-01-01', 'auto_default'),
+  ('source-missing', '2026-01-01', 'auto_default'), ('source-ambiguous', '2026-01-01', 'auto_default');
+INSERT INTO users (id) VALUES ('source-user'), ('source-user-2'), ('source-user-3');
 INSERT INTO organization_members (id, "organizationId", "userId", role, "createdAt") VALUES
   ('source-member', 'source-test', 'source-user', 'owner', '2026-01-01'),
+  ('source-member-none', 'source-none', 'source-user-2', 'owner', '2026-01-01'),
+  ('source-member-missing', 'source-missing', 'source-user-3', 'owner', '2026-01-01'),
   ('source-member-2', 'source-ambiguous', 'source-user', 'owner', '2026-01-01'),
   ('source-member-3', 'source-ambiguous', 'source-user-2', 'owner', '2026-01-01');
-INSERT INTO signup_sources ("userId", source, medium, campaign, referrer, "entryPath") VALUES
-  ('source-user', 'search', 'organic', 'launch', 'example.com', '/docs');
+INSERT INTO signup_sources ("userId", source, medium, campaign, referrer, "entryPath", "captureRoute", "capturedAt") VALUES
+  ('source-user', 'search', 'organic', 'launch', 'example.com', '/docs', 'session', '2026-01-02'),
+  ('source-user-2', NULL, NULL, NULL, NULL, '/', 'url', '2026-01-03');
 DO $$ BEGIN
  IF (SELECT count(*) FROM octopus_analytics.organization_signup_source_v1) <> (SELECT count(*) FROM organizations)
-   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-test' AND source='search' AND entry_path='/docs')
-   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-ambiguous' AND source IS NULL)
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-test' AND source_status='recorded' AND utm_source='search' AND entry_path='/docs' AND capture_route='session' AND captured_at='2026-01-02')
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-none' AND source_status='none_seen' AND capture_route='url' AND captured_at='2026-01-03')
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-missing' AND source_status='not_recorded' AND capture_route IS NULL AND captured_at IS NULL)
+   OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-ambiguous' AND source_status='no_creator' AND utm_source IS NULL)
  THEN RAISE EXCEPTION 'signup source view mismatch'; END IF;
  IF has_table_privilege('public', 'octopus_analytics.organization_signup_source_v1', 'SELECT')
    OR NOT has_table_privilege('octopus_analytics_reader', 'octopus_analytics.organization_signup_source_v1', 'SELECT')
@@ -1000,3 +1006,26 @@ DO $$ BEGIN
 END $$;
 SQL
 psql_fixture < update-organization-signup-source.sql
+psql_fixture < update-organization-signup-source.sql
+# Missing source columns and a target occupied by a table fail before changes.
+psql_fixture -c 'ALTER TABLE signup_sources RENAME COLUMN "captureRoute" TO "captureRoute_missing"'
+if psql_fixture < update-organization-signup-source.sql >/dev/null 2>&1; then
+  echo 'FAIL: signup source update accepted a missing column' >&2; exit 1
+fi
+psql_fixture -c 'ALTER TABLE signup_sources RENAME COLUMN "captureRoute_missing" TO "captureRoute"'
+psql_fixture -c 'ALTER VIEW octopus_analytics.organization_signup_source_v1 RENAME TO signup_source_saved'
+psql_fixture -c 'CREATE TABLE octopus_analytics.organization_signup_source_v1 (id text)'
+if psql_fixture < update-organization-signup-source.sql >/dev/null 2>&1; then
+  echo 'FAIL: signup source update accepted a non-view target' >&2; exit 1
+fi
+psql_fixture -c 'DROP TABLE octopus_analytics.organization_signup_source_v1'
+psql_fixture -c 'ALTER VIEW octopus_analytics.signup_source_saved RENAME TO organization_signup_source_v1'
+psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-test' AND source_status='recorded' AND capture_route='session' AND captured_at='2026-01-02')
+    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-none' AND source_status='none_seen')
+    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-missing' AND source_status='not_recorded')
+    OR NOT EXISTS (SELECT FROM octopus_analytics.organization_signup_source_v1 WHERE organization_id='octopus:org:source-ambiguous' AND source_status='no_creator')
+  THEN RAISE EXCEPTION 'signup source update contract mismatch'; END IF;
+END $$;
+SQL

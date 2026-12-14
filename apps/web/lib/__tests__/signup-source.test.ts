@@ -3,10 +3,15 @@ import { browserSource, claimNext, collectSource, decodeSource, encodeSource, en
 
 describe("signup source", () => {
   it("only collects permitted fields and public entry paths", () => {
-    expect(collectSource(new URL("https://octopus-review.ai/docs?utm_source=search&utm_medium=organic&utm_campaign=launch&gclid=ignored&utm_content=ignored"), "https://example.com/private?q=secret")).toEqual({ source: "search", medium: "organic", campaign: "launch", referrer: "example.com", entryPath: "/docs" });
+    expect(collectSource(new URL("https://octopus-review.ai/docs?utm_source=search&utm_medium=organic&utm_campaign=launch&gclid=ignored&utm_content=ignored"), "https://example.com/private?q=secret")).toEqual({ source: "search", medium: "organic", campaign: "launch", referrer: "example.com", entryPath: "/docs", captureRoute: "url" });
     expect(entryPath("/blog/a-valid-post")).toBe("/blog/a-valid-post");
     expect(entryPath("/blog/INVALID")).toBe("other");
     expect(entryPath("/invitation/token")).toBe("other");
+  });
+  it("normalizes tags and replaces invalid values", () => {
+    const result = collectSource(new URL("https://octopus-review.ai/?utm_source=Reddit&utm_medium=paid%20social&utm_campaign=%3Cinvalid%3E"), "");
+    expect([result.source, result.medium, result.campaign]).toEqual(["reddit", "paid_social", "other"]);
+    expect(decodeSource(encodeSource({ ...result, captureRoute: "invalid" } as never))).toBeNull();
   });
   it("removes internal referrers and marks private hosts", () => {
     expect(referrerHost("https://www.octopus-review.ai/path")).toBeNull();
@@ -27,7 +32,7 @@ describe("signup source", () => {
     expect(claimNext(oauth.searchParams.get("next"))).toBe("/cli/authorize?code=a%2Fb&scope=user");
   });
   it("rejects tampered records and unsafe redirect paths", () => {
-    expect(decodeSource(btoa(JSON.stringify({ source: "x", medium: null, campaign: null, referrer: "127.0.0.1", entryPath: "/" })))).toBeNull();
+    expect(decodeSource(btoa(JSON.stringify({ source: "x", medium: null, campaign: null, referrer: "127.0.0.1", entryPath: "/", captureRoute: "url" })))).toBeNull();
     expect(safeNext("//evil.example/path")).toBe("/dashboard");
     expect(safeNext("/\\evil.example")).toBe("/dashboard");
     expect(safeNext("/cli/authorize?code=a%2Fb")).toBe("/cli/authorize?code=a%2Fb");
@@ -56,7 +61,8 @@ it("stores first touch only when both choices are granted and respects refusal",
     local.set("octopus-consent-v1", JSON.stringify({ analytics: true, attribution: true }));
     const first = browserSource();
     expect(session.size).toBe(1);
-    expect(browserSource()).toBe(first);
+    expect(decodeSource(first)?.captureRoute).toBe("url");
+    expect(decodeSource(browserSource())?.captureRoute).toBe("session");
     local.set("octopus-consent-v1", JSON.stringify({ analytics: true, attribution: false }));
     expect(browserSource()).toBeNull();
     expect(session.size).toBe(0);

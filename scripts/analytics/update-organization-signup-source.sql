@@ -17,6 +17,19 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Analytics organizations_v1 view missing; install access.sql before this update';
   END IF;
+  IF NOT EXISTS (SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname='signup_sources' AND c.relkind IN ('r','p')) THEN
+    RAISE EXCEPTION 'Source table public.signup_sources missing; apply migration 20261214120000_signup_sources first';
+  END IF;
+  IF EXISTS (SELECT FROM unnest(ARRAY['userId','source','medium','campaign','referrer','entryPath','captureRoute','capturedAt']) AS required(name)
+    WHERE NOT EXISTS (SELECT FROM pg_attribute a WHERE a.attrelid=to_regclass('public.signup_sources')
+      AND a.attname=required.name AND a.attnum>0 AND NOT a.attisdropped)) THEN
+    RAISE EXCEPTION 'Source columns missing from public.signup_sources; apply migration 20261214120000_signup_sources first';
+  END IF;
+  IF EXISTS (SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='octopus_analytics' AND c.relname='organization_signup_source_v1' AND c.relkind <> 'v') THEN
+    RAISE EXCEPTION 'Analytics organization_signup_source_v1 already exists and is not a view';
+  END IF;
 END $$;
 
 CREATE OR REPLACE VIEW octopus_analytics.organization_signup_source_v1
@@ -32,7 +45,13 @@ WITH creators AS (
   GROUP BY o.id
 )
 SELECT 'octopus:org:' || c.organization_id AS organization_id,
-  s.source, s.medium, s.campaign, s.referrer, s."entryPath" AS entry_path
+  CASE WHEN c.creator_id IS NULL THEN 'no_creator'
+       WHEN s."userId" IS NULL THEN 'not_recorded'
+       WHEN s.source IS NOT NULL OR s.medium IS NOT NULL OR s.campaign IS NOT NULL OR s.referrer IS NOT NULL THEN 'recorded'
+       ELSE 'none_seen' END AS source_status,
+  s.source AS utm_source, s.medium AS utm_medium, s.campaign AS utm_campaign,
+  s.referrer AS referrer_host, s."entryPath" AS entry_path,
+  s."captureRoute" AS capture_route, s."capturedAt" AS captured_at
 FROM creators c LEFT JOIN public.signup_sources s ON s."userId" = c.creator_id;
 
 REVOKE ALL ON octopus_analytics.organization_signup_source_v1 FROM PUBLIC;

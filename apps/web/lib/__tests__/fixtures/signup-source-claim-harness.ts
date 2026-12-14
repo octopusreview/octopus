@@ -14,16 +14,24 @@ mock.module("@octopus/db", () => ({ prisma: { $transaction: async (fn: (tx: unkn
   return fn({ user: { findUnique: async () => ({ createdAt }) }, signupSource: { createMany: async (args: { skipDuplicates: boolean }) => { assert.equal(args.skipDuplicates, true); writes++; } } });
 } } }));
 const { GET } = await import("../../../app/api/signup-source/claim/route");
-const src = encodeSource({ source: "search", medium: null, campaign: null, referrer: null, entryPath: "/" });
+const src = encodeSource({ source: "search", medium: null, campaign: null, referrer: null, entryPath: "/", captureRoute: "url" });
 const next = "/cli/authorize?code=synthetic%2Fcode&scope=user";
 function request(source = src, host = "octopus-review.ai") {
   const query = new URLSearchParams({ src: source, next: encodeURIComponent(next) });
   return new Request(`https://octopus-review.ai/api/signup-source/claim?${query}`, { headers: { host } });
 }
+process.env.BETTER_AUTH_URL = "https://octopus-review.ai";
+process.env.NEXT_PUBLIC_APP_URL = "https://octopus-review.ai";
 process.env.SIGNUP_SOURCE_CAPTURE_DISABLED = "false";
 process.env.OCTOPUS_SELF_HOSTED = "false";
 process.env.NEXT_PUBLIC_OCTOPUS_SELF_HOSTED = "false";
-let response = await GET(request());
+const { signupSourceEnabled } = await import("../../signup-source-server");
+delete process.env.BETTER_AUTH_URL;
+assert.equal(signupSourceEnabled(), true);
+process.env.BETTER_AUTH_URL = "invalid";
+assert.equal(signupSourceEnabled(), false);
+process.env.BETTER_AUTH_URL = "https://octopus-review.ai";
+let response = await GET(request(src, "internal-proxy:3000"));
 assert.equal(response.headers.get("location"), next);
 assert.equal(writes, 1);
 session = null;
@@ -36,7 +44,10 @@ await GET(request());
 assert.equal(writes, 1);
 createdAt = new Date();
 await GET(request("invalid"));
-await GET(request(src, "example.com"));
+// The configured URL, not a proxy-rewritten Host, gates capture.
+process.env.BETTER_AUTH_URL = "https://example.com";
+await GET(request());
+process.env.BETTER_AUTH_URL = "https://octopus-review.ai";
 process.env.SIGNUP_SOURCE_CAPTURE_DISABLED = "true";
 await GET(request());
 process.env.SIGNUP_SOURCE_CAPTURE_DISABLED = "false";

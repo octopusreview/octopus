@@ -144,6 +144,31 @@ LEFT JOIN public.users u ON u.id = c.creator_id;
 
 REVOKE ALL ON octopus_analytics.organization_provenance_v1 FROM PUBLIC;
 
+CREATE VIEW octopus_analytics.organization_signup_source_v1
+WITH (security_barrier = true) AS
+WITH creators AS (
+  SELECT o.id AS organization_id,
+    CASE WHEN count(m.id) = 1 THEN min(m."userId") END AS creator_id
+  FROM public.organizations o
+  LEFT JOIN public.organization_members m
+    ON m."organizationId" = o.id AND m.role = 'owner'
+    AND m."createdAt" = o."createdAt"
+    AND (o."creationSource" IS NULL OR o."creationSource" IN ('auto_default', 'user_created'))
+  GROUP BY o.id
+)
+SELECT 'octopus:org:' || c.organization_id AS organization_id,
+  CASE WHEN u.id IS NULL THEN 'no_creator'
+       WHEN s."userId" IS NULL THEN 'not_recorded'
+       WHEN s.source IS NOT NULL OR s.medium IS NOT NULL OR s.campaign IS NOT NULL OR s.referrer IS NOT NULL THEN 'recorded'
+       ELSE 'none_seen' END AS source_status,
+  s.source AS utm_source, s.medium AS utm_medium, s.campaign AS utm_campaign,
+  s.referrer AS referrer_host, s."entryPath" AS entry_path,
+  s."captureRoute" AS capture_route, s."capturedAt" AS captured_at
+FROM creators c LEFT JOIN public.users u ON u.id = c.creator_id
+LEFT JOIN public.signup_sources s ON s."userId" = u.id;
+
+REVOKE ALL ON octopus_analytics.organization_signup_source_v1 FROM PUBLIC;
+
 CREATE VIEW octopus_analytics.organization_signup_method_v1
 WITH (security_barrier = true) AS
 WITH creators AS (
@@ -204,6 +229,7 @@ GRANT USAGE ON SCHEMA octopus_analytics TO octopus_analytics_reader;
 GRANT SELECT ON octopus_analytics.organizations_v1,
   octopus_analytics.repositories_v1, octopus_analytics.review_milestones_v1,
   octopus_analytics.cash_events_v1, octopus_analytics.organization_provenance_v1,
+  octopus_analytics.organization_signup_source_v1,
   octopus_analytics.organization_signup_method_v1,
   octopus_analytics.review_attempt_outcomes_v1 TO octopus_analytics_reader;
 -- No future-object grants, source-table grants, password or LOGIN here.

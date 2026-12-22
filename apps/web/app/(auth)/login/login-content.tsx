@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { loginSource, newUserClaim, type PageTouch } from "@/lib/signup-source";
 import Image from "next/image";
 import Link from "@/components/link";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -91,13 +92,37 @@ const LOGIN_FEATURES = [
 export function LoginContent({
   socialEnabled,
   passwordAuth,
+  sourceEnabled,
 }: {
   socialEnabled: SocialEnabled;
   passwordAuth: boolean;
+  sourceEnabled: boolean;
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const originalCallback = searchParams.get("callbackUrl") || "/dashboard";
+  const [source, setSource] = React.useState<string | null>(null);
+  const firstTouch = React.useRef<{ incoming: string | null; touch: PageTouch } | null>(null);
+  React.useLayoutEffect(() => {
+    const url = new URL(location.href);
+    firstTouch.current = { incoming: url.searchParams.get("src"), touch: { href: url.href, referrer: document.referrer } };
+    if (url.searchParams.has("src")) {
+      url.searchParams.delete("src");
+      try { history.replaceState(history.state, "", `${url.pathname}${url.search}${url.hash}`); } catch { /* History may be unavailable. */ }
+    }
+  }, []);
+  React.useEffect(() => {
+    const update = () => {
+      const first = firstTouch.current;
+      setSource(sourceEnabled && location.origin === "https://octopus-review.ai" && first ? loginSource(first.incoming, first.touch) : null);
+    };
+    update();
+    window.addEventListener("octopus-consent", update);
+    window.addEventListener("storage", update);
+    return () => { window.removeEventListener("octopus-consent", update); window.removeEventListener("storage", update); };
+  }, [sourceEnabled]);
+  const newUserCallbackURL = newUserClaim(originalCallback, source);
+  const callbackUrl = originalCallback;
 
   React.useEffect(() => {
     trackEvent("login_page_view");
@@ -154,7 +179,7 @@ export function LoginContent({
 
     // magic-link (default)
     trackEvent("login_method_click", { method: "magic_link" });
-    const { error } = await magicLinkSignIn({ email: emailValue, callbackURL: callbackUrl });
+    const { error } = await magicLinkSignIn({ email: emailValue, callbackURL: callbackUrl, ...(newUserCallbackURL ? { newUserCallbackURL } : {}) });
     if (error) {
       trackEvent("login_magic_link_error", { error: error.message ?? "unknown" });
       setError(error.message ?? "Failed to send magic link");
@@ -206,7 +231,7 @@ export function LoginContent({
           className="w-full bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/[0.1] h-11 text-sm font-medium"
           onClick={() => {
             trackEvent("login_method_click", { method: "google" });
-            signIn.social({ provider: "google", callbackURL: callbackUrl });
+            signIn.social({ provider: "google", callbackURL: callbackUrl, ...(newUserCallbackURL ? { newUserCallbackURL } : {}) });
           }}
         >
           <GoogleIcon className="size-5 shrink-0" />
@@ -219,7 +244,7 @@ export function LoginContent({
           className="w-full bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/[0.1] h-11 text-sm font-medium"
           onClick={() => {
             trackEvent("login_method_click", { method: "github" });
-            signIn.social({ provider: "github", callbackURL: callbackUrl });
+            signIn.social({ provider: "github", callbackURL: callbackUrl, ...(newUserCallbackURL ? { newUserCallbackURL } : {}) });
           }}
         >
           <IconBrandGithub data-icon="inline-start" className="size-5" />
@@ -232,7 +257,7 @@ export function LoginContent({
           className="w-full bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/[0.1] h-11 text-sm font-medium"
           onClick={() => {
             trackEvent("login_method_click", { method: "microsoft" });
-            signIn.social({ provider: "microsoft", callbackURL: callbackUrl });
+            signIn.social({ provider: "microsoft", callbackURL: callbackUrl, ...(newUserCallbackURL ? { newUserCallbackURL } : {}) });
           }}
         >
           <MicrosoftIcon className="size-5 shrink-0" />

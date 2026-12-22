@@ -11,3 +11,8 @@ export function parseMarketingConsent(value: string | null): MarketingConsent | 
       ? { analytics: data.analytics, attribution: data.attribution } : null;
   } catch { return null; }
 }
+
+/** Hold third-party scripts until an incoming login source has been removed. */
+export function marketingScriptsAllowed(pathname: string, search: string): boolean {
+  return pathname !== "/login" || !new URLSearchParams(search).has("src");
+}

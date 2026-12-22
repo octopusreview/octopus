@@ -23,7 +23,7 @@ export default function CookiePolicyPage() {
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Cookie Policy
         </h1>
-        <p className="mt-3 text-sm text-[#555]">Last updated: September 2026</p>
+        <p className="mt-3 text-sm text-[#555]">Last updated: December 2026</p>
       </div>
 
       <Section title="1. What Are Cookies">
@@ -93,7 +93,7 @@ export default function CookiePolicyPage() {
         <P>
           Your privacy choices are stored locally until you change them or clear
           browser storage. A random analytics session identifier uses session
-          storage for the current tab. Withdrawing permission clears our local
+          storage for the current tab. The octopus-first-touch-v1 session storage key is kept only when you accept advertising measurement, until the tab is closed, so we can record how you found us if you create an account. Withdrawing permission clears our local
           tracking identifiers and stops new collection; previously recorded
           sales and refunds remain in business reporting.
         </P>

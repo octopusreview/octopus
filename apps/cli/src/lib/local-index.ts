@@ -8,7 +8,7 @@ import { type Credentials } from "./credentials.js";
  * CLI-driven local indexing. Talks to /api/cli/repos/index-local in
  * byte-budgeted batches, then polls until the server flips the repo's
  * indexStatus to "indexed" (or "failed"). Shared by `octp review` when the
- * working-tree repo isn't yet connected to Octopus.
+ * working-tree repo isn't yet connected to Mergwell.
  *
  * Why batches: even a moderate codebase produces a few MB of raw content,
  * which exceeds typical proxy + Next.js body limits in a single POST. Each

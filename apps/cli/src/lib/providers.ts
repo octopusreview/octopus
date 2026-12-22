@@ -124,7 +124,7 @@ export type ProviderItem = { label: string; value: string };
 /**
  * Selectable rows for the provider picker. Coming-soon providers are never
  * listed (they used to be selectable and led to a dead end). Local providers
- * (Ollama) are hidden on Cloud, where reviews run on Octopus servers.
+ * (Ollama) are hidden on Cloud, where reviews run on Mergwell servers.
  */
 export function buildProviderItems(
   providers: readonly ProviderInfo[],

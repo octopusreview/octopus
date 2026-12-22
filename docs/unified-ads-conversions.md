@@ -1,6 +1,6 @@
 # Unified Ads business events
 
-The hosted Octopus backend can send the business events listed below to
+The hosted Mergwell backend can send the business events listed below to
 `https://ads.weezboo.com/api/conversion-events`.
 Delivery is disabled by default and refused on self-hosted installations.
 Business-event delivery uses only a backend key and does not alter Stripe charge
@@ -18,7 +18,7 @@ checkout associations are described in [visitor and sales attribution](unified-a
 
 Stripe Checkout and PaymentIntent aliases normalize to the same hashed payment
 identity and charge timestamp. Source metadata must agree with the retained
-billing organisation. Octopus hashes payment, refund, organisation and user IDs
+billing organisation. Mergwell hashes payment, refund, organisation and user IDs
 before delivery. It omits names, emails, ban reasons, processor objects, URLs
 and click IDs.
 The registration's customer is not inferred later from current membership.
@@ -195,7 +195,7 @@ For the separate audit and explicitly invoked transport candidate, see the
 [isolated upstream cash audit](integrations/upstream-cash-audit.md).
 Alerts remain a follow-up.
 
-Octopus does not forward these events to Google, Reddit, Meta or X. Business
+Mergwell does not forward these events to Google, Reddit, Meta or X. Business
 events alone do not establish campaign attribution. The separate
 [visitor and sales attribution integration](unified-ads-tracking.md) supplies
 consented context. Signup-to-paid cohorts, ROI, completed onboarding and credit

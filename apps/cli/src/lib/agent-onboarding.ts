@@ -90,7 +90,7 @@ export async function advanceAgentOnboarding(context: OnboardingContext, service
     const dismissed = data.state === "repository_dismissed";
     const result = onboardingResult(context, dismissed ? "repository_dismissed" : "connection_required",
       dismissed ? "This repository was deliberately removed. Decide whether to restore it before continuing."
-        : data.state === "installation_required" ? "Open this link to install or approve the Octopus GitHub App for this organisation. Select the target repository. If an owner must approve it, resume after they do."
+        : data.state === "installation_required" ? "Open this link to install or approve the Mergwell GitHub App for this organisation. Select the target repository. If an owner must approve it, resume after they do."
         : "Open this link and grant the existing GitHub App installation access to the target repository, then resume.");
     result.completed = ["authentication"];
     result.nextAction = { kind: "open_url", url };

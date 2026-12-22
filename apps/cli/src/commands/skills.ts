@@ -8,7 +8,7 @@ import { success, error, info, warn, table, c, sanitizeTerminal } from "../lib/o
 import { getOctopusHome, ensureOctopusHome } from "../lib/paths.js";
 
 /**
- * `octp skills` — manage Octopus skills (slash-command markdown files) for AI
+ * `octp skills` — manage Mergwell skills (slash-command markdown files) for AI
  * coding agents. Ported from the old commander-based CLI to the plain
  * async-function convention. The skill registry lives under the API base URL
  * (`creds.baseUrl`); the manifest + content endpoints need no auth, but we
@@ -321,7 +321,7 @@ async function removeSkill(baseUrl: string, name: string | undefined): Promise<n
 }
 
 function printHelp(): void {
-  console.log(`octp skills — manage Octopus skills for AI coding agents
+  console.log(`octp skills — manage Mergwell skills for AI coding agents
 
 Usage:
   octp skills list                     List available skills + install status

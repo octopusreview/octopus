@@ -1,6 +1,6 @@
 # @octopus/cli
 
-The Octopus CLI. Built with [ink](https://github.com/vadimdemedes/ink) (React for terminals), distributed as a **native single binary** (Bun-compiled). No Node, no npm install, no runtime dependencies.
+The Mergwell CLI. Built with [ink](https://github.com/vadimdemedes/ink) (React for terminals), distributed as a **native single binary** (Bun-compiled). No Node, no npm install, no runtime dependencies.
 
 Replaces the previous npm-published `@octp/cli` package — different distribution model, more features.
 
@@ -67,14 +67,14 @@ error without identifying the cause or exposing provider response details.
 
 The first invocation of bare `octp` triggers the onboarding wizard:
 
-1. **Welcome** — what Octopus is, in three sentences
-2. **Auth** — sign in to the hosted Octopus account *or* point at a self-hosted instance
+1. **Welcome** — what Mergwell is, in three sentences
+2. **Auth** — sign in to the hosted Mergwell account *or* point at a self-hosted instance
 3. **Org** — pick the organisation context (hosted only)
 4. **Provider** — pick which AI provider runs the review (Claude / OpenAI / Google / Cohere; with Workstream 5 also Grok / ACPX / OpenCode / Ollama)
 5. **Model** — pick a model from the chosen provider
 6. **BYOK** — enter the API key (or skip and use the org's platform key)
 7. **Validate** — live API ping to confirm the key works
-8. **Repo install** — pick a GitHub repo and install the Octopus App (hosted only)
+8. **Repo install** — pick a GitHub repo and install the Mergwell App (hosted only)
 9. **Done** — summary of what was configured + next steps
 
 Each step is small, has phase-state (`running | done | failed | skipped`), and follows the same footer convention: `Enter to continue · Esc to skip · Left to go back`.
@@ -90,7 +90,7 @@ servers return an explicit unsupported-server error; use the
 
 ```bash
 octp onboard --agent --json
-# Explicit GitHub target, with a named Octopus account:
+# Explicit GitHub target, with a named Mergwell account:
 octp --account work onboard --agent --json --repo owner/repository
 ```
 
@@ -120,7 +120,7 @@ octp --org another-org repo list
 ```
 
 `--org` accepts an organisation slug or ID for that command only. Without it,
-Octopus uses a unique repository match, then a unique GitHub owner match among
+Mergwell uses a unique repository match, then a unique GitHub owner match among
 active, non-dismissed repositories in your current organisations. An explicit
 repository target takes priority over the working directory. If that target
 cannot be resolved uniquely (including a short repository name), choose with
@@ -132,7 +132,7 @@ When a choice is needed, agent onboarding returns `organization_required` and
 the available `organizations` in JSON. Other organisation-scoped commands print
 the choices to stderr. Both exit 3 before starting work. Ask which organisation
 to use and retry with `--org`. A new user with no memberships must create or join
-an organisation in Octopus first.
+an organisation in Mergwell first.
 
 Local `agent watch` operations remain offline and use `--account` for their
 profile; they do not accept `--org`. Use `--org` with `agent serve` when selecting
@@ -151,7 +151,7 @@ authenticate an organisation API request.
 
 For repository access, the command returns the signed GitHub App installation
 link or the existing installation's repository settings link. Once access is
-available, Octopus imports the target repository and the agent follows indexing
+available, Mergwell imports the target repository and the agent follows indexing
 and analysis. Re-running setup reads live server status; completed work is reused.
 Failed jobs remain failed for inspection instead of being retried automatically.
 An active repository record takes precedence over inactive history with the same
@@ -160,7 +160,7 @@ a restore decision.
 If work fails or makes no progress for ten minutes, report the exact state and
 continuation command. Opening an approval link does not prove setup completed.
 
-The first version supports github.com repositories, including self-hosted Octopus
+The first version supports github.com repositories, including self-hosted Mergwell
 servers with a configured GitHub App. It keeps existing organisation model and
 billing defaults. It does not configure GitLab/Bitbucket, persist an in-flight login
 across a terminated login process, or make existing server analysis jobs durable
@@ -176,7 +176,7 @@ State lives under `$OCTOPUS_HOME` (default `~/.octopus/`) in three files, all mo
 |---|---|---|
 | `config.json` | Versioned prefs (chosen provider/model, defaults). Presence of `onboardedAt` gates first-run. | Yes |
 | `byok.json` | Provider API keys, separated from prefs. | No |
-| `credentials` | Auth tokens for the hosted Octopus account. | No |
+| `credentials` | Auth tokens for the hosted Mergwell account. | No |
 
 A corrupt or unreadable `config.json` is treated as missing — the onboarding wizard re-runs instead of crashing.
 

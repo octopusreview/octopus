@@ -4,7 +4,7 @@ import type { Credentials } from "./credentials.js";
 import type { ApiRepo } from "./types.js";
 
 /**
- * Resolve a repo argument (or the current git remote) to a connected Octopus
+ * Resolve a repo argument (or the current git remote) to a connected Mergwell
  * repository. Returns a discriminated result rather than throwing — matches
  * the rest of apps/cli (ApiResult-style). Ported from the standalone CLI.
  */
@@ -81,7 +81,7 @@ export async function resolveRepo(creds: Credentials, repoArg?: string): Promise
   if (!match) {
     return {
       ok: false,
-      error: `Repository "${fullName}" is not connected to your Octopus organization. Run \`octp repo list\` to see available repos.`,
+      error: `Repository "${fullName}" is not connected to your Mergwell organization. Run \`octp repo list\` to see available repos.`,
     };
   }
   return { ok: true, repo: match };

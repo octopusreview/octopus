@@ -30,37 +30,37 @@ import {
 
 const landingFaqs = [
   {
-    q: "What is Octopus?",
-    a: "Octopus is an AI-powered code review tool that connects to GitHub, GitLab, Bitbucket, and Forgejo, indexes your codebase for deep context, and automatically reviews every pull request — posting findings as inline comments with severity levels.",
+    q: "What is Mergwell?",
+    a: "Mergwell is an AI-powered code review tool that connects to GitHub, GitLab, Bitbucket, and Forgejo, indexes your codebase for deep context, and automatically reviews every pull request — posting findings as inline comments with severity levels.",
   },
   {
     q: "How does the automated review work?",
-    a: "When a pull request is opened, Octopus fetches the diff, retrieves relevant context from your indexed codebase using vector search, and sends it to an LLM (Anthropic Claude, OpenAI GPT, Google Gemini, xAI Grok, Alibaba Qwen, or any model on OpenRouter) for analysis. Findings are posted directly on the PR with severity ratings: Critical, Major, Minor, Suggestion, and Tip.",
+    a: "When a pull request is opened, Mergwell fetches the diff, retrieves relevant context from your indexed codebase using vector search, and sends it to an LLM (Anthropic Claude, OpenAI GPT, Google Gemini, xAI Grok, Alibaba Qwen, or any model on OpenRouter) for analysis. Findings are posted directly on the PR with severity ratings: Critical, Major, Minor, Suggestion, and Tip.",
   },
   {
     q: "Which programming languages are supported?",
-    a: "Octopus is language-agnostic. It reviews any text-based code file — TypeScript, Python, Go, Rust, Java, C#, Ruby, PHP, Swift, Kotlin, and more. Since it uses LLMs for analysis, it understands the semantics and patterns of virtually any language.",
+    a: "Mergwell is language-agnostic. It reviews any text-based code file — TypeScript, Python, Go, Rust, Java, C#, Ruby, PHP, Swift, Kotlin, and more. Since it uses LLMs for analysis, it understands the semantics and patterns of virtually any language.",
   },
   {
     q: "Is my source code safe?",
-    a: "Octopus reads repository content to index and review your code. Your configured AI services process code and review context. Self-hosting Forgejo does not change that: use self-hosted Octopus with local AI services if you need processing to stay on your infrastructure. See our security and data-retention documentation for details.",
+    a: "Mergwell reads repository content to index and review your code. Your configured AI services process code and review context. Self-hosting Forgejo does not change that: use self-hosted Mergwell with local AI services if you need processing to stay on your infrastructure. See our security and data-retention documentation for details.",
   },
   {
-    q: "Does Octopus replace human reviewers?",
-    a: "No. Octopus augments your team's review process. It catches bugs, security issues, and style inconsistencies so your human reviewers can focus on architecture, design decisions, and business logic.",
+    q: "Does Mergwell replace human reviewers?",
+    a: "No. Mergwell augments your team's review process. It catches bugs, security issues, and style inconsistencies so your human reviewers can focus on architecture, design decisions, and business logic.",
   },
   {
-    q: "Is Octopus free to use?",
-    a: "Yes. Octopus is source-available under a Modified MIT License and free to self-host. The cloud service includes free credits to get started, with a credit-based model for continued use. You can also bring your own API keys to use your existing AI provider billing.",
+    q: "Is Mergwell free to use?",
+    a: "Yes. Mergwell is source-available under a Modified MIT License and free to self-host. The cloud service includes free credits to get started, with a credit-based model for continued use. You can also bring your own API keys to use your existing AI provider billing.",
   },
 ];
 
 const productJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Octopus",
+  name: "Mergwell",
   url: "https://octopus-review.ai",
-  logo: "https://octopus-review.ai/brand/octopus-mark.png",
+  logo: "https://octopus-review.ai/brand/mergwell-mark.png",
   description:
     "AI-powered code review tool that connects to GitHub, GitLab, Bitbucket, and Forgejo, indexes your codebase, and automatically reviews pull requests with severity-rated findings.",
   applicationCategory: "DeveloperApplication",
@@ -154,7 +154,7 @@ export default async function LandingPage() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#a0a0a0] sm:text-lg lg:mx-0">
-            Octopus reviews each pull request on GitHub, GitLab, Bitbucket and
+            Mergwell reviews each pull request on GitHub, GitLab, Bitbucket and
             Forgejo with the whole repository as context, and posts findings
             rated by severity.
           </p>
@@ -217,7 +217,7 @@ export default async function LandingPage() {
                 step="03"
                 icon={<IconRocket className="size-5" />}
                 title="Let your AI finish"
-                description="Your AI starts or joins indexing and analysis, checks progress, and reports the real result. Octopus then reviews new PRs with repository context."
+                description="Your AI starts or joins indexing and analysis, checks progress, and reports the real result. Mergwell then reviews new PRs with repository context."
               />
             </div>
 
@@ -239,7 +239,7 @@ export default async function LandingPage() {
             <div className="mx-auto max-w-2xl text-center">
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#555]">Cloud or self-host</span>
               <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Two ways to run Octopus
+                Two ways to run Mergwell
               </h2>
               <p className="mt-4 text-[#666] sm:text-lg">
                 Use our managed cloud, or run the entire platform on your own
@@ -250,7 +250,7 @@ export default async function LandingPage() {
                 <Link href="/docs/integrations#forgejo" className="text-primary underline underline-offset-4">
                   Connect your Forgejo instance
                 </Link>{" "}
-                through public HTTPS, a local connector for Cloud with private LAN/VPN access, or your own Octopus deployment.
+                through public HTTPS, a local connector for Cloud with private LAN/VPN access, or your own Mergwell deployment.
               </p>
             </div>
 
@@ -264,7 +264,7 @@ export default async function LandingPage() {
                   <IconCloud className="size-6" />
                 </div>
                 <h3 className="mt-5 text-xl font-semibold text-white">Cloud</h3>
-                <p className="mt-1.5 text-sm text-[#888]">Octopus is hosted for you. Private Forgejo instances use a local connector.</p>
+                <p className="mt-1.5 text-sm text-[#888]">Mergwell is hosted for you. Private Forgejo instances use a local connector.</p>
                 <ul className="mt-6 space-y-3 text-sm text-[#bbb]">
                   {[
                     "Reviews for GitHub, GitLab, Bitbucket and Forgejo",
@@ -279,7 +279,7 @@ export default async function LandingPage() {
                   ))}
                 </ul>
                 <p className="mt-4 text-sm text-[#888]">
-                  Octopus stores review and indexing data.{" "}
+                  Mergwell stores review and indexing data.{" "}
                   <Link href="/docs/data-retention" className="underline underline-offset-4">
                     Read about data retention
                   </Link>.
@@ -364,7 +364,7 @@ export default async function LandingPage() {
                   From the blog
                 </h2>
                 <p className="mt-4 text-[#888]">
-                  Engineering insights and lessons from building Octopus.
+                  Engineering insights and lessons from building Mergwell.
                 </p>
               </div>
 
@@ -424,7 +424,7 @@ export default async function LandingPage() {
                 Frequently asked questions
               </h2>
               <p className="mt-4 text-[#888]">
-                Quick answers to the most common questions about Octopus.
+                Quick answers to the most common questions about Mergwell.
               </p>
             </div>
 

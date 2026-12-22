@@ -8,20 +8,20 @@ import { IconCheck } from "@tabler/icons-react";
 import { Cell, type ComparisonRow } from "../compare/_shared";
 
 export const metadata: Metadata = {
-  title: { absolute: "Octopus vs CodeRabbit — AI Code Review Comparison" },
+  title: { absolute: "Mergwell vs CodeRabbit — AI Code Review Comparison" },
   description:
-    "Compare Octopus and CodeRabbit for AI code review. Pricing, self-hosting, BYO API keys, language support, and more — see which fits your team best.",
+    "Compare Mergwell and CodeRabbit for AI code review. Pricing, self-hosting, BYO API keys, language support, and more — see which fits your team best.",
   keywords: [
-    "Octopus vs CodeRabbit",
+    "Mergwell vs CodeRabbit",
     "CodeRabbit alternative",
     "AI code review comparison",
     "source-available code review",
     "self-hosted code review",
   ],
   openGraph: {
-    title: "Octopus vs CodeRabbit — AI Code Review Comparison",
+    title: "Mergwell vs CodeRabbit — AI Code Review Comparison",
     description:
-      "Compare Octopus and CodeRabbit for AI code review. Pricing, self-hosting, BYO API keys, language support, and more.",
+      "Compare Mergwell and CodeRabbit for AI code review. Pricing, self-hosting, BYO API keys, language support, and more.",
     url: "https://octopus-review.ai/vs-coderabbit",
     type: "website",
   },
@@ -32,24 +32,24 @@ export const metadata: Metadata = {
 
 const faqs = [
   {
-    q: "Can I try both Octopus and CodeRabbit on the same repository?",
+    q: "Can I try both Mergwell and CodeRabbit on the same repository?",
     a: "Yes. Both tools install as a GitHub or Bitbucket app and configure independently. Running them side by side for a few pull requests is a common way to see which review style fits your team better.",
   },
   {
-    q: "Does Octopus support GitLab?",
-    a: "Yes. Octopus supports GitHub, Bitbucket, and GitLab (gitlab.com and self-hosted) — connect a group or user namespace via OAuth and MRs get the same auto-review treatment as GitHub PRs.",
+    q: "Does Mergwell support GitLab?",
+    a: "Yes. Mergwell supports GitHub, Bitbucket, and GitLab (gitlab.com and self-hosted) — connect a group or user namespace via OAuth and MRs get the same auto-review treatment as GitHub PRs.",
   },
   {
-    q: "Can Octopus review repositories on Forgejo?",
-    a: "Yes. Choose Octopus Cloud with a direct public HTTPS connection, Octopus Cloud with a local connector for private LAN/VPN access, or self-hosted Octopus with direct network access. All three use a Forgejo personal access token and signed repository webhooks. Octopus posts review comments and commit statuses. With either Cloud option, Octopus Cloud and your configured AI services process code for reviews. The integrations guide has separate steps for each connection.",
+    q: "Can Mergwell review repositories on Forgejo?",
+    a: "Yes. Choose Mergwell Cloud with a direct public HTTPS connection, Mergwell Cloud with a local connector for private LAN/VPN access, or self-hosted Mergwell with direct network access. All three use a Forgejo personal access token and signed repository webhooks. Mergwell posts review comments and commit statuses. With either Cloud option, Mergwell Cloud and your configured AI services process code for reviews. The integrations guide has separate steps for each connection.",
   },
   {
     q: "What are the main differences in approach?",
-    a: "Under the hood, Octopus uses RAG: it pre-indexes your codebase into vector embeddings and retrieves the most relevant chunks during review. CodeRabbit uses Dynamic Discovery, fetching context on demand while it reviews the diff. Both are valid strategies with different tradeoffs: RAG is consistent and fast at review time; Dynamic Discovery avoids index maintenance. Beyond the technical approach, Octopus is source-available with self-hosting and usage-based pricing, while CodeRabbit is proprietary with per-developer pricing, and offers self-hosting on its Enterprise plans.",
+    a: "Under the hood, Mergwell uses RAG: it pre-indexes your codebase into vector embeddings and retrieves the most relevant chunks during review. CodeRabbit uses Dynamic Discovery, fetching context on demand while it reviews the diff. Both are valid strategies with different tradeoffs: RAG is consistent and fast at review time; Dynamic Discovery avoids index maintenance. Beyond the technical approach, Mergwell is source-available with self-hosting and usage-based pricing, while CodeRabbit is proprietary with per-developer pricing, and offers self-hosting on its Enterprise plans.",
   },
   {
-    q: "How does pricing work with Octopus?",
-    a: "Octopus is credit-based and usage-only, so you pay for what the AI actually reviews. You can also bring your own Claude, OpenAI, or Gemini API key and pay the LLM provider directly. Self-hosted Octopus is free. See the pricing page for current rates.",
+    q: "How does pricing work with Mergwell?",
+    a: "Mergwell is credit-based and usage-only, so you pay for what the AI actually reviews. You can also bring your own Claude, OpenAI, or Gemini API key and pay the LLM provider directly. Self-hosted Mergwell is free. See the pricing page for current rates.",
   },
 ];
 
@@ -102,13 +102,13 @@ export default async function VsCodeRabbitPage() {
             Comparison
           </span>
           <h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
-            Octopus <span className="text-[#555]">vs</span>{" "}
+            Mergwell <span className="text-[#555]">vs</span>{" "}
             <span className="bg-gradient-to-r from-[#FFD4A8] via-[#FF8A3D] to-[#F15A24] bg-clip-text text-transparent">
               CodeRabbit
             </span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-[#888]">
-            Both Octopus and CodeRabbit are solid AI code review tools. They
+            Both Mergwell and CodeRabbit are solid AI code review tools. They
             take different approaches to delivery, pricing, and deployment.
             This page lays out the differences so you can pick what fits your
             team.
@@ -126,7 +126,7 @@ export default async function VsCodeRabbitPage() {
                     Feature
                   </th>
                   <th className="px-6 py-5 text-sm font-semibold text-white">
-                    Octopus
+                    Mergwell
                   </th>
                   <th className="px-6 py-5 text-sm font-semibold text-[#cfcfcf]">
                     CodeRabbit
@@ -160,7 +160,7 @@ export default async function VsCodeRabbitPage() {
         <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-white/[0.06] bg-[#161616] p-8">
             <h2 className="text-xl font-bold tracking-tight text-white">
-              When to choose Octopus
+              When to choose Mergwell
             </h2>
             <ul className="mt-5 space-y-3 text-sm text-[#a0a0a0]">
               <li className="flex gap-3">
@@ -228,7 +228,7 @@ export default async function VsCodeRabbitPage() {
       <section className="relative z-10 px-6 pb-24 md:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Try Octopus free on your next PR
+            Try Mergwell free on your next PR
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[#888]">
             Free credits to start, source-available, and self-hostable. No credit

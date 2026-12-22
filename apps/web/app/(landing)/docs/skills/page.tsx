@@ -59,7 +59,7 @@ export default function SkillsPage() {
 
       <div className="mb-8 rounded-lg border border-white/10 bg-white/[0.02] p-5 text-sm leading-relaxed text-[#aaa]">
         For Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, and Cursor, start with the{" "}
-        <Link href="/docs/cli/ai-agents" className="text-cyan-400 underline underline-offset-4">AI coding agents guide and shared Octopus skill</Link>.
+        <Link href="/docs/cli/ai-agents" className="text-cyan-400 underline underline-offset-4">AI coding agents guide and shared Mergwell skill</Link>.
         The workflow files below are Claude Code command files. The native CLI installs them into <code>.claude/commands</code>; they are not a Codex plugin installer.
       </div>
 
@@ -170,16 +170,16 @@ export default function SkillsPage() {
           </SkillCodeBlock>
         </SkillCard>
 
-        {/* Skill: Octopus Fix */}
+        {/* Skill: Mergwell Fix */}
         <SkillCard
           icon={<IconBugOff className="size-5" />}
-          title="Octopus Fix"
+          title="Mergwell Fix"
           subtitle="Check open PRs for review comments, apply fixes, and push updates"
           filename="octopus-fix.md"
           content={octopusFixMd}
         >
           <Paragraph>
-            After Octopus reviews your PRs, this skill checks all open PRs for
+            After Mergwell reviews your PRs, this skill checks all open PRs for
             pending review comments and requested changes. It analyzes the
             feedback, applies the necessary fixes, and pushes the updates
             automatically.
@@ -246,10 +246,10 @@ export default function SkillsPage() {
           </SkillCodeBlock>
         </SkillCard>
 
-        {/* Skill: Octopus Changelog */}
+        {/* Skill: Mergwell Changelog */}
         <SkillCard
           icon={<IconFileText className="size-5" />}
-          title="Octopus Changelog"
+          title="Mergwell Changelog"
           subtitle="Update CHANGELOG.md for a new release based on git history"
           filename="octopus-changelog.md"
           content={octopusChangelogMd}

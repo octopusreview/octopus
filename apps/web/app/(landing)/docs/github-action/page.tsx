@@ -16,14 +16,14 @@ import { CodeBlock } from "../self-hosting/code-block";
 export const metadata = {
   title: "GitHub Action",
   description:
-    "Install the Octopus GitHub Action to get AI-powered code reviews on every pull request. Free for public repos. Add octopus-api-key to unlock your team's knowledge base, custom rules, and full review history.",
+    "Install the Mergwell GitHub Action to get AI-powered code reviews on every pull request. Free for public repos. Add octopus-api-key to unlock your team's knowledge base, custom rules, and full review history.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/github-action",
   },
 };
 
 const minimalYaml = `# .github/workflows/octopus.yml
-name: Octopus Review
+name: Mergwell
 on:
   pull_request:
     types: [opened, synchronize]
@@ -39,7 +39,7 @@ jobs:
       - uses: octopusreview/action@v1
 `;
 
-const apiKeyYaml = `name: Octopus Review
+const apiKeyYaml = `name: Mergwell
 on:
   pull_request:
     types: [opened, synchronize]
@@ -64,7 +64,7 @@ const outputsYaml = `steps:
       octopus-api-key: \${{ secrets.OCTOPUS_API_KEY }}
 
   - if: steps.review.outputs.findings-count != '0'
-    run: echo "Octopus found \${{ steps.review.outputs.findings-count }} issues"
+    run: echo "Mergwell found \${{ steps.review.outputs.findings-count }} issues"
 `;
 
 const pathsYaml = `on:
@@ -76,7 +76,7 @@ const pathsYaml = `on:
 `;
 
 const forkYaml = `# .github/workflows/octopus.yml
-name: Octopus Review
+name: Mergwell
 on:
   pull_request_target:
     types: [opened, synchronize]
@@ -114,7 +114,7 @@ export default function GitHubActionPage() {
           GitHub Action
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Octopus GitHub Action
+          Mergwell GitHub Action
         </h1>
         <p className="mt-3 text-lg text-[#888]">
           AI-powered, context-aware code review for every pull request. Add an API key to unlock your team&apos;s knowledge
@@ -138,7 +138,7 @@ export default function GitHubActionPage() {
                 .github/workflows/octopus.yml
               </code>
               , commit it, and your next pull request gets an inline review
-              from Octopus with severity-rated findings.
+              from Mergwell with severity-rated findings.
             </p>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function GitHubActionPage() {
         </Paragraph>
         <CodeBlock title=".github/workflows/octopus.yml">{minimalYaml}</CodeBlock>
         <Paragraph>
-          That&apos;s it. Open a pull request, and Octopus will index the repo
+          That&apos;s it. Open a pull request, and Mergwell will index the repo
           on the first run, then post inline review comments with severity
           levels and suggested fixes.
         </Paragraph>
@@ -168,7 +168,7 @@ export default function GitHubActionPage() {
       {/* Private repos / API key */}
       <Section title="Private Repos &amp; Full Access">
         <Paragraph>
-          Private repositories require an Octopus API key. Adding a key also
+          Private repositories require a Mergwell API key. Adding a key also
           unlocks the full feature set on public repos: your team&apos;s
           knowledge base, custom rules, full review history, and unlimited
           reviews within your plan.
@@ -296,7 +296,7 @@ export default function GitHubActionPage() {
                 name="octopus-api-key"
                 required="No"
                 defaultValue="(none)"
-                description="Octopus API key (oct_*). Required for private repos. Optional for public repos (free community tier)."
+                description="Mergwell API key (oct_*). Required for private repos. Optional for public repos (free community tier)."
               />
               <InputRow
                 name="github-token"
@@ -308,7 +308,7 @@ export default function GitHubActionPage() {
                 name="api-url"
                 required="No"
                 defaultValue="https://octopus-review.ai"
-                description="Base URL of the Octopus API. Override this if you self-host."
+                description="Base URL of the Mergwell API. Override this if you self-host."
               />
               <InputRow
                 name="force-reindex"
@@ -376,7 +376,7 @@ export default function GitHubActionPage() {
         </div>
         <Paragraph>
           For private repos, the default <Mono>GITHUB_TOKEN</Mono> already has
-          access to the repository it runs in. The token is passed to Octopus
+          access to the repository it runs in. The token is passed to Mergwell
           for indexing only, is never stored, and expires when the workflow
           ends.
         </Paragraph>
@@ -388,12 +388,12 @@ export default function GitHubActionPage() {
           GitHub makes <Mono>GITHUB_TOKEN</Mono> read-only for pull requests
           opened from forks when using the <Mono>pull_request</Mono> event. This
           is a deliberate GitHub security measure against untrusted forks, and
-          it means Octopus cannot post its review on those PRs. Reviews on
+          it means Mergwell cannot post its review on those PRs. Reviews on
           branches within the same repository are unaffected.
         </Paragraph>
         <Paragraph>
           To enable reviews on fork pull requests, switch the trigger to{" "}
-          <Mono>pull_request_target</Mono>. The Octopus action only reads the PR
+          <Mono>pull_request_target</Mono>. The Mergwell action only reads the PR
           diff through the GitHub API; it never checks out or runs the fork&apos;s
           code, so this is safe as long as your workflow does not add a checkout
           step that builds the fork head.
@@ -412,7 +412,7 @@ export default function GitHubActionPage() {
               <Mono>sha</Mono>) and then builds or runs it. That would execute
               untrusted fork code with a writable token and your repository
               secrets, a well-known remote code execution vector. The recipe
-              above is safe because the Octopus action only reads the diff
+              above is safe because the Mergwell action only reads the diff
               through the API and never checks out PR code.
             </p>
           </div>
@@ -424,7 +424,7 @@ export default function GitHubActionPage() {
             href="/login"
             className="text-primary hover:underline"
           >
-            Octopus GitHub App
+            Mergwell GitHub App
           </a>{" "}
           instead. The App posts reviews with its own installation permissions,
           so fork token restrictions never apply and no workflow file is needed.
@@ -450,7 +450,7 @@ export default function GitHubActionPage() {
           <li>A pull request is opened or updated.</li>
           <li>The action fetches the PR diff (capped at 500KB).</li>
           <li>
-            Octopus indexes your repo on the first run, then caches the index
+            Mergwell indexes your repo on the first run, then caches the index
             for the configured threshold.
           </li>
           <li>
@@ -466,13 +466,13 @@ export default function GitHubActionPage() {
 
       {/* FAQ */}
       <Section title="FAQ">
-        <Faq question="Does Octopus store my code?">
+        <Faq question="Does Mergwell store my code?">
           No. Source code is used temporarily for indexing (creating vector
           embeddings) and reviewing. Source code is never stored. Embeddings
           are cached to speed up subsequent reviews.
         </Faq>
         <Faq question="How does the community tier work?">
-          Public repositories can use Octopus with no signup. A community
+          Public repositories can use Mergwell with no signup. A community
           organization is created automatically per GitHub owner (user or
           org). The default daily limit is 5 reviews per repository.
         </Faq>
@@ -480,7 +480,7 @@ export default function GitHubActionPage() {
           GitHub makes <Mono>GITHUB_TOKEN</Mono> read-only for fork pull
           requests on the <Mono>pull_request</Mono> event, so the action cannot
           create review comments. Switch the trigger to{" "}
-          <Mono>pull_request_target</Mono>, or install the Octopus GitHub App.
+          <Mono>pull_request_target</Mono>, or install the Mergwell GitHub App.
           See{" "}
           <Link
             href="/docs/github-action#fork-pull-requests"
@@ -490,7 +490,7 @@ export default function GitHubActionPage() {
           </Link>{" "}
           above.
         </Faq>
-        <Faq question="What models does Octopus use?">
+        <Faq question="What models does Mergwell use?">
           Claude (Anthropic) for code review and OpenAI for embeddings by
           default. Organizations with API keys can configure custom models.
         </Faq>

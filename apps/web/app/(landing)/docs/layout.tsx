@@ -12,7 +12,7 @@ import { LandingFooter } from "@/components/landing-footer";
 
 // Docs pages give their own title ("Pricing"); the section name is added here, once.
 export const metadata: Metadata = {
-  title: { template: "%s | Octopus Docs", default: "Octopus Docs" },
+  title: { template: "%s | Mergwell Docs", default: "Mergwell Docs" },
 };
 
 export default function DocsLayout({
@@ -32,8 +32,8 @@ export default function DocsLayout({
             eventParams={{ label: "logo" }}
             className="flex items-center gap-2"
           >
-            <Image src="/brand/octopus-mark.png" alt="Octopus" width={22} height={22} priority />
-            <span className="hidden text-sm font-semibold text-white sm:inline">Octopus</span>
+            <Image src="/brand/mergwell-mark.png" alt="Mergwell" width={22} height={22} priority />
+            <span className="hidden text-sm font-semibold text-white sm:inline">Mergwell</span>
           </TrackedLink>
           <span className="text-[#333]">/</span>
           <TrackedLink

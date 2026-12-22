@@ -3,17 +3,17 @@
   "skills": [
     {
       "name": "octopus-changelog",
-      "title": "Mergwell Changelog",
+      "title": "Octopus Changelog",
       "description": "Update CHANGELOG.md for a new release based on git history",
       "filename": "octopus-changelog.md",
       "hash": "8234b53878834a59e6776274c6dacae182cb5be56d397b5cfdd54038a81f3c69"
     },
     {
       "name": "octopus-fix",
-      "title": "Mergwell Fix",
+      "title": "Octopus Fix",
       "description": "Check open PRs for review comments, apply fixes, and push updates",
       "filename": "octopus-fix.md",
-      "hash": "a65a76611a4d31c8912f79f56b68924754790af15b046da8609350d321c99337"
+      "hash": "9181ebc836f1eddec9444864c5dffebc5334515c36340821cc0362b15b963bce"
     },
     {
       "name": "split-and-ship",

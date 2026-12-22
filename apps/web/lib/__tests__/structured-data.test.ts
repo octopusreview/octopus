@@ -61,6 +61,7 @@ describe("docsPageJsonLd", () => {
 describe("blogAuthorJsonLd", () => {
   it("credits team posts to the organization and named posts to a person", () => {
     expect(blogAuthorJsonLd("Mergwell Team")).toEqual({ "@type": "Organization", "@id": ORGANIZATION_ENTITY["@id"], name: "Mergwell", url: "https://octopus-review.ai" });
+    expect(blogAuthorJsonLd("Octopus Team")["@type"]).toBe("Organization"); // posts published before the rename
     expect(blogAuthorJsonLd("Ada Example")).toEqual({ "@type": "Person", name: "Ada Example" });
   });
 });

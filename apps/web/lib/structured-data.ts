@@ -58,7 +58,7 @@ export const WEBSITE_JSON_LD = {
  * the organization; a named author is a person.
  */
 export function blogAuthorJsonLd(authorName: string) {
-  return authorName === "Mergwell Team"
+  return authorName === "Mergwell Team" || authorName === "Octopus Team" // posts published before the rename
     ? { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Mergwell", url: SITE_URL }
     : { "@type": "Person", name: authorName };
 }

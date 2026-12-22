@@ -39,7 +39,7 @@ describe("docsPageJsonLd", () => {
     expect(page["@type"]).toBe("WebPage");
     expect(page.url).toBe("https://octopus-review.ai/docs/pricing");
     // The page's own title, with the section name once.
-    expect(page.name).toBe("Pricing | Octopus Docs");
+    expect(page.name).toBe("Pricing | Mergwell Docs");
     // Points at the site-wide WebSite entity instead of describing a second one inline.
     expect(page.isPartOf).toEqual({ "@id": WEBSITE_JSON_LD["@id"] });
     expect((page.publisher as { "@id": string })["@id"]).toBe(ORGANIZATION_ENTITY["@id"]);
@@ -60,7 +60,7 @@ describe("docsPageJsonLd", () => {
 
 describe("blogAuthorJsonLd", () => {
   it("credits team posts to the organization and named posts to a person", () => {
-    expect(blogAuthorJsonLd("Octopus Team")).toEqual({ "@type": "Organization", "@id": ORGANIZATION_ENTITY["@id"], name: "Octopus", url: "https://octopus-review.ai" });
+    expect(blogAuthorJsonLd("Mergwell Team")).toEqual({ "@type": "Organization", "@id": ORGANIZATION_ENTITY["@id"], name: "Mergwell", url: "https://octopus-review.ai" });
     expect(blogAuthorJsonLd("Ada Example")).toEqual({ "@type": "Person", name: "Ada Example" });
   });
 });
@@ -97,7 +97,7 @@ describe("llms.txt files", () => {
       expect(short).toContain(needle);
     }
     expect(short).not.toMatch(/open[- ]source/i);
-    expect(short.startsWith("# Octopus\n\n> ")).toBe(true);
+    expect(short.startsWith("# Mergwell\n\n> ")).toBe(true);
   });
 
   it("llms-full.txt is served as text and carries every documented page", async () => {

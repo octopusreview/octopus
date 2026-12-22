@@ -575,7 +575,7 @@ async function main() {
       createdAt: daysAgo(1),
       messages: [
         { role: "user", content: "How do I connect our Bitbucket workspace?" },
-        { role: "assistant", content: "To connect your Bitbucket workspace:\n\n1. Go to **Settings → Integrations**\n2. Click **Connect Bitbucket**\n3. You'll be redirected to Bitbucket's OAuth consent screen\n4. Authorize Octopus to access your workspace\n5. Select the repositories you want to monitor\n\nOnce connected, Octopus will:\n- Automatically detect new pull requests\n- Allow you to trigger reviews with `/review` comments\n- Index repository code for context-aware reviews\n\nNote: You'll need **Admin** access to the Bitbucket workspace to set up the integration." },
+        { role: "assistant", content: "To connect your Bitbucket workspace:\n\n1. Go to **Settings → Integrations**\n2. Click **Connect Bitbucket**\n3. You'll be redirected to Bitbucket's OAuth consent screen\n4. Authorize Mergwell to access your workspace\n5. Select the repositories you want to monitor\n\nOnce connected, Mergwell will:\n- Automatically detect new pull requests\n- Allow you to trigger reviews with `/review` comments\n- Index repository code for context-aware reviews\n\nNote: You'll need **Admin** access to the Bitbucket workspace to set up the integration." },
       ],
     },
   ];

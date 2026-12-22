@@ -458,7 +458,7 @@ export async function createWebhook(
   }
   const token = decryptStringMaybeLegacy(integration.accessToken);
   const endpoint = `${BITBUCKET_API}/workspaces/${encodeURIComponent(workspaceSlug)}/hooks`;
-  const description = `Octopus Review (${organizationId}) [${integration.id}]`;
+  const description = `Mergwell (${organizationId}) [${integration.id}]`;
   const events = ["pullrequest:created", "pullrequest:updated", "pullrequest:comment_created"];
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
   return withWebhookSetupLock([`binding:bitbucket:${organizationId}`, `bitbucket:${workspaceSlug}`], async (tx) => {
@@ -476,15 +476,17 @@ export async function createWebhook(
       // Construct pagination locally: never send credentials to a provider-supplied next URL.
       if (!data.next) break;
     }
-    const owned = hooks.find(h => h.description === description);
+    // Hooks made before the product was renamed carry the old name: they are still ours.
+    const legacyDescription = `Octopus Review (${organizationId}) [${integration.id}]`;
+    const owned = hooks.find(h => h.description === description || h.description === legacyDescription);
     if (owned) {
       if (owned.url !== callbackUrl || !owned.active || owned.secret_set === false || !events.every(e => owned.events?.includes(e))) {
-        throw new WebhookSetupError("The existing Octopus Bitbucket webhook needs attention. Check its callback URL, secret, enabled state and pull-request events in workspace settings, then retry setup.");
+        throw new WebhookSetupError("The existing Mergwell Bitbucket webhook needs attention. Check its callback URL, secret, enabled state and pull-request events in workspace settings, then retry setup.");
       }
       return owned.uuid;
     }
-    if (hooks.some(h => h.url === callbackUrl && (h.description?.startsWith(`Octopus Review (${organizationId})`) || !/^Octopus Review \([^()\s]+\)(?: \[[^\]\s]+\])?$/.test(h.description ?? "")))) {
-      throw new WebhookSetupError(`An existing Octopus Bitbucket webhook has no saved ownership evidence. Open “Repair an existing webhook” only after confirming it belongs to this organization. Use the current saved secret and exact connection-specific description from those details, verify its events, then retry setup. No duplicate was created.`);
+    if (hooks.some(h => h.url === callbackUrl && (h.description?.startsWith(`Mergwell (${organizationId})`) || h.description?.startsWith(`Octopus Review (${organizationId})`) || !/^(?:Mergwell|Octopus Review) \([^()\s]+\)(?: \[[^\]\s]+\])?$/.test(h.description ?? "")))) {
+      throw new WebhookSetupError(`An existing Mergwell Bitbucket webhook has no saved ownership evidence. Open “Repair an existing webhook” only after confirming it belongs to this organization. Use the current saved secret and exact connection-specific description from those details, verify its events, then retry setup. No duplicate was created.`);
     }
     checkBinding(await tx.bitbucketIntegration.findUnique({ where: { organizationId } }));
     const response = await fetch(endpoint, {

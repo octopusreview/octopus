@@ -2,7 +2,7 @@ import { expect, it } from "bun:test";
 import { titleCard, titleFontSize } from "@/lib/og-card";
 
 it("renders a PNG of the size social networks expect", async () => {
-  const response = await titleCard("Claude Fable 5.2 is now available in Octopus", "octopus-review.ai/blog");
+  const response = await titleCard("Claude Fable 5.2 is now available in Mergwell", "octopus-review.ai/blog");
   expect(response.headers.get("content-type")).toBe("image/png");
   expect(response.headers.get("cache-control")).toBe("public, max-age=86400");
   const png = Buffer.from(await response.arrayBuffer());

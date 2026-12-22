@@ -7,7 +7,7 @@ import { resolveRepo } from "../lib/repo-resolver.js";
 import { error, info, c, sanitizeTerminal } from "../lib/output.js";
 import { renderWizard } from "../OnboardWizard.js";
 
-const USAGE = `octp chat — chat with Octopus about a repository
+const USAGE = `octp chat — chat with Mergwell about a repository
 
 Usage:
   octp chat [repo] [-p|--print <message>] [-g|--global]

@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="apps/web/public/brand/octopus-mark.png" width="72" alt="Octopus" />
+  <img src="apps/web/public/brand/mergwell-mark.png" width="72" alt="Mergwell" />
 </p>
 
-# Octopus
+# Mergwell
 
 AI code review for your pull requests. Get a review summary, severity-ranked findings and suggested fixes in GitHub, GitLab, Bitbucket or Forgejo.
 
-**[Try Octopus Cloud](https://octopus-review.ai/login)** · **[Self-host Octopus](https://octopus-review.ai/docs/self-hosting)** · [Documentation](https://octopus-review.ai/docs)
+**[Try Mergwell Cloud](https://octopus-review.ai/login)** · **[Self-host Mergwell](https://octopus-review.ai/docs/self-hosting)** · [Documentation](https://octopus-review.ai/docs)
 
 <p>
   <a href="https://github.com/octopusreview/octopus/actions/workflows/ci.yml"><img src="https://github.com/octopusreview/octopus/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
@@ -14,22 +14,22 @@ AI code review for your pull requests. Get a review summary, severity-ranked fin
   <a href="https://github.com/octopusreview/octopus/discussions"><img src="https://img.shields.io/github/discussions/octopusreview/octopus" alt="GitHub Discussions" /></a>
 </p>
 
-[![A real Octopus inline review finding with severity, explanation and a suggested code change](docs/screenshots/pr-finding.png)](https://github.com/octopusreview/octopus/pull/744#discussion_r3775719896)
+[![A real Mergwell inline review finding with severity, explanation and a suggested code change](docs/screenshots/pr-finding.png)](https://github.com/octopusreview/octopus/pull/744#discussion_r3775719896)
 
 *An actual inline finding from [public PR #744](https://github.com/octopusreview/octopus/pull/744#discussion_r3775719896). The [author confirmed the fix](https://github.com/octopusreview/octopus/pull/744#discussion_r3775726260). Captured 11 September 2026.*
 
 ## Choose your offering
 
-| | Octopus Cloud | Octopus Self-hosted |
+| | Mergwell Cloud | Mergwell Self-hosted |
 | --- | --- | --- |
-| Hosting | Managed by Octopus. | Run on your own infrastructure. |
+| Hosting | Managed by Mergwell. | Run on your own infrastructure. |
 | Setup | Sign in, connect your code host and select repositories. | Deploy with Docker Compose, then configure your code host and AI providers. |
 | Costs | Usage-based pricing; bring your own provider keys if preferred. | You cover hosting and AI provider costs. Source available under the [Modified MIT License](LICENSE.md). |
 | Start here | [Cloud quickstart](https://octopus-review.ai/docs/getting-started) · [Pricing](https://octopus-review.ai/docs/pricing) | [Self-hosting guide](https://octopus-review.ai/docs/self-hosting) |
 
 ## Getting started
 
-### Octopus Cloud
+### Mergwell Cloud
 
 For GitHub projects, give your coding AI the [homepage setup prompt](https://octopus-review.ai/#agent-setup). It uses the native CLI to set up the repository in your current project; you approve sign-in and GitHub access. See the [CLI guide](https://octopus-review.ai/docs/cli) for installation and agent setup.
 
@@ -41,23 +41,23 @@ To set up through the dashboard instead:
 
 Forgejo has three connection options:
 
-- [Octopus Cloud + public HTTPS](https://octopus-review.ai/docs/integrations#forgejo-cloud-public): connect directly with a personal access token.
-- [Octopus Cloud + private LAN/VPN](https://octopus-review.ai/docs/integrations#forgejo-cloud-private): run the local connector on your network. It connects outward to Octopus Cloud; Forgejo stays private.
-- [Self-hosted Octopus + private LAN/VPN](https://octopus-review.ai/docs/integrations#forgejo-self-hosted): connect directly from your own Octopus deployment with the explicit allowed origins.
+- [Mergwell Cloud + public HTTPS](https://octopus-review.ai/docs/integrations#forgejo-cloud-public): connect directly with a personal access token.
+- [Mergwell Cloud + private LAN/VPN](https://octopus-review.ai/docs/integrations#forgejo-cloud-private): run the local connector on your network. It connects outward to Mergwell Cloud; Forgejo stays private.
+- [Self-hosted Mergwell + private LAN/VPN](https://octopus-review.ai/docs/integrations#forgejo-self-hosted): connect directly from your own Mergwell deployment with the explicit allowed origins.
 
-All three use signed repository webhooks. Octopus and your configured AI services process code for reviews, including when a local connector is used. Hosting Forgejo yourself does not keep Cloud review processing on your network.
+All three use signed repository webhooks. Mergwell and your configured AI services process code for reviews, including when a local connector is used. Hosting Forgejo yourself does not keep Cloud review processing on your network.
 
 <p align="center">
-  <a href="https://octopus-review.ai/login"><img src="docs/screenshots/cloud-sign-in.png" width="440" alt="The live Octopus Cloud sign-in screen, with Google, GitHub, Microsoft and email options" /></a>
+  <a href="https://octopus-review.ai/login"><img src="docs/screenshots/cloud-sign-in.png" width="440" alt="The live Mergwell Cloud sign-in screen, with Google, GitHub, Microsoft and email options" /></a>
 </p>
 
 *The real Cloud sign-in screen, captured 11 September 2026. See the [getting-started guide](https://octopus-review.ai/docs/getting-started) for the remaining setup steps.*
 
 <a id="self-hosting-with-docker"></a>
 
-### Octopus Self-hosted
+### Mergwell Self-hosted
 
-Deploy Octopus on infrastructure you manage, with control over configuration and model providers. Follow the [self-hosting guide](https://octopus-review.ai/docs/self-hosting) for Docker Compose, environment setup and migrations, then configure your [GitHub App](https://octopus-review.ai/docs/github-app) or another [code-host integration](https://octopus-review.ai/docs/integrations).
+Deploy Mergwell on infrastructure you manage, with control over configuration and model providers. Follow the [self-hosting guide](https://octopus-review.ai/docs/self-hosting) for Docker Compose, environment setup and migrations, then configure your [GitHub App](https://octopus-review.ai/docs/github-app) or another [code-host integration](https://octopus-review.ai/docs/integrations).
 
 ## Features
 

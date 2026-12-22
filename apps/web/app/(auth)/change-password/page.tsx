@@ -81,8 +81,8 @@ export default function ChangePasswordPage() {
           href="/"
           className="mb-10 flex items-center gap-3 transition-opacity hover:opacity-80"
         >
-          <Image src="/brand/octopus-mark.png" alt="Octopus" width={36} height={36} priority />
-          <span className="text-xl font-bold tracking-tight text-white">Octopus</span>
+          <Image src="/brand/mergwell-mark.png" alt="Mergwell" width={36} height={36} priority />
+          <span className="text-xl font-bold tracking-tight text-white">Mergwell</span>
         </Link>
 
         <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-900/30 bg-amber-950/10 p-3 text-xs text-amber-200">

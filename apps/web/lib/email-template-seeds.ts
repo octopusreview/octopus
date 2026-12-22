@@ -19,12 +19,12 @@ interface TemplateSeed {
 function getFromConfig(type: "personal" | "system") {
   if (type === "personal") {
     return {
-      fromName: process.env.EMAIL_PERSONAL_FROM_NAME || "Octopus",
+      fromName: process.env.EMAIL_PERSONAL_FROM_NAME || "Mergwell",
       fromEmail: process.env.EMAIL_PERSONAL_FROM_EMAIL || process.env.EMAIL_SYSTEM_FROM_EMAIL || "hello@example.com",
     };
   }
   return {
-    fromName: process.env.EMAIL_SYSTEM_FROM_NAME || "Octopus",
+    fromName: process.env.EMAIL_SYSTEM_FROM_NAME || "Mergwell",
     fromEmail: process.env.EMAIL_SYSTEM_FROM_EMAIL || "notifications@example.com",
   };
 }
@@ -35,26 +35,26 @@ const templates: TemplateSeed[] = [
     name: "Welcome Email",
     category: "transactional",
     fromType: "personal",
-    subject: "Welcome to Octopus! Let's review your first PR",
+    subject: "Welcome to Mergwell! Let's review your first PR",
     body: `Hey {{firstName}},
 
-Welcome to Octopus, AI-powered code reviews that actually catch real issues.
+Welcome to Mergwell, AI-powered code reviews that actually catch real issues.
 
-One thing to know: Octopus gets smarter the more it knows your codebase. Your first review is a starting point.
+One thing to know: Mergwell gets smarter the more it knows your codebase. Your first review is a starting point.
 
 A few tips to get the most out of it:
 
 - Connect a GitHub, GitLab, Bitbucket or self-hosted Forgejo repository and enable automatic reviews
 - Add knowledge docs (style guides, architecture decisions) to make reviews more relevant
-- Open your first pull request and check Review Logs in Octopus for its progress
+- Open your first pull request and check Review Logs in Mergwell for its progress
 
-Using Forgejo? Choose the setup that matches where Octopus runs:
+Using Forgejo? Choose the setup that matches where Mergwell runs:
 
-- **Octopus Cloud + public HTTPS:** connect directly with a personal access token.
-- **Octopus Cloud + private LAN/VPN:** run the local connector on your network.
-- **Self-hosted Octopus + private LAN/VPN:** connect directly from your Octopus deployment.
+- **Mergwell Cloud + public HTTPS:** connect directly with a personal access token.
+- **Mergwell Cloud + private LAN/VPN:** run the local connector on your network.
+- **Self-hosted Mergwell + private LAN/VPN:** connect directly from your Mergwell deployment.
 
-[Follow your Forgejo setup guide]({{appUrl}}/docs/integrations#forgejo), including signed repository webhooks. With either Cloud option, Octopus Cloud and your configured AI services process code for reviews.
+[Follow your Forgejo setup guide]({{appUrl}}/docs/integrations#forgejo), including signed repository webhooks. With either Cloud option, Mergwell Cloud and your configured AI services process code for reviews.
 
 Reply anytime, this goes straight to my inbox :)`,
     buttonText: "Connect your first repo",
@@ -66,13 +66,13 @@ Reply anytime, this goes straight to my inbox :)`,
     name: "Magic Link (Sign In)",
     category: "transactional",
     fromType: "system",
-    subject: "Sign in to Octopus",
+    subject: "Sign in to Mergwell",
     body: `Hey,
 
-Click the button below to sign in to Octopus. This link expires in 10 minutes.
+Click the button below to sign in to Mergwell. This link expires in 10 minutes.
 
 If you didn't request this, you can safely ignore this email.`,
-    buttonText: "Sign in to Octopus",
+    buttonText: "Sign in to Mergwell",
     buttonUrl: "{{magicLinkUrl}}",
     variables: ["magicLinkUrl"],
   },
@@ -81,7 +81,7 @@ If you didn't request this, you can safely ignore this email.`,
     name: "Organization Invitation",
     category: "transactional",
     fromType: "personal",
-    subject: "You've been invited to join {{organizationName}} on Octopus",
+    subject: "You've been invited to join {{organizationName}} on Mergwell",
     body: `Hey,
 
 **{{inviterName}}** has invited you to join **{{organizationName}}** as a **{{role}}**.
@@ -173,10 +173,10 @@ Error: {{error}}`,
     name: "New Login Detected",
     category: "transactional",
     fromType: "system",
-    subject: "New sign-in to your Octopus account",
+    subject: "New sign-in to your Mergwell account",
     body: `Hey {{firstName}},
 
-We noticed a new sign-in to your Octopus account.
+We noticed a new sign-in to your Mergwell account.
 
 - **IP Address:** {{ipAddress}}
 - **Location:** {{location}}
@@ -237,7 +237,7 @@ Here's what's new:
 - Knowledge docs to make reviews more relevant to your codebase
 - Faster indexing and better context understanding
 
-Your repos are still connected and ready to go. Just open a PR and Octopus will jump back in.
+Your repos are still connected and ready to go. Just open a PR and Mergwell will jump back in.
 
 Would love to hear what made you drift away. Just reply to this email.`,
     buttonText: "Open dashboard",
@@ -249,7 +249,7 @@ Would love to hear what made you drift away. Just reply to this email.`,
     name: "Getting Started (New Users)",
     category: "marketing",
     fromType: "personal",
-    subject: "Quick tips to get the most out of Octopus, {{firstName}}",
+    subject: "Quick tips to get the most out of Mergwell, {{firstName}}",
     body: `Hey {{firstName}},
 
 You signed up recently and we want to make sure you're set up for success.
@@ -257,16 +257,16 @@ You signed up recently and we want to make sure you're set up for success.
 Here's what most teams do in their first week:
 
 - **Connect a GitHub, GitLab, Bitbucket or Forgejo repo** and enable auto-review
-- **Add a knowledge doc** (your style guide, architecture decisions, or coding standards) so Octopus reviews like a team member who actually read the docs
+- **Add a knowledge doc** (your style guide, architecture decisions, or coding standards) so Mergwell reviews like a team member who actually read the docs
 - **Check Review Logs** to follow your first review and read its findings
 
 For Forgejo, pick your connection:
 
-- **Octopus Cloud + public HTTPS:** connect directly.
-- **Octopus Cloud + private LAN/VPN:** run the local connector.
-- **Self-hosted Octopus + private LAN/VPN:** connect directly from your network.
+- **Mergwell Cloud + public HTTPS:** connect directly.
+- **Mergwell Cloud + private LAN/VPN:** run the local connector.
+- **Self-hosted Mergwell + private LAN/VPN:** connect directly from your network.
 
-[See the token and webhook steps for your setup]({{appUrl}}/docs/integrations#forgejo). With either Cloud option, Octopus Cloud and your configured AI services process code for reviews. Reply if you need help.`,
+[See the token and webhook steps for your setup]({{appUrl}}/docs/integrations#forgejo). With either Cloud option, Mergwell Cloud and your configured AI services process code for reviews. Reply if you need help.`,
     buttonText: "Connect your first repo",
     buttonUrl: "{{appUrl}}/repositories",
     variables: ["firstName", "appUrl"],
@@ -279,15 +279,15 @@ For Forgejo, pick your connection:
     subject: "{{firstName}}, you're one step away from automated code reviews",
     body: `Hey {{firstName}},
 
-You've got an Octopus account but haven't connected a repository yet. Without a repo, Octopus can't do its thing.
+You've got a Mergwell account but haven't connected a repository yet. Without a repo, Mergwell can't do its thing.
 
 To get started:
 
-- Open Settings → Integrations in Octopus
+- Open Settings → Integrations in Mergwell
 - Connect GitHub, GitLab, Bitbucket or your self-hosted Forgejo instance
 - Enable automatic reviews for the repositories you want reviewed
 
-Using Forgejo? Choose **Octopus Cloud + public HTTPS** for a direct connection, **Octopus Cloud + private LAN/VPN** for the local connector, or **self-hosted Octopus + private LAN/VPN** for a direct connection from your own deployment. [Follow the matching token and webhook steps]({{appUrl}}/docs/integrations#forgejo). With either Cloud option, Octopus Cloud and your configured AI services process code for reviews.
+Using Forgejo? Choose **Mergwell Cloud + public HTTPS** for a direct connection, **Mergwell Cloud + private LAN/VPN** for the local connector, or **self-hosted Mergwell + private LAN/VPN** for a direct connection from your own deployment. [Follow the matching token and webhook steps]({{appUrl}}/docs/integrations#forgejo). With either Cloud option, Mergwell Cloud and your configured AI services process code for reviews.
 
 If you're running into issues or have questions, just reply to this email.`,
     buttonText: "Add a repository",
@@ -302,13 +302,13 @@ If you're running into issues or have questions, just reply to this email.`,
     subject: "{{firstName}}, your repo is ready for its first review",
     body: `Hey {{firstName}},
 
-Your repository is connected but Octopus hasn't reviewed any PRs yet.
+Your repository is connected but Mergwell hasn't reviewed any PRs yet.
 
 To get your first review:
 
 - Make sure auto-review is enabled in your repository settings
 - Open a pull request (or push to an existing one)
-- Octopus will automatically review it and post findings as comments
+- Mergwell will automatically review it and post findings as comments
 
 Pro tip: add a knowledge doc with your coding standards so reviews are tailored to your team's preferences.
 
@@ -322,7 +322,7 @@ Let us know how your first review goes!`,
     name: "Incident Resolved",
     category: "transactional",
     fromType: "system",
-    subject: "Resolved: Octopus review failures in {{orgName}}",
+    subject: "Resolved: Mergwell review failures in {{orgName}}",
     body: `Hi {{orgName}} team,
 
 Between {{windowStart}} and {{windowEnd}}, {{failedCount}} pull request review(s) in your organization failed because of a problem on our side — not anything in your code or configuration. {{incidentSummary}}

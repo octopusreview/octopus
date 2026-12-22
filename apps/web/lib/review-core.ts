@@ -694,7 +694,7 @@ export type BareLocalReviewParams = {
 
 /**
  * Stripped-down local review for the `octp review` CLI when the user's
- * working directory isn't connected to Octopus yet. Same LLM call +
+ * working directory isn't connected to Mergwell yet. Same LLM call +
  * findings-parser as `generateLocalReview`, but skips the steps that need
  * an indexed repository:
  *

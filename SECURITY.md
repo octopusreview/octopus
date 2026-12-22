@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in Octopus, please report it responsibly.
+If you discover a security vulnerability in Mergwell, please report it responsibly.
 
 **Do not open a public GitHub issue for security vulnerabilities.**
 
@@ -23,7 +23,7 @@ We will acknowledge your report within 48 hours and aim to provide a fix within 
 
 ## Security Best Practices
 
-When self-hosting Octopus, please ensure:
+When self-hosting Mergwell, please ensure:
 
 - All API keys and secrets are stored securely and never committed to version control
 - The `.env` file is properly configured and excluded from git

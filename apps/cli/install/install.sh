@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Octopus CLI installer (Linux / macOS).
+# Mergwell CLI installer (Linux / macOS).
 #
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/octopusreview/octopus/master/apps/cli/install/install.sh | bash

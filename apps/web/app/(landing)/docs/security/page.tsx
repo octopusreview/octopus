@@ -5,7 +5,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "Security Policy & Bug Bounty",
   description:
-    "Octopus security policy and bug bounty program. Report vulnerabilities responsibly, earn rewards, and join our hall of fame.",
+    "Mergwell security policy and bug bounty program. Report vulnerabilities responsibly, earn rewards, and join our hall of fame.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/security",
   },
@@ -28,7 +28,7 @@ export default function SecurityPage() {
 
       <Section title="1. Overview">
         <P>
-          We take the security of Octopus seriously. If you believe you have
+          We take the security of Mergwell seriously. If you believe you have
           found a security vulnerability in our cloud-hosted service, we
           encourage you to report it through our coordinated disclosure
           program. Eligible reports may receive a monetary reward and
@@ -92,7 +92,7 @@ export default function SecurityPage() {
             </code>{" "}
             and its subdomains
           </li>
-          <li>The Octopus cloud application and its public APIs</li>
+          <li>The Mergwell cloud application and its public APIs</li>
           <li>Authentication and session handling on the cloud service</li>
           <li>Billing and payment flows on the cloud service</li>
         </UL>
@@ -105,7 +105,7 @@ export default function SecurityPage() {
         </P>
         <UL>
           <li>
-            Self-hosted Octopus instances (please report through our public
+            Self-hosted Mergwell instances (please report through our public
             issue tracker as security advisories)
           </li>
           <li>
@@ -114,7 +114,7 @@ export default function SecurityPage() {
           </li>
           <li>Denial-of-service attacks, volumetric or otherwise</li>
           <li>
-            Social engineering, phishing, or physical attacks against Octopus
+            Social engineering, phishing, or physical attacks against Mergwell
             staff or infrastructure
           </li>
           <li>

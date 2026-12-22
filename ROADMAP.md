@@ -1,8 +1,8 @@
 # Roadmap
 
-This is a living document. It captures what Octopus is working on, what is queued, and what the community is invited to discuss. It is **not a commitment** — priorities shift as the project learns.
+This is a living document. It captures what Mergwell is working on, what is queued, and what the community is invited to discuss. It is **not a commitment** — priorities shift as the project learns.
 
-For the live, sortable view, see the [Octopus Roadmap Project board](https://github.com/orgs/octopusreview/projects/1).
+For the live, sortable view, see the [Mergwell Roadmap Project board](https://github.com/orgs/octopusreview/projects/1).
 The [CHANGELOG](CHANGELOG.md) is the source of truth for what has actually shipped.
 
 ---
@@ -52,7 +52,7 @@ Ideas that are worth doing but not committed. Open a [GitHub Discussion](https:/
 Ideas the maintainers have considered and declined, with a one-line rationale to spare repeated proposals.
 
 - **Self-hosted billing / license server** — keep self-hosted free; revenue stays with the hosted offering
-- **Web IDE / in-app code editing** — out of scope; Octopus reviews code, it does not edit it
+- **Web IDE / in-app code editing** — out of scope; Mergwell reviews code, it does not edit it
 - **Native mobile app** — the web app is responsive; native effort is not justified
 
 ---

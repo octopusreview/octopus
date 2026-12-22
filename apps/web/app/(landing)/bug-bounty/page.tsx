@@ -21,7 +21,7 @@ import {
 export const metadata: Metadata = {
   title: "Bug Bounty Program",
   description:
-    "Help make Octopus more secure. Report vulnerabilities and earn rewards including swag, credits, and cash bounties for critical findings.",
+    "Help make Mergwell more secure. Report vulnerabilities and earn rewards including swag, credits, and cash bounties for critical findings.",
   alternates: {
     canonical: "https://octopus-review.ai/bug-bounty",
   },
@@ -42,13 +42,13 @@ const rewardTiers = [
     icon: IconGift,
     title: "Swag Pack",
     description:
-      "Exclusive Octopus stickers, t-shirts, and limited-edition merch for valid reports.",
+      "Exclusive Mergwell stickers, t-shirts, and limited-edition merch for valid reports.",
   },
   {
     icon: IconCoin,
-    title: "Octopus Credits",
+    title: "Mergwell Credits",
     description:
-      "Free usage credits on Octopus so you can review more PRs on us.",
+      "Free usage credits on Mergwell so you can review more PRs on us.",
   },
   {
     icon: IconStar,
@@ -95,7 +95,7 @@ const inScope = [
   "Public API endpoints",
   "GitHub, GitLab, Bitbucket and Forgejo integration flows",
   "Authentication & authorization flows",
-  "Octopus CLI tool",
+  "Mergwell CLI tool",
   "Webhook processing pipeline",
 ];
 
@@ -121,7 +121,7 @@ const rules = [
 const faqs = [
   {
     q: "Who is eligible to participate?",
-    a: "Anyone can participate as long as they follow the rules of engagement. You do not need to be an existing Octopus user. Employees and contractors of Octopus are not eligible.",
+    a: "Anyone can participate as long as they follow the rules of engagement. You do not need to be an existing Mergwell user. Employees and contractors of Mergwell are not eligible.",
   },
   {
     q: "What happens if someone else reports the same vulnerability?",
@@ -184,7 +184,7 @@ export default async function BugBountyPage() {
             Bug Bounty Program
           </h1>
           <p className="animate-fade-in mt-4 max-w-2xl mx-auto text-lg text-[#666] [animation-delay:100ms]">
-            Help us keep Octopus secure for everyone. Find vulnerabilities, report
+            Help us keep Mergwell secure for everyone. Find vulnerabilities, report
             them responsibly, and earn rewards.
           </p>
           <div className="animate-fade-in mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row [animation-delay:200ms]">
@@ -319,7 +319,7 @@ export default async function BugBountyPage() {
         <SectionHeader
           label="Recognition"
           title="Hall of Fame"
-          description="Security researchers who helped make Octopus safer."
+          description="Security researchers who helped make Mergwell safer."
         />
         <div className="mt-10">
           {hallOfFame.length === 0 ? (
@@ -434,7 +434,7 @@ export default async function BugBountyPage() {
       <section className="relative z-10 px-6 py-16 md:px-8 md:py-24">
         <div className="mx-auto max-w-4xl text-center">
           <p className="text-sm text-[#444]">
-            Octopus reserves the right to modify or cancel this program at any
+            Mergwell reserves the right to modify or cancel this program at any
             time. <br />Reward amounts are at our discretion based on impact and
             quality of the report.
           </p>

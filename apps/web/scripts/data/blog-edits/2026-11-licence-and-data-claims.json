@@ -1,8 +1,8 @@
 [
   {
     "slug": "fable-5-rewrites-50m-lines-in-a-day-who-reviews-it",
-    "before": "Octopus Review is open source and self-hostable, so your source never leaves your infrastructure.",
-    "after": "Octopus Review is source-available and self-hostable, so your source can stay on your infrastructure if you also run the models yourself."
+    "before": "Mergwell is open source and self-hostable, so your source never leaves your infrastructure.",
+    "after": "Mergwell is source-available and self-hostable, so your source can stay on your infrastructure if you also run the models yourself."
   },
   {
     "slug": "four-git-hosts-one-review-blind-spot",
@@ -11,13 +11,13 @@
   },
   {
     "slug": "four-git-hosts-one-review-blind-spot",
-    "before": "If you are in the self-hosted camp running GitLab or Gitea for data ownership, Octopus matches that posture.",
-    "after": "If you are in the self-hosted camp running GitLab or Gitea for data ownership, Octopus can match that posture when you also run the models yourself."
+    "before": "If you are in the self-hosted camp running GitLab or Gitea for data ownership, Mergwell matches that posture.",
+    "after": "If you are in the self-hosted camp running GitLab or Gitea for data ownership, Mergwell can match that posture when you also run the models yourself."
   },
   {
     "slug": "opus-4-8-got-more-honest-your-reviewer-should-too",
-    "before": "Octopus Review is open source and self-hostable, and it is BYOK.",
-    "after": "Octopus Review is source-available and self-hostable, and it is BYOK."
+    "before": "Mergwell is open source and self-hostable, and it is BYOK.",
+    "after": "Mergwell is source-available and self-hostable, and it is BYOK."
   },
   {
     "slug": "opus-4-8-got-more-honest-your-reviewer-should-too",
@@ -51,8 +51,8 @@
   },
   {
     "slug": "engineers-pick-smaller-pr-ai-ones-wait-longer",
-    "before": "Octopus Review is open source, self-hostable, and uses your own API keys for Claude or OpenAI.",
-    "after": "Octopus Review is source-available, self-hostable, and uses your own API keys for Claude or OpenAI."
+    "before": "Mergwell is open source, self-hostable, and uses your own API keys for Claude or OpenAI.",
+    "after": "Mergwell is source-available, self-hostable, and uses your own API keys for Claude or OpenAI."
   },
   {
     "slug": "engineers-pick-smaller-pr-ai-ones-wait-longer",
@@ -62,8 +62,8 @@
   },
   {
     "slug": "what-adding-gitlab-support-taught-us-about-code-review",
-    "before": "Octopus is open source under a modified MIT license, the entire stack runs from a Docker Compose file, and you can point it at any LLM provider you like, including one you host yourself.",
-    "after": "Octopus is source-available under a modified MIT license, the entire stack runs from a Docker Compose file, and you can point it at any LLM provider you like, including one you host yourself."
+    "before": "Mergwell is open source under a modified MIT license, the entire stack runs from a Docker Compose file, and you can point it at any LLM provider you like, including one you host yourself.",
+    "after": "Mergwell is source-available under a modified MIT license, the entire stack runs from a Docker Compose file, and you can point it at any LLM provider you like, including one you host yourself."
   },
   {
     "slug": "what-adding-gitlab-support-taught-us-about-code-review",
@@ -73,8 +73,8 @@
   },
   {
     "slug": "team-rules-live-in-three-heads-ai-has-none",
-    "before": "Because Octopus Review is open source and self-hostable, the Knowledge Base sits on your infrastructure, not someone else's cloud.",
-    "after": "Because Octopus Review is source-available and self-hostable, the Knowledge Base can sit on your infrastructure, not someone else's cloud."
+    "before": "Because Mergwell is open source and self-hostable, the Knowledge Base sits on your infrastructure, not someone else's cloud.",
+    "after": "Because Mergwell is source-available and self-hostable, the Knowledge Base can sit on your infrastructure, not someone else's cloud."
   },
   {
     "slug": "team-rules-live-in-three-heads-ai-has-none",
@@ -83,8 +83,8 @@
   },
   {
     "slug": "your-team-is-ignoring-ai-review-comments",
-    "before": "Octopus Review is an open source code review tool, self-hostable, and built to earn that trust one comment at a time.",
-    "after": "Octopus Review is a source-available code review tool, self-hostable, and built to earn that trust one comment at a time."
+    "before": "Mergwell is an open source code review tool, self-hostable, and built to earn that trust one comment at a time.",
+    "after": "Mergwell is a source-available code review tool, self-hostable, and built to earn that trust one comment at a time."
   },
   {
     "slug": "your-team-is-ignoring-ai-review-comments",
@@ -93,8 +93,8 @@
   },
   {
     "slug": "every-clear-costs-you-tokens-stop-re-exploring",
-    "before": "Octopus Review is open source under a Modified MIT license, self-hostable, and works with both Claude and OpenAI through BYOK.",
-    "after": "Octopus Review is source-available under a Modified MIT license, self-hostable, and works with both Claude and OpenAI through BYOK."
+    "before": "Mergwell is open source under a Modified MIT license, self-hostable, and works with both Claude and OpenAI through BYOK.",
+    "after": "Mergwell is source-available under a Modified MIT license, self-hostable, and works with both Claude and OpenAI through BYOK."
   },
   {
     "slug": "ai-code-review-stack-is-converging",
@@ -103,8 +103,8 @@
   },
   {
     "slug": "ai-code-review-stack-is-converging",
-    "before": "Octopus Review is open source under a Modified MIT license.",
-    "after": "Octopus Review is source-available under a Modified MIT license."
+    "before": "Mergwell is open source under a Modified MIT license.",
+    "after": "Mergwell is source-available under a Modified MIT license."
   },
   {
     "slug": "ai-code-review-stack-is-converging",
@@ -123,13 +123,13 @@
   },
   {
     "slug": "not-a-rabbit-don-t-follow-trails-the-story-behind-our-aws-summit-sticker",
-    "before": "Octopus is an open source, self-hostable, AI code reviewer that indexes your full repository and reviews every pull request with that full context in memory.",
-    "after": "Octopus is a source-available, self-hostable, AI code reviewer that indexes your full repository and reviews every pull request with that full context in memory."
+    "before": "Mergwell is an open source, self-hostable, AI code reviewer that indexes your full repository and reviews every pull request with that full context in memory.",
+    "after": "Mergwell is a source-available, self-hostable, AI code reviewer that indexes your full repository and reviews every pull request with that full context in memory."
   },
   {
     "slug": "code-review-was-mentorship-ai-broke-the-loop",
-    "before": "Octopus Review is open source and self-hostable.",
-    "after": "Octopus Review is source-available and self-hostable."
+    "before": "Mergwell is open source and self-hostable.",
+    "after": "Mergwell is source-available and self-hostable."
   },
   {
     "slug": "forkable-beats-polished-your-reviewer-too-3",
@@ -139,8 +139,8 @@
   },
   {
     "slug": "anyone-can-find-your-bugs-now-find-yours-first",
-    "before": "For codebases where you would rather not send source to a third party at all, Octopus is open source and self-hostable.",
-    "after": "For codebases where you would rather not send source to a third party at all, Octopus is source-available and self-hostable."
+    "before": "For codebases where you would rather not send source to a third party at all, Mergwell is open source and self-hostable.",
+    "after": "For codebases where you would rather not send source to a third party at all, Mergwell is source-available and self-hostable."
   },
   {
     "slug": "anyone-can-find-your-bugs-now-find-yours-first",
@@ -161,8 +161,8 @@
   {
     "slug": "mythos-hunts-zero-days-who-reviews-your-code",
     "id": "J5",
-    "before": "Octopus runs locally or self-hosted.",
-    "after": "Octopus runs in the cloud or self-hosted."
+    "before": "Mergwell runs locally or self-hosted.",
+    "after": "Mergwell runs in the cloud or self-hosted."
   },
   {
     "slug": "mythos-hunts-zero-days-who-reviews-your-code",
@@ -173,13 +173,13 @@
   {
     "slug": "rag-indexing-vs-dynamic-discovery-ai-code-review",
     "id": "J7",
-    "before": "And because Octopus processes code in-memory only (with only embeddings persisted, never source code), the privacy trade-off is minimal.",
-    "after": "And because Octopus discards diffs after each review (with embeddings persisted while the repository is connected), the privacy trade-off is minimal."
+    "before": "And because Mergwell processes code in-memory only (with only embeddings persisted, never source code), the privacy trade-off is minimal.",
+    "after": "And because Mergwell discards diffs after each review (with embeddings persisted while the repository is connected), the privacy trade-off is minimal."
   },
   {
     "slug": "rag-indexing-vs-dynamic-discovery-ai-code-review",
-    "before": "Octopus Review is open source, self-hostable, and indexes your entire codebase so every review carries the weight of your full project context.",
-    "after": "Octopus Review is source-available, self-hostable, and indexes your entire codebase so every review carries the weight of your full project context."
+    "before": "Mergwell is open source, self-hostable, and indexes your entire codebase so every review carries the weight of your full project context.",
+    "after": "Mergwell is source-available, self-hostable, and indexes your entire codebase so every review carries the weight of your full project context."
   },
   {
     "slug": "rag-indexing-vs-dynamic-discovery-ai-code-review",
@@ -188,13 +188,13 @@
   },
   {
     "slug": "claude-code-close-the-loop-octopus-fix",
-    "before": "Octopus Review is open source under the MIT license.",
-    "after": "Octopus Review is source-available under a Modified MIT license."
+    "before": "Mergwell is open source under the MIT license.",
+    "after": "Mergwell is source-available under a Modified MIT license."
   },
   {
     "slug": "devs-think-ai-makes-them-faster-data-says-no",
-    "before": "Octopus Review is open source, self-hostable, and designed for exactly this workflow.",
-    "after": "Octopus Review is source-available, self-hostable, and designed for exactly this workflow."
+    "before": "Mergwell is open source, self-hostable, and designed for exactly this workflow.",
+    "after": "Mergwell is source-available, self-hostable, and designed for exactly this workflow."
   },
   {
     "slug": "devs-think-ai-makes-them-faster-data-says-no",
@@ -203,8 +203,8 @@
   },
   {
     "slug": "your-ai-writes-the-same-code-5-times",
-    "before": "Octopus Review is open source (Modified MIT) and self-hostable.",
-    "after": "Octopus Review is source-available (Modified MIT) and self-hostable."
+    "before": "Mergwell is open source (Modified MIT) and self-hostable.",
+    "after": "Mergwell is source-available (Modified MIT) and self-hostable."
   },
   {
     "slug": "your-ai-writes-the-same-code-5-times",
@@ -213,8 +213,8 @@
   },
   {
     "slug": "ai-code-that-works-is-the-most-dangerous-kind",
-    "before": "Octopus Review is open source and self-hostable.",
-    "after": "Octopus Review is source-available and self-hostable."
+    "before": "Mergwell is open source and self-hostable.",
+    "after": "Mergwell is source-available and self-hostable."
   },
   {
     "slug": "ai-code-that-works-is-the-most-dangerous-kind",
@@ -229,8 +229,8 @@
   },
   {
     "slug": "ai-doubled-your-prs-now-what",
-    "before": "Octopus Review is open source under a Modified MIT license.",
-    "after": "Octopus Review is source-available under a Modified MIT license."
+    "before": "Mergwell is open source under a Modified MIT license.",
+    "after": "Mergwell is source-available under a Modified MIT license."
   },
   {
     "slug": "ai-doubled-your-prs-now-what",
@@ -254,13 +254,13 @@
   },
   {
     "slug": "google-turboquant-meets-rag-what-6x-compression-means-for-code-review",
-    "before": "That is exactly where Octopus Review is headed: open source, self-hostable, and optimized to run well on infrastructure you already own.",
-    "after": "That is exactly where Octopus Review is headed: source-available, self-hostable, and optimized to run well on infrastructure you already own."
+    "before": "That is exactly where Mergwell is headed: open source, self-hostable, and optimized to run well on infrastructure you already own.",
+    "after": "That is exactly where Mergwell is headed: source-available, self-hostable, and optimized to run well on infrastructure you already own."
   },
   {
     "slug": "auto-fix-wont-save-you-without-context",
-    "before": "Your source code is processed in-memory only with Octopus, embeddings persisted but code never stored.",
-    "after": "Your diffs are discarded after each review with Octopus, embeddings persisted while the repository is connected."
+    "before": "Your source code is processed in-memory only with Mergwell, embeddings persisted but code never stored.",
+    "after": "Your diffs are discarded after each review with Mergwell, embeddings persisted while the repository is connected."
   },
   {
     "slug": "auto-fix-wont-save-you-without-context",
@@ -280,8 +280,8 @@
   {
     "slug": "what-are-the-key-benefits-of-ai-powered-code-reviews-for-development-teams",
     "id": "J9",
-    "before": "Open-source tools like Octopus provide transparency, community support, and no vendor lock-in.",
-    "after": "Source-available tools like Octopus provide transparency, community support, and no vendor lock-in."
+    "before": "Open-source tools like Mergwell provide transparency, community support, and no vendor lock-in.",
+    "after": "Source-available tools like Mergwell provide transparency, community support, and no vendor lock-in."
   },
   {
     "slug": "what-are-the-key-benefits-of-ai-powered-code-reviews-for-development-teams",
@@ -291,8 +291,8 @@
   },
   {
     "slug": "pr-reviews-take-91-percent-longer-heres-why",
-    "before": "Octopus Review is open source, self-hostable, and processes your code in memory only (source code is never stored).",
-    "after": "Octopus Review is source-available, self-hostable, and discards your diffs after each review (the code index is kept while the repository is connected)."
+    "before": "Mergwell is open source, self-hostable, and processes your code in memory only (source code is never stored).",
+    "after": "Mergwell is source-available, self-hostable, and discards your diffs after each review (the code index is kept while the repository is connected)."
   },
   {
     "slug": "pr-reviews-take-91-percent-longer-heres-why",
@@ -301,14 +301,14 @@
   },
   {
     "slug": "ai-reviews-your-code-who-else-sees-it",
-    "before": "This is exactly why Octopus Review was built as an open-source, self-hostable AI code review tool.",
-    "after": "This is exactly why Octopus Review was built as a source-available, self-hostable AI code review tool."
+    "before": "This is exactly why Mergwell was built as an open-source, self-hostable AI code review tool.",
+    "after": "This is exactly why Mergwell was built as a source-available, self-hostable AI code review tool."
   },
   {
     "slug": "ai-reviews-your-code-who-else-sees-it",
     "id": "J11",
-    "before": "When you deploy Octopus on your own infrastructure, your code never leaves your servers.",
-    "after": "When you deploy Octopus on your own infrastructure and run the models yourself, your code never leaves your servers."
+    "before": "When you deploy Mergwell on your own infrastructure, your code never leaves your servers.",
+    "after": "When you deploy Mergwell on your own infrastructure and run the models yourself, your code never leaves your servers."
   },
   {
     "slug": "ai-reviews-your-code-who-else-sees-it",
@@ -330,8 +330,8 @@
   {
     "slug": "ai-reviews-your-code-who-else-sees-it",
     "id": "J14",
-    "before": "Octopus Review keeps your data on YOUR servers - no cloud uploads, full compliance control.",
-    "after": "Octopus Review can keep your data on YOUR servers if you also run the models yourself."
+    "before": "Mergwell keeps your data on YOUR servers - no cloud uploads, full compliance control.",
+    "after": "Mergwell can keep your data on YOUR servers if you also run the models yourself."
   },
   {
     "slug": "ai-reviews-your-code-who-else-sees-it",
@@ -341,8 +341,8 @@
   },
   {
     "slug": "ai-reviews-your-code-who-else-sees-it",
-    "before": "Octopus analyzes your diffs and codebase context entirely in memory.",
-    "after": "Octopus analyzes your diffs and codebase context for each review."
+    "before": "Mergwell analyzes your diffs and codebase context entirely in memory.",
+    "after": "Mergwell analyzes your diffs and codebase context for each review."
   },
   {
     "slug": "ai-reviews-your-code-who-else-sees-it",
@@ -362,8 +362,8 @@
   },
   {
     "slug": "ai-reviews-your-code-who-else-sees-it",
-    "before": "Octopus will index your codebase locally and start reviewing PRs with inline comments at five severity levels: Critical, Major, Minor, Suggestion, and Tip.",
-    "after": "Octopus will index your codebase and start reviewing PRs with inline comments at five severity levels: Critical, Major, Minor, Suggestion, and Tip."
+    "before": "Mergwell will index your codebase locally and start reviewing PRs with inline comments at five severity levels: Critical, Major, Minor, Suggestion, and Tip.",
+    "after": "Mergwell will index your codebase and start reviewing PRs with inline comments at five severity levels: Critical, Major, Minor, Suggestion, and Tip."
   },
   {
     "slug": "ai-reviews-your-code-who-else-sees-it",
@@ -378,8 +378,8 @@
   },
   {
     "slug": "ai-code-churn-is-up-41-your-reviews-arent-ready",
-    "before": "Octopus Review is open source, self-hostable, and processes code in memory only, so your source code never leaves your infrastructure.",
-    "after": "Octopus Review is source-available, self-hostable, and discards diffs after each review, so your source code can stay on your infrastructure if you also run the models yourself."
+    "before": "Mergwell is open source, self-hostable, and processes code in memory only, so your source code never leaves your infrastructure.",
+    "after": "Mergwell is source-available, self-hostable, and discards diffs after each review, so your source code can stay on your infrastructure if you also run the models yourself."
   },
   {
     "slug": "why-devs-ignore-ai-code-reviews-and-how-to-fix-it",
@@ -389,8 +389,8 @@
   },
   {
     "slug": "why-devs-ignore-ai-code-reviews-and-how-to-fix-it",
-    "before": "Octopus Review is open source under a Modified MIT license and fully self-hostable.",
-    "after": "Octopus Review is source-available under a Modified MIT license and fully self-hostable."
+    "before": "Mergwell is open source under a Modified MIT license and fully self-hostable.",
+    "after": "Mergwell is source-available under a Modified MIT license and fully self-hostable."
   },
   {
     "slug": "why-devs-ignore-ai-code-reviews-and-how-to-fix-it",
@@ -404,8 +404,8 @@
   },
   {
     "slug": "stop-trusting-ai-code-start-measuring-it",
-    "before": "Octopus Review is open source (Modified MIT) and fully self-hostable.",
-    "after": "Octopus Review is source-available (Modified MIT) and fully self-hostable."
+    "before": "Mergwell is open source (Modified MIT) and fully self-hostable.",
+    "after": "Mergwell is source-available (Modified MIT) and fully self-hostable."
   },
   {
     "slug": "stop-trusting-ai-code-start-measuring-it",
@@ -419,8 +419,8 @@
   },
   {
     "slug": "vibe-coding-broke-your-style-guide-now-what",
-    "before": "Octopus is an open source AI code review tool that uses RAG (Retrieval-Augmented Generation) to index your entire repository with Qdrant vector search.",
-    "after": "Octopus is a source-available AI code review tool that uses RAG (Retrieval-Augmented Generation) to index your entire repository with Qdrant vector search."
+    "before": "Mergwell is an open source AI code review tool that uses RAG (Retrieval-Augmented Generation) to index your entire repository with Qdrant vector search.",
+    "after": "Mergwell is a source-available AI code review tool that uses RAG (Retrieval-Augmented Generation) to index your entire repository with Qdrant vector search."
   },
   {
     "slug": "here-s-what-i-learned-competing-against-funded-startups",
@@ -430,8 +430,8 @@
   {
     "slug": "here-s-what-i-learned-competing-against-funded-startups",
     "id": "J19",
-    "before": "That's why I chose to make Octopus open source and free.",
-    "after": "That's why I chose to make Octopus source-available and free."
+    "before": "That's why I chose to make Mergwell open source and free.",
+    "after": "That's why I chose to make Mergwell source-available and free."
   },
   {
     "slug": "here-s-what-i-learned-competing-against-funded-startups",
@@ -451,8 +451,8 @@
   },
   {
     "slug": "building-an-ai-code-review-tool-architecture-and-lessons-learned",
-    "before": "Octopus is open source and [available on GitHub](https://github.",
-    "after": "Octopus is source-available and [available on GitHub](https://github."
+    "before": "Mergwell is open source and [available on GitHub](https://github.",
+    "after": "Mergwell is source-available and [available on GitHub](https://github."
   },
   {
     "slug": "building-an-ai-code-review-tool-architecture-and-lessons-learned",

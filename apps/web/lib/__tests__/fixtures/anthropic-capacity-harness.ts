@@ -56,7 +56,7 @@ function validMetadata() {
     capabilities: { thinking: { supported: true, types: { adaptive: { supported: true } } },
       effort: { supported: true, low: { supported: true }, medium: { supported: true }, high: { supported: true }, xhigh: { supported: true }, max: { supported: true } } } };
 }
-const valid = `## 🐙 Octopus Review\n\n### Summary\nThe synthetic change is consistent.\n\n### Score\n| Category | Score | Notes |\n| --- | --- | --- |\n| Security | 5/5 | Checked |\n| Code Quality | 5/5 | Checked |\n| Performance | 5/5 | Checked |\n| Error Handling | 5/5 | Checked |\n| Consistency | 4/5 | Checked |\n| **Overall** | **4/5** | Checked |\n\n### Findings Summary\n| Severity | Count |\n| --- | --- |\n| 🔴 Critical | 0 |\n| 🟠 High | 0 |\n| 🟡 Medium | 0 |\n| 🔵 Low | 0 |\n| 💡 Nit | 0 |\n\n### Findings\n<!-- OCTOPUS_FINDINGS_START -->\n[]\n<!-- OCTOPUS_FINDINGS_END -->`;
+const valid = `## Mergwell Review\n\n### Summary\nThe synthetic change is consistent.\n\n### Score\n| Category | Score | Notes |\n| --- | --- | --- |\n| Security | 5/5 | Checked |\n| Code Quality | 5/5 | Checked |\n| Performance | 5/5 | Checked |\n| Error Handling | 5/5 | Checked |\n| Consistency | 4/5 | Checked |\n| **Overall** | **4/5** | Checked |\n\n### Findings Summary\n| Severity | Count |\n| --- | --- |\n| 🔴 Critical | 0 |\n| 🟠 High | 0 |\n| 🟡 Medium | 0 |\n| 🔵 Low | 0 |\n| 💡 Nit | 0 |\n\n### Findings\n<!-- OCTOPUS_FINDINGS_START -->\n[]\n<!-- OCTOPUS_FINDINGS_END -->`;
 class FakeAnthropic {
   static APIUserAbortError = class extends Error {};
   baseURL = endpoint;

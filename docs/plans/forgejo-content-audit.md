@@ -10,11 +10,11 @@ The [Forgejo setup chooser](https://octopus-review.ai/docs/integrations#forgejo)
 
 | Path | Forgejo access | Forgejo personal access token | Webhook destination |
 | --- | --- | --- | --- |
-| [Octopus Cloud + public HTTPS](https://octopus-review.ai/docs/integrations#forgejo-cloud-public) | Cloud connects directly to a public HTTPS origin | Encrypted in Octopus | Octopus Cloud |
-| [Octopus Cloud + private LAN/VPN](https://octopus-review.ai/docs/integrations#forgejo-cloud-private) | Local connector polls Cloud outward and accesses its configured private HTTPS origin | Stays on the connector machine | Forgejo sends directly to Octopus Cloud over outbound HTTPS |
-| [Self-hosted Octopus + private LAN/VPN](https://octopus-review.ai/docs/integrations#forgejo-self-hosted) | Web and review workers connect directly with matching routes, DNS and explicit allowed origins | Encrypted in the user's Octopus deployment | The user's Octopus deployment |
+| [Mergwell Cloud + public HTTPS](https://octopus-review.ai/docs/integrations#forgejo-cloud-public) | Cloud connects directly to a public HTTPS origin | Encrypted in Mergwell | Mergwell Cloud |
+| [Mergwell Cloud + private LAN/VPN](https://octopus-review.ai/docs/integrations#forgejo-cloud-private) | Local connector polls Cloud outward and accesses its configured private HTTPS origin | Stays on the connector machine | Forgejo sends directly to Mergwell Cloud over outbound HTTPS |
+| [Self-hosted Mergwell + private LAN/VPN](https://octopus-review.ai/docs/integrations#forgejo-self-hosted) | Web and review workers connect directly with matching routes, DNS and explicit allowed origins | Encrypted in the user's Mergwell deployment | The user's Mergwell deployment |
 
-The Cloud connector opens no listener and needs no tunnel or public Forgejo URL. Both the connector and Forgejo need outbound HTTPS to Octopus Cloud. Container routing and DNS must work independently of access from the operator's browser. Cloud options send code and review context to Octopus Cloud and configured AI services. The connector does not keep review processing on the private network.
+The Cloud connector opens no listener and needs no tunnel or public Forgejo URL. Both the connector and Forgejo need outbound HTTPS to Mergwell Cloud. Container routing and DNS must work independently of access from the operator's browser. Cloud options send code and review context to Mergwell Cloud and configured AI services. The connector does not keep review processing on the private network.
 
 The [self-hosting guide](https://octopus-review.ai/docs/self-hosting#forgejo) owns direct private-network operator configuration. It links Cloud users back to the connector path. Native CLI agent onboarding remains GitHub-only.
 
@@ -23,12 +23,12 @@ The [self-hosting guide](https://octopus-review.ai/docs/self-hosting#forgejo) ow
 | Surface | Source | Result |
 | --- | --- | --- |
 | Setup chooser and three separate instructions | `apps/web/app/(landing)/docs/integrations/page.tsx` | Named anchors, common bot/token prerequisites, actual runner environment and image, Cloud webhook destination, TLS/CA, status, rotation, disconnect and uncertain-write recovery. Shared review-event rules remain explicit. |
-| Self-hosted operator guide | `apps/web/app/(landing)/docs/self-hosting/page.tsx` | Direct private access is clearly scoped to self-hosted Octopus; Cloud connector crosslink, origin allowlist, matching workers/DNS, trusted CA and private webhook target rules. |
+| Self-hosted operator guide | `apps/web/app/(landing)/docs/self-hosting/page.tsx` | Direct private access is clearly scoped to self-hosted Mergwell; Cloud connector crosslink, origin allowlist, matching workers/DNS, trusted CA and private webhook target rules. |
 | Homepage and repository introduction | `apps/web/app/(landing)/page.tsx`, `README.md` | Three connection options and setup links; no private hosting claim that implies local Cloud processing. |
 | Dashboard onboarding | `apps/web/components/dashboard/providers-banner.tsx` | Names public direct, Cloud private connector and self-hosted direct access. |
 | Settings | `apps/web/app/(app)/settings/integrations/forgejo-integration-card.tsx` | Direct and connector choices, setup link, one-time credential, connection state and management actions. |
 | Quickstart and FAQ | `apps/web/app/(landing)/docs/getting-started/page.tsx`, `docs/faq/page.tsx` | Three paths; removes private-requires-selfhost claim and unrealistic two-minute setup promise. |
-| Comparison FAQ | `apps/web/app/(landing)/vs-coderabbit/page.tsx`, `vs-greptile/page.tsx` | Octopus's three connection options. No new competitor capability claims. |
+| Comparison FAQ | `apps/web/app/(landing)/vs-coderabbit/page.tsx`, `vs-greptile/page.tsx` | Mergwell's three connection options. No new competitor capability claims. |
 | Search | `apps/web/app/(landing)/docs/docs-search.tsx` | Includes private, LAN, VPN, connector, public and HTTPS keywords. |
 | Public assistant and full LLM text | `apps/web/lib/docs-content.ts`, `apps/web/app/api/ask-octopus/route.ts`, generated `apps/web/app/llms-full.txt/route.ts` | Separate connection paths and actual connector setup; no self-host-only answer for Cloud private users. |
 | LLM index | `apps/web/public/llms.txt` | Separate Cloud private and self-hosted direct links; clear Cloud processing statement. |
@@ -40,7 +40,7 @@ The [self-hosting guide](https://octopus-review.ai/docs/self-hosting#forgejo) ow
 
 The token instructions account for Forgejo's scope restrictions: `read:user` is unavailable for Specific repositories tokens. A dedicated account limits access to intended repositories while the token uses All (public, private, and limited) with `read:user`, `write:repository` and `write:issue`. No instance administrator access is needed. See [Forgejo token scope documentation](https://forgejo.org/docs/latest/user/authentication/token-scope/).
 
-For direct self-hosted Octopus webhooks on a private destination, Forgejo operators must preserve existing `ALLOWED_HOST_LIST` entries and add the specific target host. The Cloud connector's webhook destination is public Octopus Cloud and needs no private webhook target. See [Forgejo webhook configuration](https://forgejo.org/docs/latest/admin/config-cheat-sheet/#webhook-webhook).
+For direct self-hosted Mergwell webhooks on a private destination, Forgejo operators must preserve existing `ALLOWED_HOST_LIST` entries and add the specific target host. The Cloud connector's webhook destination is public Mergwell Cloud and needs no private webhook target. See [Forgejo webhook configuration](https://forgejo.org/docs/latest/admin/config-cheat-sheet/#webhook-webhook).
 
 ## Release follow-through
 
@@ -54,7 +54,7 @@ For v1.2.2, the outer release executor owns the following steps. This is a web/d
 
 ## Validation recorded for this change
 
-- The v1.2.2 guide clarifies that Docker downloads the connector, links its exact published package and Docker installation instructions, separates the Forgejo token from the Octopus connector token, and provides numbered setup steps with copyable commands. It links directly to integration settings, repositories and review logs. HTTPS, local-network access and Cloud processing requirements stay visible; certificate and recovery details are expandable. Indexed help content follows the same setup flow and must be reseeded after deployment. Shared code blocks provide visible, keyboard-accessible copy controls and success/failure feedback.
+- The v1.2.2 guide clarifies that Docker downloads the connector, links its exact published package and Docker installation instructions, separates the Forgejo token from the Mergwell connector token, and provides numbered setup steps with copyable commands. It links directly to integration settings, repositories and review logs. HTTPS, local-network access and Cloud processing requirements stay visible; certificate and recovery details are expandable. Indexed help content follows the same setup flow and must be reseeded after deployment. Shared code blocks provide visible, keyboard-accessible copy controls and success/failure feedback.
 - Forgejo's webhook picker uses **Trigger on → Custom events… → Pull request events → Modification, Synchronized, Comments**; these UI labels differ from the `pull_request` and `issue_comment` wire events. The guide, integration card, indexed help and assistant prompt now use the picker labels. Confirmed against Forgejo v16.0.5's [webhook template](https://codeberg.org/forgejo/forgejo/src/tag/v16.0.5/templates/webhook/shared-settings.tmpl#L104-L147) and [English labels](https://codeberg.org/forgejo/forgejo/src/tag/v16.0.5/options/locale/locale_en-US.ini#L2329-L2373). The guide also accounts for organization permissions, automatically started indexing and the existing Auto Review default.
 - The release author's final local browser QA reports 21 passing checks at 1280, 390 and 320 CSS px across Integrations and the shared self-hosting page, including real clipboard writes, denied-copy feedback, keyboard focus, native details and links. Evidence and runnable scripts: `/Users/cem/.local/share/octopus/releases/v1.2.2/local-browser-qa`. Fresh Integrations navigation had no console errors. The unchanged self-hosting `EnvGenerator` hydration warning is recorded separately. This is supplied local evidence, not a deployment claim or a browser rerun during the documentation phase.
 - The documentation phase ran the configured web ESLint command against all seven changed TypeScript files successfully; no formatter or lint fixes were needed.

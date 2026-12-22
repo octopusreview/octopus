@@ -62,7 +62,7 @@ export function ApiTokensClient({ tokens }: { tokens: Token[] }) {
       <div>
         <h2 className="text-lg font-semibold">API Tokens</h2>
         <p className="text-muted-foreground text-sm">
-          Create tokens for the Octopus CLI and API access. Tokens provide full
+          Create tokens for the Mergwell CLI and API access. Tokens provide full
           access to your organization&apos;s data.
         </p>
       </div>
@@ -187,7 +187,7 @@ export function ApiTokensClient({ tokens }: { tokens: Token[] }) {
         </div>
       ) : (
         <div className="text-muted-foreground rounded-lg border p-8 text-center text-sm dark:border-stone-700">
-          No API tokens yet. Create one to use the Octopus CLI.
+          No API tokens yet. Create one to use the Mergwell CLI.
         </div>
       )}
 

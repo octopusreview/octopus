@@ -120,7 +120,7 @@ export async function executeFindingsRecovery(
   return { ...response, findings: valid ? parseFindingsFromJson(body) ?? [] : null };
 }
 
-const REVIEW_HEADING = "## 🐙 Octopus Review";
+const REVIEW_HEADING = "## Mergwell Review";
 
 const SCORE_CATEGORIES = ["Security", "Code Quality", "Performance", "Error Handling", "Consistency", "Overall"] as const;
 
@@ -150,7 +150,7 @@ function scoreStructure(text: string) {
 /**
  * Canonicalize presentation shapes that models vary without changing the meaning of the
  * review, so validation judges structure rather than typography: a suffix on
- * the report heading (`## 🐙 Octopus Review — PR #12`) and an Overall row whose
+ * the report heading (`## Mergwell Review — PR #12`) and an Overall row whose
  * two cells are not both bold, and horizontal spacing around score slashes.
  */
 export function normalizeReviewResponse(text: string): string {
@@ -161,14 +161,14 @@ export function normalizeReviewResponse(text: string): string {
       cells[2] = cells[2].replace(/^(\s*(?:\*\*)?)([1-5])[ \t]*\/[ \t]*5((?:\*\*)?\s*)$/, "$1$2/5$3");
       return cells.join("|");
     }).join("\n"))
-    .replace(/^## 🐙 Octopus Review\b[^\n]*$/gm, REVIEW_HEADING)
+    .replace(/^## (?:Mergwell|🐙 Octopus) Review\b[^\n]*$/gm, REVIEW_HEADING) // the old heading: models and saved reviews still produce it
     .replace(/^\|\s*(?:\*\*)?Overall(?:\*\*)?\s*\|\s*(?:\*\*)?([1-5]\/5|N\/A|Not assessed)(?:\*\*)?\s*\|([^\n]*)$/gm, "| **Overall** | **$1** |$2");
 }
 
 /** Fixed diagnostic messages only: never include untrusted response excerpts. */
 export function reviewResponseValidationError(text: string, inputComplete = true): string | null {
   text = normalizeReviewResponse(text);
-  if ((text.match(/^## 🐙 Octopus Review[ \t]*\r?$/gm) ?? []).length !== 1
+  if ((text.match(/^## Mergwell Review[ \t]*\r?$/gm) ?? []).length !== 1
     || (text.match(/^### Score[ \t]*\r?$/gm) ?? []).length !== 1
     || (text.match(/^### Summary[ \t]*\r?$/gm) ?? []).length !== 1
     || !/^### Summary[ \t]*\r?\n\s*\S/m.test(text)) return "Review headings missing or duplicated";

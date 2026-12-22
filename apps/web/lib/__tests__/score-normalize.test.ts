@@ -1,7 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { normalizeScoreDenominators, reconcileScoreTable, normalizeLastReviewedCommit } from "@/lib/review-helpers";
 
-const scoreSection = (rows: string) => `## 🐙 Octopus Review — PR #42
+const scoreSection = (rows: string) => `## Mergwell Review — PR #42
 
 ### Summary
 Adds a turn picker component.

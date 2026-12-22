@@ -1,5 +1,5 @@
 const SITE_URL = "https://octopus-review.ai";
-const FEED_TITLE = "Octopus Blog";
+const FEED_TITLE = "Mergwell Blog";
 const FEED_DESCRIPTION = "Engineering insights, product updates, and lessons learned building AI-powered code review tools.";
 
 const BUILD_TIME = new Date();

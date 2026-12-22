@@ -36,7 +36,7 @@ describe("GitHub missing added text patches", () => {
     expect(prepared.coverage.assessment).toBeUndefined(); // Input recovery does not award a score.
   });
 
-  for (const content of ["one line", "one\n\ntwo\n", "Café 🐙\r\n", "+prefix\n-diff\n", "\n"]) {
+  for (const content of ["one line", "one\n\ntwo\n", "Café\r\n", "+prefix\n-diff\n", "\n"]) {
     it(`preserves exact Git blob bytes for ${JSON.stringify(content)}`, async () => {
       const fixture = added(content);
       const input = await fetch([fixture.file], fixture.diff);

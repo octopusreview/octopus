@@ -68,7 +68,7 @@ export async function publishReviewSummary(target: SummaryTarget): Promise<numbe
           await tx.pullRequest.updateMany({ where: { id: target.pullRequestId }, data: { reviewCommentId: reserved } });
           return { reserved };
         }
-        const marker = id < 0 ? `Octopus publication reference: ${target.pullRequestId}:${-id}` : undefined;
+        const marker = id < 0 ? `Mergwell publication reference: ${target.pullRequestId}:${-id}` : undefined;
         if (id < 0 && id !== reservation) {
           id = await findPullRequestSummaryComment(target.owner, target.repo, target.prNumber, marker!, token, signal);
           if (id === null) return { pendingCreation: Number(current.reviewCommentId) };

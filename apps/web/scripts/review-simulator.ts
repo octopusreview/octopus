@@ -1,7 +1,7 @@
 /**
  * Review Lifecycle Simulator — replays a PR's review timeline, calls the LLM
  * with the current system prompt, runs the dedup pipeline, and compares against
- * actual Octopus Review output.
+ * actual Mergwell output.
  *
  * Usage:
  *   bun run --cwd apps/web scripts/review-simulator.ts <PR_URL> [options]
@@ -162,7 +162,7 @@ async function main() {
   const { prUrl, skipLlm, model, output } = parseArgs();
   const { owner, repo, number } = parsePrUrl(prUrl);
 
-  console.log(`\n🐙 Review Lifecycle Simulator`);
+  console.log(`\nReview Lifecycle Simulator`);
   console.log(`   PR: ${owner}/${repo}#${number}`);
   console.log(`   Mode: ${skipLlm ? "dedup-only (--skip-llm)" : `full simulation (${model})`}`);
   console.log();

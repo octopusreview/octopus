@@ -8,7 +8,7 @@ import { StatusListener } from "./status-listener";
 export const metadata: Metadata = {
   title: "System Status",
   description:
-    "Real-time system status and incident history for Octopus Review.",
+    "Real-time system status and incident history for Mergwell.",
   alternates: {
     canonical: "https://octopus-review.ai/status",
   },

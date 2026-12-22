@@ -571,7 +571,7 @@ export async function POST(request: Request) {
   const sharedNote = conversation.isShared
     ? "\nThis is a shared team conversation — multiple users may be participating."
     : "";
-  const systemInstructions = `You are Octopus Chat, an AI assistant with deep knowledge of the user's codebase and organization.
+  const systemInstructions = `You are Mergwell Chat, an AI assistant with deep knowledge of the user's codebase and organization.
 You help developers understand their code, find patterns, debug issues, and answer questions.
 The current user is: ${session.user.name} (${session.user.email})${sharedNote}
 

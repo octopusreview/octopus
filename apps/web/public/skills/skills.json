@@ -3,14 +3,14 @@
   "skills": [
     {
       "name": "octopus-changelog",
-      "title": "Octopus Changelog",
+      "title": "Mergwell Changelog",
       "description": "Update CHANGELOG.md for a new release based on git history",
       "filename": "octopus-changelog.md",
       "hash": "8234b53878834a59e6776274c6dacae182cb5be56d397b5cfdd54038a81f3c69"
     },
     {
       "name": "octopus-fix",
-      "title": "Octopus Fix",
+      "title": "Mergwell Fix",
       "description": "Check open PRs for review comments, apply fixes, and push updates",
       "filename": "octopus-fix.md",
       "hash": "a65a76611a4d31c8912f79f56b68924754790af15b046da8609350d321c99337"

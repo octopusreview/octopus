@@ -204,7 +204,7 @@ export async function processNextInQueue(conversationId: string): Promise<void> 
       ? recentPRs.map((pr) => `- ${pr.repository.fullName}#${pr.number}: ${pr.title} (by ${pr.author}, ${pr.status}, ${pr._count.reviewIssues} issues) — ${pr.createdAt.toISOString().split("T")[0]}`).join("\n")
       : "No pull requests yet.";
 
-    const systemInstructions = `You are Octopus Chat, an AI assistant with deep knowledge of the user's codebase and organization.
+    const systemInstructions = `You are Mergwell Chat, an AI assistant with deep knowledge of the user's codebase and organization.
 You help developers understand their code, find patterns, debug issues, and answer questions.
 The current user is: ${nextEntry.userName}
 This is a shared team conversation — multiple users may be participating.

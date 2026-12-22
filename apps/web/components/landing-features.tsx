@@ -153,7 +153,7 @@ export function LandingFeatures() {
           </h2>
         </div>
         <p className="text-[#858585] sm:text-lg lg:pb-1">
-          Pick a workflow and see how Octopus keeps chat, reviews, standards, and repo context in one calm loop.
+          Pick a workflow and see how Mergwell keeps chat, reviews, standards, and repo context in one calm loop.
         </p>
       </div>
 
@@ -302,7 +302,7 @@ function ChatPreview() {
         </p>
         {questionDone && (
           <div className="feature-fade-in flex items-start gap-2.5">
-            <Image src="/brand/octopus-mark.png" alt="" width={18} height={18} className="mt-0.5 shrink-0" />
+            <Image src="/brand/mergwell-mark.png" alt="" width={18} height={18} className="mt-0.5 shrink-0" />
             <div className="min-h-24 min-w-0 flex-1 leading-relaxed text-[#c9c9c9]">
               {typedAnswer}
               {!answerDone && <TypingCursor />}

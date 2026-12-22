@@ -3,7 +3,7 @@ import { prisma } from "@octopus/db";
 import { auth } from "@/lib/auth";
 
 /**
- * Vendor (Octopus staff) super-admin identity for the cross-org telemetry
+ * Vendor (Mergwell staff) super-admin identity for the cross-org telemetry
  * console. Identity is an ENV ALLOWLIST (OCTOPUS_SUPERADMIN_EMAILS, comma-sep)
  * — deliberately NOT a DB-settable flag, so there is no in-app way to escalate
  * to super-admin. A match additionally requires a verified email on the user

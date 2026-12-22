@@ -23,7 +23,7 @@ type Repo = {
 type Phase = "loading" | "no-creds" | "loaded" | "failed";
 
 /**
- * Connect a repo to Octopus.
+ * Connect a repo to Mergwell.
  *
  * Today's scope: list the org's already-connected repos (via /api/cli/repos)
  * with their index/review status. If the user wants to add a new repo we
@@ -118,11 +118,11 @@ export function RepoStep({ onNext }: RepoStepProps) {
       <Box flexDirection="column">
         <Text bold>No repositories connected yet</Text>
         <Text> </Text>
-        <Text>Install the Octopus GitHub App to start reviewing PRs:</Text>
+        <Text>Install the Mergwell GitHub App to start reviewing PRs:</Text>
         <Text color="cyan">{installUrl}</Text>
         <Text> </Text>
         <Text dimColor>Open the URL in your browser, pick a repo, click Install.</Text>
-        <Text dimColor>You can always do this later from the Octopus web UI.</Text>
+        <Text dimColor>You can always do this later from the Mergwell web UI.</Text>
         {openState === "opened" ? (
           <Text color="green">Opened the install page in your browser.</Text>
         ) : null}
@@ -132,7 +132,7 @@ export function RepoStep({ onNext }: RepoStepProps) {
         <Text> </Text>
         <SelectInput
           items={[
-            { label: "Install the Octopus GitHub App (opens browser)", value: "install" },
+            { label: "Install the Mergwell GitHub App (opens browser)", value: "install" },
             { label: "Continue (I'll install later)", value: "continue" },
           ]}
           onSelect={(item) => void handleSelect(item.value)}

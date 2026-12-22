@@ -2,7 +2,7 @@ import "server-only";
 /**
  * OSS bot-account review trigger.
  *
- * Called by the Octopus GitHub Action running in "trigger" mode — a workflow that grants
+ * Called by the Mergwell GitHub Action running in "trigger" mode — a workflow that grants
  * NO permissions and holds no write token. The action only tells us which PR to review;
  * the server fetches the diff, runs the review, and posts it as a shared GitHub bot user
  * account (comment-only by GitHub's permission model). Consent is gated on the repo's

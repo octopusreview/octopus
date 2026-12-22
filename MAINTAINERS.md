@@ -1,6 +1,6 @@
 # Maintainers
 
-The people listed here have merge rights on Octopus and final say over their areas of ownership. They are also the first stop for design questions, security reports that route through GitHub, and PR review escalations.
+The people listed here have merge rights on Mergwell and final say over their areas of ownership. They are also the first stop for design questions, security reports that route through GitHub, and PR review escalations.
 
 For the formal definition of what a maintainer can do, see [GOVERNANCE.md](GOVERNANCE.md).
 For the path-resolved owner of any file, see [.github/CODEOWNERS](.github/CODEOWNERS).

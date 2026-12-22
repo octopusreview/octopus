@@ -4,7 +4,7 @@
  * is one fetch swap.
  *
  * Prices are USD per million tokens (input / output). Reference prices as
- * of 2026-09 (Octopus Cloud catalog); keep in sync with apps/web/lib/cost.ts and the AvailableModel
+ * of 2026-09 (Mergwell Cloud catalog); keep in sync with apps/web/lib/cost.ts and the AvailableModel
  * Prisma rows seeded in packages/db/prisma/seed.ts.
  */
 export type ModelInfo = {

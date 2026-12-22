@@ -20,7 +20,7 @@ process.env.EMAIL_SECURE = "false";
 process.env.EMAIL_USER = "u";
 process.env.EMAIL_PASSWORD = "p";
 process.env.EMAIL_FROM = "noreply@test";
-process.env.EMAIL_FROM_NAME = "Octopus";
+process.env.EMAIL_FROM_NAME = "Mergwell";
 
 // Cache-bust: other test files (e.g. via lib/incidents) may have already
 // imported @/lib/email with real nodemailer, so force a fresh evaluation
@@ -44,7 +44,7 @@ describe("email transporter (nodemailer v9 surface)", () => {
     await sendEmail({ to: "dev@example.com", subject: "hi", html: "<b>hi</b>" });
     expect(sendMailMock).toHaveBeenCalledTimes(1);
     const msg = sendMailMock.mock.calls[0][0] as Record<string, unknown>;
-    expect(msg.from).toBe('"Octopus" <noreply@test>');
+    expect(msg.from).toBe('"Mergwell" <noreply@test>');
     expect(msg.to).toBe("dev@example.com");
     expect(msg.subject).toBe("hi");
     expect(msg.html).toBe("<b>hi</b>");

@@ -4,7 +4,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "Privacy Policy",
   description:
-    "Read how Octopus collects, processes, and protects your source code and personal data. GDPR-friendly, with a self-host option to keep code on-prem.",
+    "Read how Mergwell collects, processes, and protects your source code and personal data. GDPR-friendly, with a self-host option to keep code on-prem.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/privacy",
   },
@@ -27,12 +27,12 @@ export default function PrivacyPage() {
 
       <Section title="1. Introduction">
         <P>
-          Octopus (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;), operated by
+          Mergwell (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;), operated by
           SC Technology Limited (registered in England &amp; Wales, company no.
           09579805, 3rd Floor, 86-90 Paul Street, London EC2A 4NE), is a
           source-available, AI-powered code review platform. This Privacy Policy
           explains how we collect, use, and protect your information when you
-          use our cloud-hosted service. If you self-host Octopus, your own
+          use our cloud-hosted service. If you self-host Mergwell, your own
           privacy policies apply.
         </P>
         <P>
@@ -61,11 +61,11 @@ export default function PrivacyPage() {
         </P>
         <P>
           A self-hosted Forgejo repository follows the same review data flow:
-          Octopus reads its contents and sends relevant code to the configured
+          Mergwell reads its contents and sends relevant code to the configured
           AI services. This applies to both a direct public HTTPS connection and
           a local connector for private LAN/VPN access. The connector keeps the
           Forgejo personal access token on your machine, but sends repository
-          contents and review context to Octopus Cloud. Hosting Forgejo yourself
+          contents and review context to Mergwell Cloud. Hosting Forgejo yourself
           does not keep Cloud review processing on your network.
         </P>
 
@@ -95,7 +95,7 @@ export default function PrivacyPage() {
 
       <Section title="4. Code and Data Storage">
         <P>
-          Octopus stores review and indexing data, including searchable code
+          Mergwell stores review and indexing data, including searchable code
           chunks and embeddings in Qdrant. Retention depends on your deployment
           and configuration. See the{" "}
           <a href="/docs/data-retention" className="text-white underline">
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="5. Third-Party Services">
-        <P>We use the following third-party services to operate Octopus:</P>
+        <P>We use the following third-party services to operate Mergwell:</P>
         <UL>
           <li>
             <strong className="text-white">OpenAI</strong> for generating code
@@ -204,7 +204,7 @@ export default function PrivacyPage() {
 
       <Section title="10. Self-Hosting">
         <P>
-          Octopus is source-available. If you self-host Octopus on your own
+          Mergwell is source-available. If you self-host Mergwell on your own
           infrastructure, your code never touches our servers. You are
           responsible for your own data handling and privacy compliance.
         </P>

@@ -1,7 +1,7 @@
 /**
  * Shared helpers for OSS bot-account review mode.
  *
- * In this mode Octopus reviews public PRs and posts as a dedicated GitHub bot user account,
+ * In this mode Mergwell reviews public PRs and posts as a dedicated GitHub bot user account,
  * triggered by a zero-permission workflow in the target repo (it only notifies our server;
  * it grants no write access and runs no privileged code). Consent is gated on a maintainer-
  * controlled file in the repo so a spoofed trigger can never make the bot comment on a repo

@@ -12,10 +12,10 @@ export function WelcomeStep({ onNext }: WelcomeStepProps) {
 
   return (
     <Box flexDirection="column">
-      <Text bold>Welcome to Octopus 🐙</Text>
+      <Text bold>Welcome to Mergwell</Text>
       <Text> </Text>
       <Text>
-        Octopus is an AI code reviewer that runs on every pull request — using the
+        Mergwell is an AI code reviewer that runs on every pull request — using the
       </Text>
       <Text>AI provider and model you pick. This wizard takes about a minute.</Text>
       <Text> </Text>

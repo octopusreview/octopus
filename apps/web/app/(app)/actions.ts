@@ -1007,7 +1007,7 @@ export async function toggleTelemetryOptOut(optedOut: boolean): Promise<{ error?
 }
 
 /**
- * Org opt-in to letting Octopus (vendor) staff see member-level detail in the
+ * Org opt-in to letting Mergwell (vendor) staff see member-level detail in the
  * cross-org console — SEPARATE from liveTelemetryEnabled (internal monitoring).
  * Owner-only: authorizing a third party to see named members is a higher-trust
  * consent than enabling internal monitoring. Audited under "admin".

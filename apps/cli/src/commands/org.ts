@@ -13,7 +13,7 @@ export async function orgCommand(argv: string[]): Promise<number> {
     await new Promise<void>((resolve, reject) => process.stdout.write(`${JSON.stringify({ organizations: response.organizations })}\n`, (err) => err ? reject(err) : resolve()));
   } else {
     for (const org of response.organizations) console.log(`${sanitizeTerminal(org.slug)}\t${sanitizeTerminal(org.name)}`);
-    if (!response.organizations.length) console.log("No organisations available. Create or join one in Octopus.");
+    if (!response.organizations.length) console.log("No organisations available. Create or join one in Mergwell.");
   }
   return 0;
 }

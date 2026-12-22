@@ -33,13 +33,13 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
 const { publishReviewSummary } = await import("../../review-summary-comment");
 const { prepareReviewInput, applyReviewCoverage } = await import("../../review-coverage");
 const target = { pullRequestId: "fixture-pr", headSha: head, reviewRequestVersion: 1, installationId: 1, owner: "fixture", repo: "repo", prNumber: 833 };
-await publishReviewSummary({ ...target, body: "> 🐙 **Octopus Review** is queued. This summary will update when the review finishes." });
+await publishReviewSummary({ ...target, body: "> **Mergwell Review** is queued. This summary will update when the review finishes." });
 current.status = "reviewing";
-await publishReviewSummary({ ...target, body: "> 🐙 **Octopus Review** — Preparing review..." });
+await publishReviewSummary({ ...target, body: "> **Mergwell Review** — Preparing review..." });
 const plan = prepareReviewInput({ provider: "github", headSha: head, baseSha: "b".repeat(40), inventoryComplete: true, expectedFiles: 236, limitations: [], files: Array.from({ length: 236 }, (_, i) => ({ path: `src/file-${i}.ts`, change: "added", patch: "@@ -0,0 +1 @@\n+export const x = 1;\n" })) }, { maxChars: 100000 });
 plan.coverage.files.forEach((file, i) => { file.state = i < 74 ? "supplied" : i < 125 ? "omitted" : i < 177 ? "unavailable" : "excluded"; });
 plan.coverage.complete = false;
-const saved = applyReviewCoverage("## 🐙 Octopus Review\n\n### Findings\nRetained finding on src/file-235.ts.\n", plan.coverage, archives[0].id);
+const saved = applyReviewCoverage("## Mergwell Review\n\n### Findings\nRetained finding on src/file-235.ts.\n", plan.coverage, archives[0].id);
 current.status = "completed";
 current.reviewBody = saved;
 await publishReviewSummary({ ...target, body: saved, expectedReviewBody: saved });
@@ -55,8 +55,8 @@ assert.ok(published.includes(`Review history: https://octopus-review.ai/review-a
 assert.ok(!published.includes("Review history (latest") && !published.includes("organization access") && !published.includes("sign-in required"));
 assert.ok(published.includes("Full coverage and review record: https://"));
 assert.ok(calls.every(call => !/<details>|<summary>|<!-- octopus-summary:|\[Full coverage and review record\]/.test(call.body)));
-assert.ok(calls[0].body.includes("Octopus publication reference: fixture-pr:"));
-assert.ok(!published.includes("Octopus publication reference:"));
+assert.ok(calls[0].body.includes("Mergwell publication reference: fixture-pr:"));
+assert.ok(!published.includes("Mergwell publication reference:"));
 assert.ok(!published.includes(archives[5].id));
 assert.equal(comments.get(12), "Earlier historical comment remains unchanged");
 assert.equal(current.reviewBody, saved);

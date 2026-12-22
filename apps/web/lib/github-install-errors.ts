@@ -3,7 +3,7 @@
  * (?error=<code>), with their titles and messages.
  *
  * Two audiences read these: self-host operators, who can act on configuration
- * hints, and Octopus Cloud customers, who cannot. Codes that describe OUR
+ * hints, and Mergwell Cloud customers, who cannot. Codes that describe OUR
  * misconfiguration are rewritten for cloud so a customer is never told to add
  * client IDs or callback URLs (that copy caused a support ticket after the
  * install verification step shipped without its credentials in production).
@@ -59,16 +59,16 @@ export const ERROR_TITLES: Record<GitHubInstallErrorCode, string> = {
 
 export const ERROR_MESSAGES: Record<GitHubInstallErrorCode, string> = {
   installation_already_bound:
-    "This GitHub installation is already connected to another Octopus organization. Disconnect it there first, then try again.",
+    "This GitHub installation is already connected to another Mergwell organization. Disconnect it there first, then try again.",
   invalid_installation_id: "The installation ID GitHub returned is not valid.",
   missing_state:
-    "The GitHub callback arrived without a valid flow token. Please start the install from Octopus again.",
+    "The GitHub callback arrived without a valid flow token. Please start the install from Mergwell again.",
   invalid_state_bad_signature:
-    "The install token could not be verified. Please start the install from Octopus again.",
+    "The install token could not be verified. Please start the install from Mergwell again.",
   invalid_state_expired:
     "The install flow expired. Please start it again and complete it within 10 minutes.",
   invalid_state_malformed:
-    "The install token is malformed. Please start the install from Octopus again.",
+    "The install token is malformed. Please start the install from Mergwell again.",
   replay_detected:
     "This install link has already been used. Please start a new install flow.",
   state_store_unavailable:
@@ -76,17 +76,17 @@ export const ERROR_MESSAGES: Record<GitHubInstallErrorCode, string> = {
   session_required:
     "Sign in again, then restart the GitHub App installation.",
   state_user_mismatch:
-    "The signed-in user is not the user who started this installation. Restart the install from Octopus.",
+    "The signed-in user is not the user who started this installation. Restart the install from Mergwell.",
   state_browser_mismatch:
-    "This browser did not start the installation, or its install cookie expired. Start again from Octopus.",
+    "This browser did not start the installation, or its install cookie expired. Start again from Mergwell.",
   github_app_not_configured:
     "No GitHub App is configured for this instance yet. Create the GitHub App below, then start the install again.",
   github_verification_not_configured:
-    "Add the GitHub App client ID, client secret, and Octopus callback URL, then restart the install.",
+    "Add the GitHub App client ID, client secret, and Mergwell callback URL, then restart the install.",
   github_authorization_denied:
     "GitHub authorization was declined. Authorize the GitHub App to verify the installation belongs to you.",
   github_authorization_failed:
-    "Octopus could not verify your GitHub authorization. Check the GitHub App callback URL and try again.",
+    "Mergwell could not verify your GitHub authorization. Check the GitHub App callback URL and try again.",
   installation_not_accessible:
     "Your GitHub user cannot access this installation. Ask an organization owner to install it or use an authorized account.",
   not_a_member:

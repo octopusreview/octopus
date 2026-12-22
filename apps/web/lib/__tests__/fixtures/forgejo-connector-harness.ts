@@ -187,7 +187,7 @@ try {
   for (const operation of [
     { path: "/issues/comments/42", method: "PATCH" as const, body: { body: "updated" } },
     { path: "/pulls/1/reviews", method: "POST" as const, body: { body: "review", event: "COMMENT", commit_id: sha, comments: [] } },
-    { path: `/statuses/${sha}`, method: "POST" as const, body: { state: "success", context: "Octopus", description: "done" } },
+    { path: `/statuses/${sha}`, method: "POST" as const, body: { state: "success", context: "Mergwell", description: "done" } },
   ]) {
     await reset();
     const publication = withForgejoPublication(async () => {

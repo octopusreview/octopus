@@ -127,7 +127,7 @@ async function listRepos(baseUrl: string, token: string): Promise<number> {
 
   const repos = res.data.repos ?? [];
   if (repos.length === 0) {
-    info("No repositories found. Connect repos in the Octopus dashboard.");
+    info("No repositories found. Connect repos in the Mergwell dashboard.");
     return 0;
   }
 

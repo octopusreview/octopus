@@ -77,7 +77,7 @@ function formatRepoAnalyzed(event: RepoAnalyzedEvent): string {
 }
 
 function formatReviewRequested(event: ReviewRequestedEvent): string {
-  return `🐙 *Review Requested* — PR #${event.prNumber}: ${event.prTitle}\nAuthor: ${event.prAuthor}\n${event.prUrl}`;
+  return `*Review Requested* — PR #${event.prNumber}: ${event.prTitle}\nAuthor: ${event.prAuthor}\n${event.prUrl}`;
 }
 
 function formatReviewCompleted(event: ReviewCompletedEvent): string {

@@ -9,7 +9,7 @@ import {
 } from "./protocol";
 
 class CloudHttpError extends Error {
-  constructor(readonly status: number) { super(`Octopus request failed (${status})`); }
+  constructor(readonly status: number) { super(`Mergwell request failed (${status})`); }
 }
 
 function configuration(env: NodeJS.ProcessEnv) {
@@ -41,24 +41,24 @@ async function cloudRequest(config: ReturnType<typeof configuration>, endpoint: 
         response.destroy(); reject(new CloudHttpError(status)); return;
       }
       if (response.headers["content-encoding"] && response.headers["content-encoding"] !== "identity") {
-        response.destroy(); reject(new Error("Unsupported Octopus response encoding")); return;
+        response.destroy(); reject(new Error("Unsupported Mergwell response encoding")); return;
       }
       const chunks: Buffer[] = [];
       let bytes = 0;
       response.on("data", (chunk: Buffer) => {
         bytes += chunk.length;
         if (bytes > maxBytes) {
-          response.destroy(); reject(new Error("Octopus response exceeds connector limits")); return;
+          response.destroy(); reject(new Error("Mergwell response exceeds connector limits")); return;
         }
         chunks.push(chunk);
       });
-      response.on("error", () => reject(new Error("Octopus response interrupted")));
+      response.on("error", () => reject(new Error("Mergwell response interrupted")));
       response.on("end", () => {
         try { resolve(bytes ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null); }
-        catch { reject(new Error("Invalid Octopus response")); }
+        catch { reject(new Error("Invalid Mergwell response")); }
       });
     });
-    req.on("error", () => reject(new Error("Octopus connection failed or timed out")));
+    req.on("error", () => reject(new Error("Mergwell connection failed or timed out")));
     req.end(serialized);
   });
 }
@@ -140,15 +140,15 @@ export async function runConnector(env: NodeJS.ProcessEnv = process.env): Promis
         if (!reply || typeof reply !== "object" || !("integrationId" in reply) || !("commands" in reply)
           || typeof reply.integrationId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(reply.integrationId)
           || !Array.isArray(reply.commands) || reply.commands.length > 4 - active.size) {
-          throw new Error("Invalid Octopus connector poll response");
+          throw new Error("Invalid Mergwell connector poll response");
         }
-        if (integrationId && integrationId !== reply.integrationId) throw new Error("Octopus connector binding changed");
+        if (integrationId && integrationId !== reply.integrationId) throw new Error("Mergwell connector binding changed");
         integrationId = reply.integrationId;
         // Validate the whole batch before executing any command.
         const commands = reply.commands.map(validateForgejoCommand);
         const now = Date.now();
         if (commands.some(command => Date.parse(command.expiresAt) - now > 120_000)) {
-          throw new Error("Octopus command lease exceeds connector limits");
+          throw new Error("Mergwell command lease exceeds connector limits");
         }
         for (const [id, expiry] of seen) if (expiry <= now) seen.delete(id);
         for (const command of commands) {
@@ -161,18 +161,18 @@ export async function runConnector(env: NodeJS.ProcessEnv = process.env): Promis
           }).finally(() => { active.delete(command.id); });
           active.set(command.id, job);
         }
-        if (!previouslyConnected) console.info("Forgejo connector connected. API access is ready; configure Forgejo webhooks in Octopus settings.");
+        if (!previouslyConnected) console.info("Forgejo connector connected. API access is ready; configure Forgejo webhooks in Mergwell settings.");
         previouslyConnected = true;
         connectionWarning = false;
         pollDelay = connectorPollDelay(pollDelay, commands.length > 0 || active.size > 0);
       } catch (error) {
         if (stopped) break;
         if (error instanceof CloudHttpError && [400, 401, 403].includes(error.status)) {
-          fatal = new Error("Connector rejected by Octopus. Check its token, Forgejo URL and account in integration settings."); stop(); break;
+          fatal = new Error("Connector rejected by Mergwell. Check its token, Forgejo URL and account in integration settings."); stop(); break;
         }
         if (!connectionWarning) {
           console.warn(previouslyConnected ? "Connector connection interrupted; retrying."
-            : "Waiting for Forgejo and Octopus HTTPS access. Check URLs, token permissions and trusted certificates.");
+            : "Waiting for Forgejo and Mergwell HTTPS access. Check URLs, token permissions and trusted certificates.");
           connectionWarning = true;
         }
         previouslyConnected = false;

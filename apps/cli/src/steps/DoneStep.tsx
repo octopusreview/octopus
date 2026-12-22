@@ -82,7 +82,7 @@ export function DoneStep({ answers }: DoneStepProps) {
 
   return (
     <Box flexDirection="column">
-      <Text color="green" bold>You're set 🐙</Text>
+      <Text color="green" bold>You're set</Text>
       <Text> </Text>
       <Text bold>Summary</Text>
       <Text>
@@ -103,7 +103,7 @@ export function DoneStep({ answers }: DoneStepProps) {
       ) : (
         <Text>  Model:    {summary.model ?? <Text dimColor>org default</Text>}</Text>
       )}
-      <Text>  Billing:  {summary.byokSaved ? <Text color="green">your API key</Text> : <Text>Octopus credits</Text>}</Text>
+      <Text>  Billing:  {summary.byokSaved ? <Text color="green">your API key</Text> : <Text>Mergwell credits</Text>}</Text>
       {summary.provider === "ollama" ? (
         <Text>  Ollama URL: <Text color="cyan">{summary.ollamaBaseUrl ?? "http://localhost:11434 (default)"}</Text></Text>
       ) : null}

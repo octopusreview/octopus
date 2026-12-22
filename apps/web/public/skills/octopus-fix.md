@@ -1,4 +1,5 @@
 ---
+title: Mergwell Fix
 allowed-tools: Bash(git:*), Bash(gh:*), Read, Edit, Write, Glob, Grep
 description: Check open PRs for review comments, apply fixes, and push updates
 ---

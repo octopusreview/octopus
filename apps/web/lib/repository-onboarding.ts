@@ -51,7 +51,7 @@ export function getPreparationProgress(indexStatus: string, analysisStatus: stri
   if ((indexStatus === "indexed" || indexStatus === "stale") && ["analyzed", "completed"].includes(analysisStatus)) {
     return { status: "ready", message: indexStatus === "stale" ? "Repository context will refresh automatically on the next review." : "Repository context is prepared." } as const;
   }
-  return { status: "waiting", message: "Octopus indexes and analyzes automatically when a review starts. You can open a PR without preparing an index manually." } as const;
+  return { status: "waiting", message: "Mergwell indexes and analyzes automatically when a review starts. You can open a PR without preparing an index manually." } as const;
 }
 
 /** Only provider origins already validated and stored by the integration are passed here. */

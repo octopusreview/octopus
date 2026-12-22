@@ -5,7 +5,7 @@ import {
   FINDINGS_END_MARKER,
 } from "../review-dedup";
 
-const HIGH_LEVEL = `## 🐙 Octopus Review — PR #42
+const HIGH_LEVEL = `## Mergwell Review — PR #42
 
 ### Summary
 Looks fine overall.
@@ -79,7 +79,7 @@ ${FINDINGS_END_MARKER}`;
   });
 
   it("keeps an array that mentions severity+filePath but lacks startLine", () => {
-    // Without startLine the block isn't a real Octopus finding array — could
+    // Without startLine the block isn't a real Mergwell finding array — could
     // be a different tool's output format being referenced.
     const body =
       HIGH_LEVEL +

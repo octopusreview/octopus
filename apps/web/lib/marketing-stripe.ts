@@ -119,7 +119,7 @@ async function paymentEvent(
       eventType: "purchase",
       transactionId,
       customerId: conversionId("organization", organizationId),
-      // All current Octopus checkout/off-session charges capture automatically.
+      // All current Mergwell checkout/off-session charges capture automatically.
       // Use the same processor charge timestamp on CS and PI capture paths.
       occurredAt: processorTime(charge.created),
       amountMinor: positiveMinor(payment.amount_received),

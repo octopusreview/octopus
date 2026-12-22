@@ -169,7 +169,7 @@ export function excludedInputGapReport(paths: string[], findingsBody: string): s
   const retained = parseReviewFindingsSet(findingsBody);
   const retainedFindings = retained;
   const rows = retainedFindings ? SEVERITIES.map(label => `| ${label} | ${retainedFindings.filter(finding => finding.severity === label.split(" ")[0]).length} |`).join("\n") : "";
-  const report = "## 🐙 Octopus Review\n\n### Score\n\nNot assessed — excluded-input claims require verification.\n\n### Summary\n\nA repository assessment could not be completed because the response relied on content outside the supplied review input. Retained findings below remain subject to the normal confidence and severity checks.\n\n" + (rows ? `### Findings Summary\n\n| Severity | Count |\n|----------|-------|\n${rows}\n\n` : "");
+  const report = "## Mergwell Review\n\n### Score\n\nNot assessed — excluded-input claims require verification.\n\n### Summary\n\nA repository assessment could not be completed because the response relied on content outside the supplied review input. Retained findings below remain subject to the normal confidence and severity checks.\n\n" + (rows ? `### Findings Summary\n\n| Severity | Count |\n|----------|-------|\n${rows}\n\n` : "");
   const gap = `### Verification gaps\n\nClaims about absent content in policy-excluded files were withheld because their contents were not supplied. The review has no valid overall assessment. ${retained ? "Unrelated parsed findings remain available." : "The response did not provide one safely parseable findings set; no findings are published from it."} This is not evidence of a repository defect.\n\n${[...paths].map(path => `- ${JSON.stringify(path)}`).join("\n")}`;
   return [report.trim(), gap, ...blocks].join("\n\n");
 }

@@ -138,7 +138,7 @@ current.reviewCommentId = -42n;
 const adopted = await publishReviewSummary(recoveryTarget);
 assert.equal(calls.filter(call => call.method === "POST").length, posts + 1);
 assert.equal(adopted, nextId - 1);
-assert.equal(remote.get("Octopus publication reference: pr:42"), adopted);
+assert.equal(remote.get("Mergwell publication reference: pr:42"), adopted);
 assert.equal(current.reviewCommentId, BigInt(adopted!));
 current.status = "completed";
 current.reviewBody = "Archived failure";
@@ -160,7 +160,7 @@ rejection = "";
 const postsBeforeRetry = calls.filter(call => call.method === "POST").length;
 assert.ok((await publishReviewSummary(recoveryTarget))! > 0);
 assert.equal(calls.filter(call => call.method === "POST").length, postsBeforeRetry + 1);
-assert.equal(remote.get(`Octopus publication reference: pr:${-uncertainReservation!}`), Number(current.reviewCommentId));
+assert.equal(remote.get(`Mergwell publication reference: pr:${-uncertainReservation!}`), Number(current.reviewCommentId));
 assert.ok(current.reviewCommentId! > 0n);
 // A fresh PR can create normally after confirmed rejections.
 current.reviewCommentId = null;

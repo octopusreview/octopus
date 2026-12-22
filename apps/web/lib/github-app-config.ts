@@ -93,7 +93,7 @@ export async function getGithubAppConfig(): Promise<GithubAppConfig | null> {
  * installation through a GitHub App user-authorization hop, which needs the
  * App's OAuth client credentials. Without them every install completes on
  * GitHub and then fails to bind (github_verification_not_configured) — which
- * is exactly what happened on Octopus Cloud from v1.0.90 until the env was
+ * is exactly what happened on Mergwell Cloud from v1.0.90 until the env was
  * fixed. So: no App at all is fine (Connect is hidden), but an App without
  * client credentials is a misconfiguration. Cloud refuses to start (the deploy
  * health gate keeps the previous version serving); self-host logs loudly.

@@ -68,7 +68,7 @@ it("preserves exact new and stored legacy attempt references through compact PAT
     `Attempt: [\`${attemptId}\`](${url}). ${revision}`,
   ];
   const prefix = `Review attempt: ${attemptId}. Head: ${head}.\n\n`;
-  const canonical = `## 🐙 Octopus Review\n\n### Score\n| Category | Score | Notes |\n| --- | --- | --- |\n| Overall | 4/5 | Bounded |\n\n### Findings\n${"long explanation ".repeat(6000)}\n\nLast reviewed commit: ${head}`;
+  const canonical = `## Mergwell Review\n\n### Score\n| Category | Score | Notes |\n| --- | --- | --- |\n| Overall | 4/5 | Bounded |\n\n### Findings\n${"long explanation ".repeat(6000)}\n\nLast reviewed commit: ${head}`;
   const originalFetch = globalThis.fetch;
   const published: string[] = [];
   globalThis.fetch = (async (request: unknown, init?: RequestInit) => {
@@ -197,9 +197,9 @@ it("retains compact and historical review links when a scored report exceeds the
   const head = "a".repeat(40);
   for (const history of [
     `Review history: https://octopus-review.ai/review-attempts/11111111-2222-4333-8444-555555555555`,
-    `### Review history (latest 1)\n\n- aaaaaaa · 2026-09-11T12:00:00.000Z · https://octopus-review.ai/api/review-attempts/11111111-2222-4333-8444-555555555555\n\nReview records require Octopus organization access.`,
+    `### Review history (latest 1)\n\n- aaaaaaa · 2026-09-11T12:00:00.000Z · https://octopus-review.ai/api/review-attempts/11111111-2222-4333-8444-555555555555\n\nReview records require Mergwell organization access.`,
   ]) {
-  const body = `## 🐙 Octopus Review\n\n### Score\n| Category | Score | Notes |\n| --- | --- | --- |\n| Overall | 4/5 | Bounded |\n\n### Findings\n${"Long finding ".repeat(6000)}\n\n${history}\n\nLast reviewed commit: ${head}`;
+  const body = `## Mergwell Review\n\n### Score\n| Category | Score | Notes |\n| --- | --- | --- |\n| Overall | 4/5 | Bounded |\n\n### Findings\n${"Long finding ".repeat(6000)}\n\n${history}\n\nLast reviewed commit: ${head}`;
   const result = truncateForGithubComment(body);
   expect(result).toContain(history);
   expect(result.length).toBeLessThanOrEqual(MAX_GITHUB_COMMENT_BODY);
@@ -211,7 +211,7 @@ it("retains compact and historical review links when a scored report exceeds the
 it("compacts inventory before reducing findings and never retries summary POST", async () => {
   const head = "a".repeat(40);
   const findings = "Finding detail. ".repeat(3600);
-  const body = `### Review coverage\n\n**Review scope complete: 1/1 files fully supplied.**\n\nAttempt: fixture https://octopus-review.ai/api/review-attempts/fixture.\nHead: \`${head}\`. Base: \`${head}\`.\n\n${"| inventory | supplied | reason |\n".repeat(500)}\nAssessment: Completed.\n\n## 🐙 Octopus Review\n\n### Score\n| Category | Score | Notes |\n| Overall | 4/5 | Good |\n\n### Findings\n${findings}\n\nLast reviewed commit: ${head}`;
+  const body = `### Review coverage\n\n**Review scope complete: 1/1 files fully supplied.**\n\nAttempt: fixture https://octopus-review.ai/api/review-attempts/fixture.\nHead: \`${head}\`. Base: \`${head}\`.\n\n${"| inventory | supplied | reason |\n".repeat(500)}\nAssessment: Completed.\n\n## Mergwell Review\n\n### Score\n| Category | Score | Notes |\n| Overall | 4/5 | Good |\n\n### Findings\n${findings}\n\nLast reviewed commit: ${head}`;
   const originalFetch = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {

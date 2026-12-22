@@ -6,7 +6,7 @@ import { hasOrgPermission } from "@/lib/org-permissions";
 import { writeAuditLog } from "@/lib/audit";
 
 // POST /api/orgs/:orgId/members/:memberId/revoke-sessions
-// Sign a member out of Octopus by revoking all their sessions. Owner/admin only.
+// Sign a member out of Mergwell by revoking all their sessions. Owner/admin only.
 // NOTE: sessions are per-user, not per-org, so this signs the member out of
 // EVERY organization and device they're using — not just this one.
 export async function POST(

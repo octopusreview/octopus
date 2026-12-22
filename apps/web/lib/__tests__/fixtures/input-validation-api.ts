@@ -159,7 +159,7 @@ shared = true;
 for (const channel of ["presence-chat-chat_1", "private-telemetry-org-org_1"]) {
   assert.equal((await auth(request(JSON.stringify({ socket_id: "1.2", channel_name: channel })))).status, 200);
 }
-assert.equal((await trigger(request(JSON.stringify({ channel: "presence-chat-chat_1", event: "typing", data: { text: "🐙" } })))).status, 200);
+assert.equal((await trigger(request(JSON.stringify({ channel: "presence-chat-chat_1", event: "typing", data: { text: "" } })))).status, 200);
 assert.equal((await auth(request(channelBody))).status, 200);
 assert.equal((await trigger(request(triggerBody))).status, 200);
 assert.equal((await portal(request('{"orgId":"org_1"}'))).status, 200);
@@ -183,19 +183,19 @@ assert.equal((await auth(request('{"socket_id":"1.2","channel_name":"private-age
 tokenAuth = new Response("Account held", { status: 403 });
 assert.equal((await auth(request(channelBody))).status, 403);
 assert.deepEqual(effects, []);
-const firstMessage = await ask(request(JSON.stringify({ message: "What is Octopus?", sessionId: null, fingerprint: null, history: [] })));
+const firstMessage = await ask(request(JSON.stringify({ message: "What is Mergwell?", sessionId: null, fingerprint: null, history: [] })));
 assert.equal(firstMessage.status, 200);
 assert.match(await firstMessage.text(), /Hello/);
 assert.ok(effects.includes("ai"));
-for (const metadata of [{ sessionId: null, fingerprint: null }, {}, { sessionId: "", fingerprint: "" }, { fingerprint: "browser🐙" }, { sessionId: "session_1", fingerprint: "browser🐙" }]) {
+for (const metadata of [{ sessionId: null, fingerprint: null }, {}, { sessionId: "", fingerprint: "" }, { fingerprint: "browser" }, { sessionId: "session_1", fingerprint: "browser" }]) {
   effects.length = 0;
   reads.length = 0;
   messageData.length = 0;
-  const response = await ask(request(JSON.stringify({ message: "What is Octopus? 🐙", history: [{ role: "assistant", content: "Hello 🐙" }], ...metadata })));
+  const response = await ask(request(JSON.stringify({ message: "What is Mergwell?", history: [{ role: "assistant", content: "Hello" }], ...metadata })));
   assert.equal(response.status, 200);
   assert.match(await response.text(), /Hello/);
   assert.ok(effects.includes("ai"));
-  assert.ok(messageData.some((data) => data.content === "What is Octopus? 🐙"));
+  assert.ok(messageData.some((data) => data.content === "What is Mergwell?"));
   assert.equal(reads.includes("session"), !!metadata.sessionId);
   assert.equal(effects.includes("session"), !metadata.sessionId);
   if (!metadata.sessionId) assert.equal(sessionData.at(-1)?.fingerprint, metadata.fingerprint || "unknown");

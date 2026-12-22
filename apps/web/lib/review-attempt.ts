@@ -66,7 +66,7 @@ export async function recordInterruptedAttempt(pr: { id: string; reviewAttemptId
   await client.reviewAttempt.createMany({ skipDuplicates: true, data: [{
     id: pr.reviewAttemptId, pullRequestId: pr.id, headSha: pr.headSha, baseSha: null,
     coverage: JSON.parse(JSON.stringify(coverage)) as Prisma.InputJsonValue,
-    reviewBody: applyReviewCoverage("## 🐙 Octopus Review\n\nWorker stopped before this attempt was recorded.", coverage, pr.reviewAttemptId),
+    reviewBody: applyReviewCoverage("## Mergwell Review\n\nWorker stopped before this attempt was recorded.", coverage, pr.reviewAttemptId),
   }] });
 }
 

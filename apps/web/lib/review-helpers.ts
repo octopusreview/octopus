@@ -786,7 +786,7 @@ export interface PastReviewHit {
 
 /**
  * Format past reviews on similar code into a compact prompt block. Grounds a
- * review in what Octopus already concluded on related PRs so it stops
+ * review in what Mergwell already concluded on related PRs so it stops
  * relitigating settled findings. Pure so it is unit-testable; the caller does
  * the Qdrant query and passes the current PR's identity so we never inject the
  * PR's own prior review back into it (that is the separate re-review context).

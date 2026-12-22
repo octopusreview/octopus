@@ -27,9 +27,9 @@ function getCanvasFingerprint(): string {
     ctx.fillStyle = "#f60";
     ctx.fillRect(0, 0, 100, 50);
     ctx.fillStyle = "#069";
-    ctx.fillText("Octopus fp", 2, 15);
+    ctx.fillText("Mergwell fp", 2, 15);
     ctx.fillStyle = "rgba(102, 204, 0, 0.7)";
-    ctx.fillText("Octopus fp", 4, 17);
+    ctx.fillText("Mergwell fp", 4, 17);
 
     return canvas.toDataURL();
   } catch {

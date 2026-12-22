@@ -1,4 +1,5 @@
 ---
+title: Mergwell Changelog
 allowed-tools: Bash(git:*), Bash(gh:*), Read, Edit, Glob, Grep
 description: Update CHANGELOG.md for a new release based on git history
 ---

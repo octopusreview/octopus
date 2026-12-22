@@ -94,7 +94,7 @@ async function main() {
 
   // ─── Human summary ───────────────────────────────────────────────────────
   const pct = (v: number | null) => (v === null ? "n/a" : `${(v * 100).toFixed(1)}%`);
-  console.log(`\n🐙 Review Eval — ${report.generatedAt}`);
+  console.log(`\nReview Eval — ${report.generatedAt}`);
   console.log(`   labelled findings: ${labelMetrics.overall.n} (up ${labelMetrics.overall.up} / down ${labelMetrics.overall.down})`);
   console.log(`   precision: ${pct(labelMetrics.overall.precision)}   fp-rate: ${pct(labelMetrics.overall.fpRate)}`);
   console.log(`   recall: ${pct(recall.recall)}${recall.recall === null ? " (no known-bug fixtures — see scripts/data/review-recall-fixtures.json)" : ` (${recall.matched}/${recall.expected})`}`);

@@ -4,14 +4,14 @@ slug: gpt-6-3-astra-vs-claude-fable-5-2-code-review
 excerpt: Compare GPT-6.3 Astra and Claude Fable 5.2 on API pricing, speed and intelligence. See why costs differ and how to test both on the same diff.
 category: Product
 tags: [GPT-6.3 Astra, Claude Fable 5.2, Claude Opus 5.5, Code Review, Models, Pricing]
-authorName: Octopus Team
+authorName: Mergwell Team
 ---
 
 **GPT-6.3 Astra and Claude Fable 5.2 have the same standard prices for uncached input and output tokens.** On the [Artificial Analysis leaderboard](https://artificialanalysis.ai/embed/llm-performance-leaderboard), the average cost per task at medium reasoning effort was $1.01 for Astra and $3.80 for Fable.
 
 One reason for that gap is how much each model generates. At that setting, [Astra used about 7,940 output tokens](https://artificialanalysis.ai/models/gpt-6-3-astra) per benchmark task. [Fable used about 43,100](https://artificialanalysis.ai/models/claude-fable-5-2), more than five times as many.
 
-You can now try both models in Octopus. **If review speed is your main frustration, we'd test Astra first.** If [Fable 5.2](/blog/claude-fable-5-2-now-available) already catches bugs your team would miss, keep it on those repositories until you've compared the two on the same change.
+You can now try both models in Mergwell. **If review speed is your main frustration, we'd test Astra first.** If [Fable 5.2](/blog/claude-fable-5-2-now-available) already catches bugs your team would miss, keep it on those repositories until you've compared the two on the same change.
 
 ## Is GPT-6.3 Astra cheaper than Fable 5.2?
 
@@ -27,7 +27,7 @@ Take a single call with 50,000 uncached input tokens for the diff, instructions 
 
 ![Fixed API call versus medium-effort benchmark cost per task. GPT-6.3 Astra $0.48 and $1.01, Claude Fable 5.2 $0.48 and $3.80, Claude Opus 5.5 $0.24 and $2.45.](https://cdn.octopus-review.ai/blog/gpt-6-3-astra-vs-claude-fable-5-2-code-review/api-cost-8c538f375cd591ca.svg)
 
-With [Octopus Cloud credits](/docs/pricing), the published 2× platform rate brings that **single call to $0.96 for Astra or Fable and $0.48 for Opus**. A review can involve multiple calls. If you use your own provider key, the provider bills you for that call. Other operations, such as embeddings, can still use credits.
+With [Mergwell Cloud credits](/docs/pricing), the published 2× platform rate brings that **single call to $0.96 for Astra or Fable and $0.48 for Opus**. A review can involve multiple calls. If you use your own provider key, the provider bills you for that call. Other operations, such as embeddings, can still use credits.
 
 This example assumes standard processing with no cache reads or writes. Above 272,000 input tokens, [OpenAI applies long-context rates](https://developers.openai.com/api/docs/models/gpt-6.3-astra) to the whole Astra request.
 
@@ -39,7 +39,7 @@ At medium effort, Artificial Analysis estimates **2.2 minutes per task for Astra
 
 ![Estimated minutes per Artificial Analysis task at medium effort. GPT-6.3 Astra 2.2, Claude Fable 5.2 6.7, Claude Opus 5.5 6.8. Lower is faster.](https://cdn.octopus-review.ai/blog/gpt-6-3-astra-vs-claude-fable-5-2-code-review/task-time-6111ca3b52e5f466.svg)
 
-For your team, the clock starts when you ask for a review and stops when the comments appear. [Artificial Analysis estimates model time](https://artificialanalysis.ai/models/gpt-6-3-astra) from output volume and speed. It can't tell you how long Octopus will spend preparing a repository, waiting in a queue or publishing the review.
+For your team, the clock starts when you ask for a review and stops when the comments appear. [Artificial Analysis estimates model time](https://artificialanalysis.ai/models/gpt-6-3-astra) from output volume and speed. It can't tell you how long Mergwell will spend preparing a repository, waiting in a queue or publishing the review.
 
 ## Which model scores higher on intelligence?
 
@@ -65,7 +65,7 @@ A useful review should spot the gap between the write and the checkpoint. A part
 4. Select **Claude Fable 5.2**, save and repeat step 3 on a fresh pull request with the same base revision and diff.
 5. Restore the previous selection. If the repository inherited its model, choose **Org Default**.
 
-Separate pull requests avoid the filters Octopus applies to follow-up reviews. Octopus can still include summaries of similar reviews from your organization in the second model's prompt. If Astra flags the duplicate rows, Fable may see that finding before it reviews the diff.
+Separate pull requests avoid the filters Mergwell applies to follow-up reviews. Mergwell can still include summaries of similar reviews from your organization in the second model's prompt. If Astra flags the duplicate rows, Fable may see that finding before it reviews the diff.
 
 Repeat with a few ordinary changes, including one you know is clean. Alternate which model goes first and record the order. A warm cache and shared review history can both affect the second run. For each review, note the bugs caught or missed, comments you'd dismiss, elapsed time and total cost. Count failed reviews, too.
 

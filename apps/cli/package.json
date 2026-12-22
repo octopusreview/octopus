@@ -3,7 +3,7 @@
   "version": "0.6.0",
   "private": true,
   "type": "module",
-  "description": "Octopus CLI. Native single-binary distribution via curl/irm. Includes a first-run TUI onboarding wizard.",
+  "description": "Mergwell CLI. Native single-binary distribution via curl/irm. Includes a first-run TUI onboarding wizard.",
   "scripts": {
     "dev": "bun src/index.tsx",
     "build": "bun build src/index.tsx --outdir dist --target node --minify",

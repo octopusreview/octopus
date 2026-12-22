@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 
 /**
- * Resolve the Octopus home directory.
+ * Resolve the Mergwell home directory.
  * Override via `OCTOPUS_HOME` (trusted operator/test config) for non-standard
  * installs. The override is resolved to an absolute path so a relative or
  * `..`-containing value can't land config/credentials somewhere surprising
@@ -105,7 +105,7 @@ export function getAgentWatchPath(): string {
 }
 
 /**
- * Ensure the Octopus home directory AND the active profile's directory exist
+ * Ensure the Mergwell home directory AND the active profile's directory exist
  * with restrictive permissions. Idempotent — safe to call on every launch.
  * saveCredentials/setByokKey call this before writing, so the active profile
  * dir always exists by the time a secret is written into it.

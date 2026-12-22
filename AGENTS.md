@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Repo-scoped rules for AI agents reviewing or editing this codebase. Octopus reads this file as part of its review pipeline (per the [Repo Config Files](README.md#features) feature) and human contributors are welcome to follow the same conventions.
+Repo-scoped rules for AI agents reviewing or editing this codebase. Mergwell reads this file as part of its review pipeline (per the [Repo Config Files](README.md#features) feature) and human contributors are welcome to follow the same conventions.
 
 For human-oriented setup, workflow, and PR guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md). For project direction see [ROADMAP.md](ROADMAP.md).
 

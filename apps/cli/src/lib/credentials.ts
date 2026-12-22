@@ -2,7 +2,7 @@ import { chmod, readFile, writeFile, unlink } from "node:fs/promises";
 import { ensureOctopusHome, getCredentialsPath } from "./paths.js";
 
 /**
- * Auth state for the hosted Octopus API (or a self-hosted instance with the
+ * Auth state for the hosted Mergwell API (or a self-hosted instance with the
  * same device-flow endpoints). Stored as a separate file from prefs and BYOK
  * keys so it can be revoked / deleted in isolation.
  *

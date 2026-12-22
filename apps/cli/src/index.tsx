@@ -63,7 +63,7 @@ function stripValueFlag(argv: string[], flag: string): string[] {
  */
 
 function printHelp(): void {
-  console.log(`octp ${VERSION} — Octopus CLI
+  console.log(`octp ${VERSION} — Mergwell CLI
 
 Usage:
   octp                       Onboarding wizard (first run) or status hint

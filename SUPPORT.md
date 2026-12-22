@@ -11,7 +11,7 @@ Picking the right channel saves everyone time. Use the table below to find where
 | Security vulnerabilities | `security@octopus-review.ai` — see [SECURITY.md](SECURITY.md). **Do not file a public issue.** |
 | Code of conduct concerns | `conduct@octopus-review.ai` — see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 | Self-hosting docs | https://github.com/octopusreview/octopus#self-hosting-with-docker |
-| Commercial / hosted Octopus support | https://octopus-review.ai |
+| Commercial / hosted Mergwell support | https://octopus-review.ai |
 
 ## Response expectations
 
@@ -29,7 +29,7 @@ Please check:
 
 The faster a maintainer can reproduce the issue, the faster you get help. Include:
 
-- Octopus version (`/api/version` returns it, or check the footer of the web app)
+- Mergwell version (`/api/version` returns it, or check the footer of the web app)
 - Self-hosted or hosted (`octopus-review.ai`)?
 - For bugs: minimal reproduction steps, expected vs actual behavior, any relevant logs
 - For "how do I" questions: what you've tried and where it fell short

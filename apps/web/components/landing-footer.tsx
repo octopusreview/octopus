@@ -22,8 +22,8 @@ export function LandingFooter() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-10 flex flex-col items-start gap-5 rounded-xl border border-teal-400/20 bg-teal-400/5 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-white">Support Octopus on GitHub</h2>
-            <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#aaa]">A star helps more developers discover Octopus. Share feedback, report an issue, or contribute to the project.</p>
+            <h2 className="text-lg font-semibold text-white">Support Mergwell on GitHub</h2>
+            <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#aaa]">A star helps more developers discover Mergwell. Share feedback, report an issue, or contribute to the project.</p>
           </div>
           <TrackedAnchor
             href="https://github.com/octopusreview/octopus"
@@ -41,8 +41,8 @@ export function LandingFooter() {
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2.5">
-              <Image src="/brand/octopus-mark.png" alt="Octopus" width={22} height={22} />
-              <span className="text-sm font-semibold text-white">Octopus</span>
+              <Image src="/brand/mergwell-mark.png" alt="Mergwell" width={22} height={22} />
+              <span className="text-sm font-semibold text-white">Mergwell</span>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-[#555]">
               AI-powered code review automation. Source-available, self-hostable.
@@ -442,7 +442,7 @@ export function LandingFooter() {
               >
                 <Image
                   src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1102575&theme=dark"
-                  alt="Octopus on Product Hunt"
+                  alt="Mergwell on Product Hunt"
                   width={180}
                   height={39}
                   unoptimized
@@ -457,7 +457,7 @@ export function LandingFooter() {
         <div className="mt-10 flex flex-col items-center gap-3 border-t border-white/[0.06] pt-6 sm:flex-row sm:justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-xs text-[#333]">
-              &copy; {new Date().getFullYear()} SC Technology Limited. Octopus is
+              &copy; {new Date().getFullYear()} SC Technology Limited. Mergwell is
               source-available code review automation.
             </span>
             <span className="text-xs text-[#333]">

@@ -11,18 +11,18 @@ export async function GET() {
 
   const manifest = {
     schema: "https://collab.dev/manifest/v1",
-    name: "Octopus",
+    name: "Mergwell",
     slug: "octopus",
     version: "1.0.0",
     description:
-      "AI-powered code review and repository analysis tool. Octopus automatically reviews pull requests, generates architectural diagrams, and provides intelligent codebase insights.",
+      "AI-powered code review and repository analysis tool. Mergwell automatically reviews pull requests, generates architectural diagrams, and provides intelligent codebase insights.",
 
     type: "embed",
     entrypoint_url: baseUrl,
     icon_url: `${baseUrl}/icon.png`,
 
     publisher: {
-      name: "Octopus",
+      name: "Mergwell",
       url: baseUrl,
       support_email: "support@octopus-review.ai",
       privacy_url: `${baseUrl}/privacy`,

@@ -51,8 +51,8 @@ export default function ForgotPasswordPage() {
           href="/"
           className="mb-10 flex items-center gap-3 transition-opacity hover:opacity-80"
         >
-          <Image src="/brand/octopus-mark.png" alt="Octopus" width={36} height={36} priority />
-          <span className="text-xl font-bold tracking-tight text-white">Octopus</span>
+          <Image src="/brand/mergwell-mark.png" alt="Mergwell" width={36} height={36} priority />
+          <span className="text-xl font-bold tracking-tight text-white">Mergwell</span>
         </Link>
 
         {sent ? (

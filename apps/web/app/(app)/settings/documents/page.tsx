@@ -6,7 +6,7 @@ const documents = [
     description:
       "Data Processing Agreement (DPA) is a contract that regulates data processing conducted for business purposes.",
     detail:
-      "The attached DPA is a version signed by us, and is considered fully executed once you sign up to Octopus.",
+      "The attached DPA is a version signed by us, and is considered fully executed once you sign up to Mergwell.",
     file: "/documents/dpa.pdf",
   },
 ];

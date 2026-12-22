@@ -626,7 +626,7 @@ export default async function DashboardPage({
             GitHub connection removed — reviews are paused
           </p>
           <p className="text-muted-foreground mt-1 text-sm">
-            Octopus no longer has access to your GitHub repositories, so new pull
+            Mergwell no longer has access to your GitHub repositories, so new pull
             requests aren&apos;t being reviewed. This usually happens when the GitHub
             App is uninstalled. Reconnect to resume automatic reviews.
           </p>

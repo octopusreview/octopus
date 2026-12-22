@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { toggleVendorMemberVisibility } from "../../actions";
 
 /**
- * Org owner opt-in to vendor (Octopus staff) member-level visibility — separate
+ * Org owner opt-in to vendor (Mergwell staff) member-level visibility — separate
  * from enabling internal monitoring. Off by default; owner-only.
  */
 export function VendorVisibilitySwitch({
@@ -31,9 +31,9 @@ export function VendorVisibilitySwitch({
       <CardHeader>
         <CardTitle>Vendor visibility</CardTitle>
         <CardDescription>
-          By default, Octopus staff only ever see anonymous, org-level totals
+          By default, Mergwell staff only ever see anonymous, org-level totals
           (counts and activity volume) for support and reliability. Turn this on
-          to additionally let Octopus staff see your members&apos; names in their
+          to additionally let Mergwell staff see your members&apos; names in their
           cross-org view. Most organizations leave this off.
         </CardDescription>
       </CardHeader>
@@ -47,8 +47,8 @@ export function VendorVisibilitySwitch({
               </span>
               <span className="text-xs text-muted-foreground font-normal">
                 {allowed
-                  ? "Octopus staff may see member names in their cross-org console."
-                  : "Octopus staff see only anonymous totals for your organization."}
+                  ? "Mergwell staff may see member names in their cross-org console."
+                  : "Mergwell staff see only anonymous totals for your organization."}
               </span>
             </Label>
             <Switch

@@ -532,7 +532,7 @@ export function InvitationsPanel({ orgId, isAdmin }: InvitationsPanelProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Sign Out Member</AlertDialogTitle>
             <AlertDialogDescription>
-              Revoke all sessions for <strong>{revokeSessionsTarget?.user.name || revokeSessionsTarget?.user.email}</strong>? They&apos;ll have to sign in again. This signs them out of Octopus entirely — across every organization and device, not just this one. They remain a member.
+              Revoke all sessions for <strong>{revokeSessionsTarget?.user.name || revokeSessionsTarget?.user.email}</strong>? They&apos;ll have to sign in again. This signs them out of Mergwell entirely — across every organization and device, not just this one. They remain a member.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

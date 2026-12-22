@@ -75,7 +75,7 @@ export default async function UpdatesSettingsPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-white">Updates</h1>
         <p className="mt-1 text-sm text-[#888]">
-          Compare your self-hosted Octopus version against the latest GitHub release.
+          Compare your self-hosted Mergwell version against the latest GitHub release.
         </p>
       </div>
 

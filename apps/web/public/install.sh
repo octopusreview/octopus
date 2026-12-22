@@ -6,7 +6,7 @@
 # .github/workflows/sync-installers-check.yml.
 #
 #
-# Mergwell CLI installer (Linux / macOS).
+# Octopus CLI installer (Linux / macOS).
 #
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/octopusreview/octopus/master/apps/cli/install/install.sh | bash

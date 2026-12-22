@@ -27,7 +27,7 @@ export default function CompleteProfilePage() {
     <div className="flex min-h-screen items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Welcome to Octopus</CardTitle>
+          <CardTitle>Welcome to Mergwell</CardTitle>
           <CardDescription>
             What should we call you?
           </CardDescription>

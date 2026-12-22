@@ -349,7 +349,7 @@ function SidebarContent({
         </>
       )}
 
-      {/* Ask Octopus */}
+      {/* Ask Mergwell */}
       {collapsed ? (
         <div className="border-b px-2 py-2">
           <SidebarTooltip label={chat.isOpen ? "Close" : "Ask anything"}>
@@ -621,7 +621,7 @@ export function MobileHeader(props: SidebarProps) {
         >
           <IconMenu2 className="size-5" />
         </Button>
-        <span className="text-sm font-semibold">Octopus</span>
+        <span className="text-sm font-semibold">Mergwell</span>
         <button
           onClick={() => chat.toggle()}
           className={cn(

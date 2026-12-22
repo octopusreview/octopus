@@ -55,7 +55,7 @@ export function OnboardingTips({
   const preparation = repository ? getPreparationProgress(repository.indexStatus, repository.analysisStatus) : null;
   const ready = repository?.readiness.status === "ready" && repository.autoReview;
   const steps = [
-    { label: "Connect", done: connected || complete, description: "Authorize your Git provider so Octopus can access your repositories." },
+    { label: "Connect", done: connected || complete, description: "Authorize your Git provider so Mergwell can access your repositories." },
     { label: "Confirm repository readiness", done: ready || complete, description: complete
       ? "This repository has successfully received a review. Manage its current settings from the repository page."
       : repository
@@ -63,13 +63,13 @@ export function OnboardingTips({
         : repository.readiness.message
       : connected ? "Sync your repositories in Integrations, then choose one below." : "Choose the repository for your first review after connecting." },
     { label: "Open a PR", done: latestReview !== null || complete, description: latestReview
-      ? `Octopus received PR #${latestReview.number}. Follow its progress in Review Logs.`
+      ? `Mergwell received PR #${latestReview.number}. Follow its progress in Review Logs.`
       : "Open a non-draft pull request, or update an existing one. Connecting alone does not review PRs that were already open." },
     { label: "First review completed", done: complete, description: complete
       ? `PR #${completedReview.number} has a completed review. Open it to read the feedback.`
       : latestReview?.status === "failed" ? "The review failed. Check the PR and your connection or credits, then request a new review."
       : latestReview?.status === "pending" ? "Your review is waiting to start. Follow its progress in Review Logs."
-      : latestReview?.status === "completed" ? "Open the PR to check the saved review. This guide completes after Octopus confirms successful publication."
+      : latestReview?.status === "completed" ? "Open the PR to check the saved review. This guide completes after Mergwell confirms successful publication."
       : latestReview ? "Your review is in progress. This step completes only when a review succeeds."
       : "Your first completed review will appear here." },
   ];

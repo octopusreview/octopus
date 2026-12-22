@@ -8,20 +8,20 @@ import { IconCheck } from "@tabler/icons-react";
 import { Cell, type ComparisonRow } from "../compare/_shared";
 
 export const metadata: Metadata = {
-  title: { absolute: "Octopus vs Greptile — AI Code Review Comparison" },
+  title: { absolute: "Mergwell vs Greptile — AI Code Review Comparison" },
   description:
-    "Compare Octopus and Greptile for AI code review and codebase intelligence. Architecture, pricing, self-hosting, and licensing — see which fits your team.",
+    "Compare Mergwell and Greptile for AI code review and codebase intelligence. Architecture, pricing, self-hosting, and licensing — see which fits your team.",
   keywords: [
-    "Octopus vs Greptile",
+    "Mergwell vs Greptile",
     "Greptile alternative",
     "AI code review comparison",
     "source-available code review",
     "RAG code review",
   ],
   openGraph: {
-    title: "Octopus vs Greptile — AI Code Review Comparison",
+    title: "Mergwell vs Greptile — AI Code Review Comparison",
     description:
-      "Compare Octopus and Greptile for AI code review and codebase intelligence. Architecture, pricing, self-hosting, and licensing.",
+      "Compare Mergwell and Greptile for AI code review and codebase intelligence. Architecture, pricing, self-hosting, and licensing.",
     url: "https://octopus-review.ai/vs-greptile",
     type: "website",
   },
@@ -32,28 +32,28 @@ export const metadata: Metadata = {
 
 const faqs = [
   {
-    q: "Can Octopus review repositories on Forgejo?",
-    a: "Yes. Choose Octopus Cloud with a direct public HTTPS connection, Octopus Cloud with a local connector for private LAN/VPN access, or self-hosted Octopus with direct network access. All three use a Forgejo personal access token and signed repository webhooks. Octopus posts review comments and commit statuses. With either Cloud option, Octopus Cloud and your configured AI services process code for reviews. The integrations guide has separate steps for each connection.",
+    q: "Can Mergwell review repositories on Forgejo?",
+    a: "Yes. Choose Mergwell Cloud with a direct public HTTPS connection, Mergwell Cloud with a local connector for private LAN/VPN access, or self-hosted Mergwell with direct network access. All three use a Forgejo personal access token and signed repository webhooks. Mergwell posts review comments and commit statuses. With either Cloud option, Mergwell Cloud and your configured AI services process code for reviews. The integrations guide has separate steps for each connection.",
   },
   {
-    q: "Can I try both Octopus and Greptile on the same repository?",
+    q: "Can I try both Mergwell and Greptile on the same repository?",
     a: "Yes. Both tools install via your Git provider and configure independently. Running them in parallel for a few pull requests is a common way to see which review style fits your team.",
   },
   {
-    q: "Do Octopus and Greptile use the same technical approach?",
+    q: "Do Mergwell and Greptile use the same technical approach?",
     a: "The foundation is similar: both use RAG (Retrieval Augmented Generation) with pre-indexed vector embeddings to give the LLM relevant codebase context during review and chat. Where they differ is positioning, deployment, and licensing rather than core architecture.",
   },
   {
-    q: "Is Octopus open source or source-available?",
-    a: "Octopus is source-available under a Modified MIT License and free to self-host on your own infrastructure. Greptile offers self-hosting on its Enterprise plan, under a licence from its sales team. If self-hosting at no charge matters for your team, Octopus is the one of the two that offers it.",
+    q: "Is Mergwell open source or source-available?",
+    a: "Mergwell is source-available under a Modified MIT License and free to self-host on your own infrastructure. Greptile offers self-hosting on its Enterprise plan, under a licence from its sales team. If self-hosting at no charge matters for your team, Mergwell is the one of the two that offers it.",
   },
   {
     q: "Which is better for codebase chat or Q&A?",
-    a: "Greptile started with codebase intelligence and Q&A as its flagship experience, and that focus shows in its API and chat product. Octopus offers chat too, but automated PR review with severity-rated findings is the primary product. Pick based on which use case you care about most.",
+    a: "Greptile started with codebase intelligence and Q&A as its flagship experience, and that focus shows in its API and chat product. Mergwell offers chat too, but automated PR review with severity-rated findings is the primary product. Pick based on which use case you care about most.",
   },
   {
-    q: "How does pricing work with Octopus?",
-    a: "Octopus is credit-based and usage-only, so you pay for what the AI actually reviews. You can also bring your own Claude, OpenAI, or Gemini API key and pay the LLM provider directly. Self-hosted Octopus is free. See the pricing page for current rates.",
+    q: "How does pricing work with Mergwell?",
+    a: "Mergwell is credit-based and usage-only, so you pay for what the AI actually reviews. You can also bring your own Claude, OpenAI, or Gemini API key and pay the LLM provider directly. Self-hosted Mergwell is free. See the pricing page for current rates.",
   },
 ];
 
@@ -106,13 +106,13 @@ export default async function VsGreptilePage() {
             Comparison
           </span>
           <h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
-            Octopus <span className="text-[#555]">vs</span>{" "}
+            Mergwell <span className="text-[#555]">vs</span>{" "}
             <span className="text-primary">
               Greptile
             </span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-[#888]">
-            Both Octopus and Greptile build on RAG to give LLMs deep codebase
+            Both Mergwell and Greptile build on RAG to give LLMs deep codebase
             context. They differ in product focus, licensing, and deployment.
             This page lays out the differences so you can pick the right tool.
           </p>
@@ -129,7 +129,7 @@ export default async function VsGreptilePage() {
                     Feature
                   </th>
                   <th className="px-6 py-5 text-sm font-semibold text-white">
-                    Octopus
+                    Mergwell
                   </th>
                   <th className="px-6 py-5 text-sm font-semibold text-[#cfcfcf]">
                     Greptile
@@ -163,7 +163,7 @@ export default async function VsGreptilePage() {
         <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-white/[0.06] bg-[#161616] p-8">
             <h2 className="text-xl font-bold tracking-tight text-white">
-              When to choose Octopus
+              When to choose Mergwell
             </h2>
             <ul className="mt-5 space-y-3 text-sm text-[#a0a0a0]">
               <li className="flex gap-3">
@@ -227,7 +227,7 @@ export default async function VsGreptilePage() {
       <section className="relative z-10 px-6 pb-24 md:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Try Octopus free on your next PR
+            Try Mergwell free on your next PR
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[#888]">
             Free credits to start, source-available, and self-hostable. No credit

@@ -4,7 +4,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "GitHub App setup",
   description:
-    "Create the GitHub App that Octopus uses to receive PR webhooks and post review comments. Step-by-step instructions plus the staging vs production recommendation.",
+    "Create the GitHub App that Mergwell uses to receive PR webhooks and post review comments. Step-by-step instructions plus the staging vs production recommendation.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/github-app",
   },
@@ -23,7 +23,7 @@ export default function GithubAppPage() {
           GitHub App setup
         </h1>
         <p className="mt-3 text-sm text-[#888]">
-          Octopus uses a GitHub App (not OAuth, not the gh CLI) to receive PR
+          Mergwell uses a GitHub App (not OAuth, not the gh CLI) to receive PR
           webhooks and post review comments as a bot identity. This page walks
           you through creating one. Estimated time: 5 minutes.
         </p>
@@ -48,7 +48,7 @@ export default function GithubAppPage() {
           </li>
           <li>
             <strong>Per-repo scoped permissions.</strong> An org admin picks
-            exactly which repos Octopus can see. Survives users leaving the org
+            exactly which repos Mergwell can see. Survives users leaving the org
             and key rotations.
           </li>
         </UL>
@@ -85,7 +85,7 @@ export default function GithubAppPage() {
           </li>
           <li>
             <strong>Callback URL</strong> — set to{" "}
-            <Mono>https://your-domain/api/github/callback</Mono>. Octopus uses
+            <Mono>https://your-domain/api/github/callback</Mono>. Mergwell uses
             the GitHub App user-authorization flow at this URL to prove that the
             person completing setup can access the claimed installation.
           </li>
@@ -109,7 +109,7 @@ export default function GithubAppPage() {
             <strong>Permissions</strong> — repository permissions:
             <UL>
               <li>
-                <Mono>Contents</Mono>: Read-only (Octopus clones to index)
+                <Mono>Contents</Mono>: Read-only (Mergwell clones to index)
               </li>
               <li>
                 <Mono>Pull requests</Mono>: Read & write (post review comments)
@@ -197,19 +197,19 @@ NEXT_PUBLIC_GITHUB_APP_SLUG=<the slug from the App's URL>`}</CodeBlock>
         <UL>
           <li>
             <strong>All repositories</strong> — every repo the org has, now and
-            in the future. Simplest; fine when Octopus runs reviews for the
+            in the future. Simplest; fine when Mergwell runs reviews for the
             whole org.
           </li>
           <li>
             <strong>Only select repositories</strong> — explicit allowlist.
-            Recommended for shared orgs where you only want Octopus on a
+            Recommended for shared orgs where you only want Mergwell on a
             subset.
           </li>
         </UL>
         <P>
           After approval GitHub redirects back to{" "}
           <Mono>/api/github/callback</Mono>. The installer then user-authorizes
-          the GitHub App. Octopus verifies that the returned user token
+          the GitHub App. Mergwell verifies that the returned user token
           can access the claimed installation, then stores the verified{" "}
           <Mono>installation_id</Mono> on your <Mono>Organization</Mono> row.
           Reviews start flowing on the next PR push.

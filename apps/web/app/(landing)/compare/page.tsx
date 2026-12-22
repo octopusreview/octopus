@@ -7,20 +7,20 @@ import { LandingDesktopNav } from "@/components/landing-desktop-nav";
 import { IconArrowRight } from "@tabler/icons-react";
 
 export const metadata: Metadata = {
-  title: { absolute: "Compare Octopus — AI Code Review Comparisons" },
+  title: { absolute: "Compare Mergwell — AI Code Review Comparisons" },
   description:
-    "See how Octopus compares to other AI code review tools. Side-by-side looks at features, pricing, architecture, self-hosting, and licensing.",
+    "See how Mergwell compares to other AI code review tools. Side-by-side looks at features, pricing, architecture, self-hosting, and licensing.",
   keywords: [
     "AI code review comparison",
-    "Octopus vs",
+    "Mergwell vs",
     "code review tool comparison",
     "CodeRabbit alternative",
     "Greptile alternative",
   ],
   openGraph: {
-    title: "Compare Octopus — AI Code Review Comparisons",
+    title: "Compare Mergwell — AI Code Review Comparisons",
     description:
-      "See how Octopus compares to other AI code review tools. Side-by-side looks at features, pricing, architecture, and deployment.",
+      "See how Mergwell compares to other AI code review tools. Side-by-side looks at features, pricing, architecture, and deployment.",
     url: "https://octopus-review.ai/compare",
     type: "website",
   },
@@ -51,11 +51,11 @@ const comparisons = [
 const itemListJsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Octopus comparisons",
+  name: "Mergwell comparisons",
   itemListElement: comparisons.map((c, i) => ({
     "@type": "ListItem",
     position: i + 1,
-    name: `Octopus vs ${c.competitor}`,
+    name: `Mergwell vs ${c.competitor}`,
     url: `https://octopus-review.ai/${c.slug}`,
   })),
 };
@@ -77,7 +77,7 @@ export default async function ComparePage() {
             Compare
           </span>
           <h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
-            How Octopus compares
+            How Mergwell compares
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-[#888]">
             Honest, side-by-side comparisons with other AI code review tools.
@@ -98,7 +98,7 @@ export default async function ComparePage() {
                 Comparison
               </span>
               <h2 className="mt-3 text-2xl font-bold tracking-tight text-white">
-                Octopus <span className="text-[#555]">vs</span>{" "}
+                Mergwell <span className="text-[#555]">vs</span>{" "}
                 <span className={`bg-gradient-to-r ${c.gradient} bg-clip-text text-transparent`}>
                   {c.competitor}
                 </span>
@@ -131,7 +131,7 @@ export default async function ComparePage() {
             Don&apos;t see the tool you&apos;re evaluating?
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[#888]">
-            More comparisons are on the way. In the meantime, try Octopus on
+            More comparisons are on the way. In the meantime, try Mergwell on
             your next pull request and see for yourself.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">

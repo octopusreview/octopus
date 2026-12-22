@@ -50,4 +50,13 @@ describe("email transporter (nodemailer v9 surface)", () => {
     expect(msg.html).toBe("<b>hi</b>");
     expect(msg).not.toHaveProperty("raw");
   });
+
+  it("forwards both one-click unsubscribe headers", async () => {
+    const headers = {
+      "List-Unsubscribe": "<https://example.com/api/marketing/unsubscribe?token=synthetic>",
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    };
+    await sendEmail({ to: "synthetic@example.com", subject: "Synthetic", html: "<p>Synthetic</p>", headers });
+    expect(sendMailMock.mock.calls[0][0]).toHaveProperty("headers", headers);
+  });
 });

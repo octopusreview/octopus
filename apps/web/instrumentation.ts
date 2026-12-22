@@ -42,6 +42,8 @@ export async function register() {
 
     const { startQueue } = await import("./lib/queue");
     const boss = await startQueue();
+    const { reconcileReminderEmailSchedule } = await import("./lib/reminder-email-config");
+    await reconcileReminderEmailSchedule(boss);
 
     // Recover orphaned community-review jobs (server restart, worker death, etc.)
     // Must run after startQueue so enqueue() works.

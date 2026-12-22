@@ -27,6 +27,7 @@ interface EmailLayoutProps {
   buttonUrl?: string | null;
   signature?: { name: string; title: string } | null;
   showUnsubscribe?: boolean;
+  unsubscribeUrl?: string;
 }
 
 export function EmailLayout({
@@ -35,6 +36,7 @@ export function EmailLayout({
   buttonUrl,
   signature,
   showUnsubscribe = true,
+  unsubscribeUrl,
 }: EmailLayoutProps) {
   // Split body by newlines into paragraphs, support **bold** and [link](url)
   const paragraphs = body.split("\n").filter((line) => line.trim() !== "");
@@ -98,10 +100,10 @@ export function EmailLayout({
               You&apos;re receiving this because you signed up for Octopus.
               <br />
               <Link
-                href={`${APP_URL}/settings/notifications`}
+                href={unsubscribeUrl || `${APP_URL}/settings/notifications`}
                 style={styles.footerLink}
               >
-                Manage email preferences
+                {unsubscribeUrl ? "Unsubscribe" : "Manage email preferences"}
               </Link>
             </Text>
           )}

@@ -231,11 +231,43 @@ model Organization {
   userPresences         UserPresence[]
   activityEvents        ActivityEvent[]
   incidentComms         IncidentComm[]
+  reminderAssignment   ReminderAssignment?
+  reminderSends        ReminderSend[]
 
   @@map("organizations")
   reviewAttemptOutcomes ReviewAttemptOutcome[]
   externalReviewActivities ExternalReviewActivity[]
 
+}
+
+model ReminderAssignment {
+  organizationId String @id
+  arm            String
+  assignedAt     DateTime @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("reminder_assignments")
+}
+
+model ReminderSend {
+  id             String @id @default(uuid())
+  organizationId String
+  // Retained scalar: setting this to null would turn a recipient into a holdout.
+  userId         String?
+  reminder       String
+  // claimed | sent | failed | held_out | skipped_opted_out |
+  // skipped_template_unavailable | expired | cancelled (enforced by SQL CHECK).
+  status         String
+  triggeredAt    DateTime
+  claimedAt      DateTime @default(now())
+  sentAt         DateTime?
+  unsubscribedAt DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, reminder, userId])
+  @@unique([userId, reminder])
+  // CHECK constraints and the null-user partial unique index live in SQL.
+  @@map("reminder_sends")
 }
 
 // One row per (incident, organization) admin communication — the idempotency

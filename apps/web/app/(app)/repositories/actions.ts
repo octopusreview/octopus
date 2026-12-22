@@ -486,7 +486,7 @@ export async function cancelPullRequestReview(
         const data = await listRes.json();
         const octopusRun = data.check_runs?.find(
           (cr: { name: string; status: string }) =>
-            cr.name === "Octopus Review" && cr.status === "in_progress",
+            (cr.name === "Octopus Review" || cr.name === "Mergwell") && cr.status === "in_progress",
         );
 
         if (octopusRun) {

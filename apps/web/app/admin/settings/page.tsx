@@ -9,7 +9,7 @@ import { SettingsClient } from "./settings-client";
 export const dynamic = "force-dynamic";
 
 /**
- * /admin/settings — vendor (Octopus staff) platform settings. Super-admin only
+ * /admin/settings — vendor (Mergwell staff) platform settings. Super-admin only
  * (env allowlist); 404 for everyone else so the route isn't disclosed. Hidden
  * on self-host.
  */

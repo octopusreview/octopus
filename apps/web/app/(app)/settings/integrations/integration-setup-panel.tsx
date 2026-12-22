@@ -48,10 +48,10 @@ export function IntegrationSetupPanel({ provider, setupStatus, canManage, showRe
           ? canManage ? "Add the webhook in each Forgejo repository using the URL and secret below. Syncing repositories does not create webhooks."
             : "Ask an organization owner or admin to add the signed webhook in each Forgejo repository. Syncing repositories does not create webhooks."
           : provider === "github"
-            ? "The GitHub App manages webhooks. Repository sync does not confirm that a pull request event has reached Octopus."
-            : "Retry setup checks repository access and configures missing Octopus webhooks. A configured webhook still needs a pull request event to confirm delivery."}
+            ? "The GitHub App manages webhooks. Repository sync does not confirm that a pull request event has reached Mergwell."
+            : "Retry setup checks repository access and configures missing Mergwell webhooks. A configured webhook still needs a pull request event to confirm delivery."}
       </p>
-      <p className="text-muted-foreground text-sm">In Repositories, choose a repository and enable Auto Review, then open or update a non-draft pull request. Octopus prepares the repository automatically when the review starts. Follow your first review from the Dashboard.</p>
+      <p className="text-muted-foreground text-sm">In Repositories, choose a repository and enable Auto Review, then open or update a non-draft pull request. Mergwell prepares the repository automatically when the review starts. Follow your first review from the Dashboard.</p>
       <div className="flex flex-wrap gap-2">
         {canManage && showRetry && <Button variant="outline" size="sm" disabled={pending} onClick={() => {
           setResult(null);
@@ -87,7 +87,7 @@ function WebhookRecoveryDetails({ provider }: { provider: "bitbucket" | "gitlab"
   }}>
     <summary className="cursor-pointer text-sm font-medium">Repair an existing webhook</summary>
     <div className="mt-3 space-y-3 text-sm">
-      <p>Only edit a webhook you can identify as belonging to this Octopus organization from your saved hook ID or your team’s setup records. A matching callback URL alone does not establish ownership.</p>
+      <p>Only edit a webhook you can identify as belonging to this Mergwell organization from your saved hook ID or your team’s setup records. A matching callback URL alone does not establish ownership.</p>
       <p className="text-muted-foreground">If ownership is unclear, leave the webhook unchanged and ask the person who configured it. Do not replace another organization’s secret or add this organization’s marker to its webhook.</p>
       {!details ? <Button variant="outline" size="sm" disabled={pending} onClick={() => {
         setFeedback(null);

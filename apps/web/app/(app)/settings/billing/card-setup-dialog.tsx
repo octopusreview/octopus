@@ -122,7 +122,7 @@ export function CardSetupDialog({
           <DialogTitle>Add card</DialogTitle>
           <DialogDescription>
             Saved for subscriptions and top-ups. If you enable auto-reload,
-            you authorize Octopus to charge the configured reload amount each
+            you authorize Mergwell to charge the configured reload amount each
             time your balance reaches your threshold. You can turn it off at
             any time. Card details go directly to Stripe.
           </DialogDescription>

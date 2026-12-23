@@ -1,6 +1,9 @@
 import { mock } from "bun:test";
 import assert from "node:assert/strict";
 
+// These fixtures mock global fetch for a made-up GitLab host. Octopus Cloud would check
+// where that host resolves first (see public-fetch-harness.ts).
+process.env.OCTOPUS_SELF_HOSTED = "true";
 mock.module("server-only", () => ({}));
 const originalIntegration = { id: "integration", accessToken: "fixture-token", refreshToken: "fixture-refresh", tokenExpiresAt: new Date(Date.now() + 3_600_000), gitlabHost: "https://gitlab.example.test", namespacePath: "group", workspaceSlug: "workspace", webhookSecret: "fixture-secret" };
 let integration: typeof originalIntegration | null = { ...originalIntegration };

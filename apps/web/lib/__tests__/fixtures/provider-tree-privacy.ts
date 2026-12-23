@@ -2,6 +2,9 @@ import { mock } from "bun:test";
 import assert from "node:assert/strict";
 import { inspect } from "node:util";
 
+// These fixtures mock global fetch for a made-up GitLab host. Octopus Cloud would check
+// where that host resolves first (see public-fetch-harness.ts).
+process.env.OCTOPUS_SELF_HOSTED = "true";
 mock.module("server-only", () => ({}));
 const integration = { accessToken: "fake-token", tokenExpiresAt: new Date(Date.now() + 3600000), gitlabHost: "https://synthetic-host.invalid" };
 mock.module("@octopus/db", () => ({ prisma: { gitlabIntegration: { findUnique: async () => integration }, bitbucketIntegration: { findUnique: async () => integration } } }));

@@ -10,6 +10,7 @@ import { syncOrgRepos } from "@/lib/repo-sync";
 import { withWebhookSetupLock } from "@/lib/integration-setup-lock";
 import { parseIntegrationSetupStatus } from "@/lib/integration-setup";
 import { decryptJson, encryptString } from "@/lib/crypto";
+import { gitlabFetch } from "@/lib/gitlab-http";
 
 const GITLAB_OAUTH_INIT_COOKIE = "gitlab_oauth_init";
 const COOKIE_MAX_AGE_MS = 10 * 60 * 1000;
@@ -27,7 +28,7 @@ type InitPayload = {
 // Only provider I/O is caught here; application/auth/database faults stay observable.
 async function readGitlabResponse(url: string, init: RequestInit, stage: "token" | "group" | "user") {
   try {
-    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(15_000), redirect: "error" });
+    const response = await gitlabFetch(url, { ...init, signal: AbortSignal.timeout(15_000), redirect: "error" });
     if (!response.ok) {
       await response.body?.cancel().catch(() => {});
       console.error("[gitlab-callback] Provider request rejected", { stage, status: response.status });

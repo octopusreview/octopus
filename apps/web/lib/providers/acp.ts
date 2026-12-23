@@ -4,6 +4,7 @@ import { prisma } from "@octopus/db";
 import { decryptStringMaybeLegacy } from "@/lib/crypto";
 import type { Provider, AiCreateParams, AiResponse } from "./index";
 import { callOpenAiGateway } from "./openai-gateway";
+import { customerFetch } from "@/lib/public-fetch";
 import { validateProviderUrl } from "./url-validation";
 
 /**
@@ -58,6 +59,8 @@ export const acpProvider: Provider = {
         modelPrefix: "acp:",
         baseUrl: config.baseUrl,
         apiKey: config.apiKey,
+        // Only the org-supplied URL is untrusted; the SDK always passes a URL, never a Request.
+        ...(config.keyOwner === "organization" ? { fetch: (input, init) => customerFetch(input as string | URL, init) } : {}),
       });
     } catch (error) {
       throw rememberProviderRoute(new AiProviderFailure(error, "acp", params.model, config.keyOwner), orgId,

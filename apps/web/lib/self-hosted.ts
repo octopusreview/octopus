@@ -14,3 +14,11 @@ export function isSelfHosted(): boolean {
     process.env.OCTOPUS_SELF_HOSTED === "true"
   );
 }
+
+/**
+ * Whether an address that an organization sets may point at a private network.
+ * Never true on Octopus Cloud. `SELF_HOSTED` is the older name of the flag.
+ */
+export function allowsPrivateDestinations(): boolean {
+  return process.env.SELF_HOSTED === "true" || isSelfHosted();
+}

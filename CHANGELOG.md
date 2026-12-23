@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- On the hosted product, a custom AI endpoint or a self-managed GitLab server must have a public network address. Octopus checks the address that the name resolves to each time it connects, and checks every redirect. If your server is only reachable on a private network, use self-hosted Octopus, where private addresses keep working.
+- Custom AI endpoints on the hosted product must answer directly. If yours redirects, set the final address instead.
+
 ## [1.4.34] - 2026-12-02
 
 ### Changed

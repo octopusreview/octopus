@@ -161,7 +161,7 @@ export function normalizeReviewResponse(text: string): string {
       cells[2] = cells[2].replace(/^(\s*(?:\*\*)?)([1-5])[ \t]*\/[ \t]*5((?:\*\*)?\s*)$/, "$1$2/5$3");
       return cells.join("|");
     }).join("\n"))
-    .replace(/^## (?:Mergwell|🐙 Octopus) Review\b[^\n]*$/gm, REVIEW_HEADING) // the old heading: models and saved reviews still produce it
+    .replace(/^## (?:🐙 ?)?(?:Mergwell|Octopus) Review\b[^\n]*$/gmu, REVIEW_HEADING) // the old heading: models and saved reviews still produce it
     .replace(/^\|\s*(?:\*\*)?Overall(?:\*\*)?\s*\|\s*(?:\*\*)?([1-5]\/5|N\/A|Not assessed)(?:\*\*)?\s*\|([^\n]*)$/gm, "| **Overall** | **$1** |$2");
 }
 

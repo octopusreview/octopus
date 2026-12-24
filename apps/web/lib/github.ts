@@ -674,7 +674,7 @@ function compactCoverageReference(body: string): string {
   const preamble = body.slice(header[0].length, header[0].length + 2048);
   const reference = /^(?:Attempt: ([A-Za-z0-9_-]+) (https?:\/\/[^\s<>()`]+)\.\r?\n|Attempt: \[`([A-Za-z0-9_-]+)`\]\((https?:\/\/[^\s<>()`]+)\)\. )Head: `(?:[0-9a-f]{40}|unknown)`\. Base: `(?:[0-9a-f]{40}|unknown)`\.(?=\r?\n|$)/i.exec(preamble);
   if (!reference) {
-    const compact = /^(?:\*\*Overall: not assessed[^\n]+\n\n)?(?:\[Full coverage and review record\]\((https?:\/\/[^\s()]+\/api\/review-attempts\/[A-Za-z0-9_-]+)\)|Full coverage and review record: (https?:\/\/[^\s<>()`]+\/api\/review-attempts\/[A-Za-z0-9_-]+))(?: · Mergwell sign-in required\.)?(?=\r?\n|$)/.exec(preamble);
+    const compact = /^(?:\*\*Overall: not assessed[^\n]+\n\n)?(?:\[Full coverage and review record\]\((https?:\/\/[^\s()]+\/api\/review-attempts\/[A-Za-z0-9_-]+)\)|Full coverage and review record: (https?:\/\/[^\s<>()`]+\/api\/review-attempts\/[A-Za-z0-9_-]+))(?: · Octopus sign-in required\.)?(?=\r?\n|$)/.exec(preamble);
     return compact ? `**${header[1]}**\n\n${compact[0]}` : "";
   }
   const attemptId = reference[1] ?? reference[3];
@@ -700,14 +700,14 @@ export function truncateForGithubComment(body: string): string {
   const marker =
     "\n\n---\n\n> ⚠️ **Comment truncated** — this review exceeded GitHub's per-comment size cap. " +
     "Visit the dashboard for the full version.";
-  const heading = /^## Mergwell Review[ \t]*$/m.exec(body);
+  const heading = /^## (?:Mergwell|🐙 Octopus) Review[ \t]*$/m.exec(body);
   const footer = /^Last reviewed commit: [0-9a-f]{40}[ \t]*$/im.exec(body);
   const score = /^### Score[ \t]*\r?\n([\s\S]*?)(?=^#{1,6} |^Last reviewed commit:|(?![\s\S]))/m.exec(body);
   if (heading && footer && score) {
     const prefix = /^Review attempt:[^\n]*\n\n/.exec(body)?.[0] ?? "";
     const attemptReference = compactCoverageReference(body);
     const history = /^Review history: https?:\/\/[^\s<>()`]+\/review-attempts\/[A-Za-z0-9_-]+[ \t]*$/m.exec(body)?.[0]
-      ?? /^### Review history \(latest [1-5]\)\n\n(?:- (?:[0-9a-f]{7}|Unknown head) · [^\n]{1,30} · https?:\/\/[^\s<>()`]+\/api\/review-attempts\/[A-Za-z0-9_-]+\n?){1,5}\n\nReview records require Mergwell organization access\./m.exec(body)?.[0] ?? "";
+      ?? /^### Review history \(latest [1-5]\)\n\n(?:- (?:[0-9a-f]{7}|Unknown head) · [^\n]{1,30} · https?:\/\/[^\s<>()`]+\/api\/review-attempts\/[A-Za-z0-9_-]+\n?){1,5}\n\nReview records require Octopus organization access\./m.exec(body)?.[0] ?? "";
     const table = score[1].split("\n").filter(line => {
       const category = line.split("|")[1]?.trim().replaceAll("**", "");
       return category && ["Category", "Security", "Code Quality", "Performance", "Error Handling", "Consistency", "Overall"].includes(category);
@@ -787,11 +787,12 @@ export async function findPullRequestSummaryComment(
     // Existing reservations may have been published by a pre-upgrade replica.
     // Match only the same opaque reference and App; never adopt by display text.
     const portable = /^Mergwell publication reference: ([A-Za-z0-9_-]+):([1-9][0-9]*)$/.exec(marker);
-    const legacyMarker = portable ? `<!-- octopus-summary:${portable[1]}:${portable[2]} -->` : undefined;
+    // Two older forms of the same reference: the line used before the rename, and the HTML comment before that.
+    const legacyMarkers = portable ? [`Octopus publication reference: ${portable[1]}:${portable[2]}`, `<!-- octopus-summary:${portable[1]}:${portable[2]} -->`] : [];
     const match = comments.find(comment => {
       if (String(comment.performed_via_github_app?.id) !== String(config.appId)) return false;
       const lines = comment.body?.split("\n") ?? [];
-      return lines.includes(marker) || (legacyMarker !== undefined && lines.includes(legacyMarker));
+      return lines.includes(marker) || legacyMarkers.some(legacy => lines.includes(legacy));
     });
     if (match) return match.id;
     if (comments.length < 100) return null;

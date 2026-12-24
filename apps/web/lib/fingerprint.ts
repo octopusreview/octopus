@@ -27,9 +27,10 @@ function getCanvasFingerprint(): string {
     ctx.fillStyle = "#f60";
     ctx.fillRect(0, 0, 100, 50);
     ctx.fillStyle = "#069";
-    ctx.fillText("Mergwell fp", 2, 15);
+    // This text feeds the device hash: changing it gives every browser a new device and a "new sign-in" email.
+    ctx.fillText("Octopus fp", 2, 15);
     ctx.fillStyle = "rgba(102, 204, 0, 0.7)";
-    ctx.fillText("Mergwell fp", 4, 17);
+    ctx.fillText("Octopus fp", 4, 17);
 
     return canvas.toDataURL();
   } catch {

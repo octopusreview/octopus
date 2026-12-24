@@ -577,6 +577,7 @@ assert.equal(reviewCheckResult(empty.coverage, false, 0).conclusion, "failure");
 for (const [name, text] of [
   ["heading-suffix", valid.replace("## Mergwell Review", "## Mergwell Review — PR #2337")],
   ["heading-old-name", valid.replace("## Mergwell Review", "## 🐙 Octopus Review")],
+  ["heading-hybrid", valid.replace("## Mergwell Review", "## 🐙 Mergwell Review")],
   ["overall-plain", valid.replace("| **Overall** | **4/5** |", "| Overall | 4/5 |")],
   ["overall-half-bold", valid.replace("| **Overall** | **4/5** |", "| **Overall** | 4/5 |")],
 ] as const) {

@@ -37,11 +37,11 @@ for (const value of ["999999999999999999999", "214748366", "1e309", "1.5", "-1",
   await assert.rejects(() => page({ searchParams: Promise.resolve({ page: value }) }), /not-found/);
   assert.deepEqual(queries, []);
 }
-await page({ searchParams: Promise.resolve({ page: "2", q: "  AI  ", category: "Engineering", tag: "review" }) });
+await page({ searchParams: Promise.resolve({ page: "2", q: "  AI 🐙  ", category: "Engineering", tag: "review" }) });
 assert.equal(queries[0]!.skip, 10);
 assert.deepEqual(queries[0]!.where, {
   status: "published", deletedAt: null,
-  OR: ["title", "excerpt", "content"].map((key) => ({ [key]: { contains: "AI", mode: "insensitive" } })),
+  OR: ["title", "excerpt", "content"].map((key) => ({ [key]: { contains: "AI 🐙", mode: "insensitive" } })),
   category: "Engineering", tags: { has: "review" },
 });
 queries.length = 0;
@@ -65,8 +65,8 @@ for (const params of ["", "q=", "q=%20%20"]) {
   assert.deepEqual(await response.json(), { posts: [] });
   assert.deepEqual(queries, []);
 }
-searchPosts = [{ title: "AI", slug: "ai-review", excerpt: null }];
-for (const value of ["  AI  ", "x".repeat(1024)]) {
+searchPosts = [{ title: "AI 🐙", slug: "ai-review", excerpt: null }];
+for (const value of ["  AI 🐙  ", "x".repeat(1024)]) {
   queries.length = 0;
   const response = await search(new NextRequest(`https://octopus.example/api/blog/search?q=${encodeURIComponent(value)}`));
   assert.equal(response.status, 200);

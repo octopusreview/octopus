@@ -1,5 +1,5 @@
 /**
- * Shared constants for the LocalAgent <-> cloud-Octopus bridge.
+ * Shared constants for the LocalAgent <-> cloud-Mergwell bridge.
  *
  * These values need to agree across the heartbeat writer, the staleness
  * readers, and the UI badge — sharing them prevents drift where one

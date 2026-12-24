@@ -1,7 +1,7 @@
 /**
  * Process-wide embedding configuration.
  *
- * Octopus's vector store (Qdrant collections, schema in `qdrant.ts`) is
+ * Mergwell's vector store (Qdrant collections, schema in `qdrant.ts`) is
  * created with a fixed dim, so the embedding provider + model + dim need
  * to be consistent across the lifetime of a deployment. We resolve them
  * once at module load time via env so that:

@@ -50,7 +50,7 @@ globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
 }) as typeof fetch;
 const summaryHeader = "| Severity | Count |\n| --- | --- |";
 const zeroSummary = `${summaryHeader}\n| 🔴 Critical | 0 |\n| 🟠 High | 0 |\n| 🟡 Medium | 0 |\n| 🔵 Low | 0 |\n| 💡 Nit | 0 |`;
-const valid = `## 🐙 Octopus Review
+const valid = `## Mergwell Review
 
 ### Summary
 The changed validator is consistent with its documented contract.
@@ -365,7 +365,7 @@ for (const [name, text, finish, complete] of [
       assert.ok(!body.includes("incomplete coverage"), name);
     }
   } else {
-    assert.equal((published!.body.match(/^## 🐙 Octopus Review$/gm) ?? []).length, 1);
+    assert.equal((published!.body.match(/^## Mergwell Review$/gm) ?? []).length, 1);
     assert.equal((published!.body.match(/^### Score$/gm) ?? []).length, 1);
     assert.ok(published!.body.includes(`| **Overall** | **${name === "critical-empty-diagram" ? 3 : 4}/5**`), name);
     assert.equal((report.match(/Last reviewed commit: a{40}/g) ?? []).length, 1);
@@ -575,7 +575,9 @@ recordNoModelAssessment(empty.coverage);
 assert.equal(reviewCheckResult(empty.coverage, false, 0).conclusion, "failure");
 // Typography the validator canonicalizes: a suffix on the heading, and an Overall row without bold cells.
 for (const [name, text] of [
-  ["heading-suffix", valid.replace("## 🐙 Octopus Review", "## 🐙 Octopus Review — PR #2337")],
+  ["heading-suffix", valid.replace("## Mergwell Review", "## Mergwell Review — PR #2337")],
+  ["heading-old-name", valid.replace("## Mergwell Review", "## 🐙 Octopus Review")],
+  ["heading-hybrid", valid.replace("## Mergwell Review", "## 🐙 Mergwell Review")],
   ["overall-plain", valid.replace("| **Overall** | **4/5** |", "| Overall | 4/5 |")],
   ["overall-half-bold", valid.replace("| **Overall** | **4/5** |", "| **Overall** | 4/5 |")],
 ] as const) {
@@ -597,7 +599,7 @@ for (const [name, text] of [
   assert.equal(reviewResponseValidationError(valid.replace("| Consistency | 5/5 | Consistent |", "| Consistency | 5/5 | Consistent |\n| **Overall** | **5/5** | Twice |")), "Overall score missing, duplicated or malformed");
 }
 // A second heading is still a duplicate after canonicalization.
-assert.equal(reviewResponseValidationError(valid.replace("### Summary", "## 🐙 Octopus Review: again\n\n### Summary")), "Review headings missing or duplicated");
+assert.equal(reviewResponseValidationError(valid.replace("### Summary", "## Mergwell Review: again\n\n### Summary")), "Review headings missing or duplicated");
 // Lone UTF-16 surrogates in review input are replaced before the receipt is taken, so the receipt still records preserved input. Paired surrogates (real emoji) survive.
 {
   const p = plan();

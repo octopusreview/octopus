@@ -13,12 +13,12 @@ import { prisma } from "@octopus/db";
  *
  * Returns 200 with `{ id, fullName, provider }` on match, 404 otherwise.
  * Returning 404 (not a guessed fallback) keeps the caller's UX honest:
- * "this repo isn't connected to Octopus, register it first."
+ * "this repo isn't connected to Mergwell, register it first."
  *
  * Match strategy: parse the input into a `provider` + `owner/repo` pair and
  * match them against Repository.provider and Repository.fullName separately.
  * We deliberately ignore SSH-vs-HTTPS variation so the same physical repo
- * cloned via different protocols resolves to the same Octopus row.
+ * cloned via different protocols resolves to the same Mergwell row.
  */
 export async function GET(request: NextRequest) {
   const auth = await authenticateApiToken(request);

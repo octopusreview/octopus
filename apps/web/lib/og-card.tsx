@@ -44,7 +44,7 @@ export async function titleCard(title: string, label: string): Promise<ImageResp
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 38 }}>
           <img src={`data:image/png;base64,${logoData}`} width={96} height={96} alt="" />
-          Octopus
+          Mergwell
         </div>
         <div style={{ display: "flex", fontSize: titleFontSize(shown), lineHeight: 1.15, letterSpacing: -1.5 }}>
           {shown}

@@ -45,7 +45,7 @@ export async function postOssReview(params: PostOssReviewParams): Promise<PostOs
 
   const body =
     (summary && summary.trim().length > 0 ? summary : "No issues found. Looking good!") +
-    "\n\n---\n*Reviewed by [Octopus](https://octopus-review.ai)*";
+    "\n\n---\n*Reviewed by [Mergwell](https://octopus-review.ai)*";
 
   try {
     await createPullRequestReview(0, owner, repo, prNumber, body, "COMMENT", comments, botToken);

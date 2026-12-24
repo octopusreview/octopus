@@ -18,7 +18,7 @@ describe("Sonnet 5.5 requests", () => {
     }
   });
 
-  it("uses adaptive thinking and the Octopus medium default when thinking is omitted", () => {
+  it("uses adaptive thinking and the Mergwell medium default when thinking is omitted", () => {
     const previous = process.env.FABLE_THINKING_EFFORT;
     delete process.env.FABLE_THINKING_EFFORT;
     try {

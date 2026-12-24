@@ -208,7 +208,7 @@ export async function handleLargeReviewResult(
     let mainCommentId: bigint | number | null = progress.mainCommentId;
     if (!mainCommentId) {
       const errorBody = [
-        "> 🐙 **Octopus Review** encountered an error while analyzing this large pull request.",
+        "> **Mergwell Review** encountered an error while analyzing this large pull request.",
         ">", `> \`${errorMessage}\``, ">",
         "> Please try again by commenting `@octopus-review` on this PR.",
       ].join("\n");
@@ -239,7 +239,7 @@ export async function handleLargeReviewResult(
       const summaryBody = [
         summaryHeader,
         findingsBlock,
-        `<sub>Reviewed by [Octopus Review](https://octopus-review.ai) (large-PR pipeline, no inline comments).</sub>`,
+        `<sub>Reviewed by [Mergwell](https://octopus-review.ai) (large-PR pipeline, no inline comments).</sub>`,
       ]
         .filter(Boolean)
         .join("\n\n");

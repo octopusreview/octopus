@@ -423,7 +423,7 @@ export async function POST(request: NextRequest) {
     const isOwnComment = isOwnApp || isOwnBotLogin;
 
     if (isOwnComment) {
-      console.log(`[webhook] issue_comment: own comment (Octopus bot), ignoring — commentId: ${commentId}`);
+      console.log(`[webhook] issue_comment: own comment (Mergwell bot), ignoring — commentId: ${commentId}`);
       return NextResponse.json({ ok: true });
     }
 

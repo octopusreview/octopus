@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   if (!slackIntegration) {
     return NextResponse.json({
       response_type: "ephemeral",
-      text: "This Slack workspace is not connected to any Octopus organization. Please connect it from the Octopus settings page.",
+      text: "This Slack workspace is not connected to any Mergwell organization. Please connect it from the Mergwell settings page.",
     });
   }
 

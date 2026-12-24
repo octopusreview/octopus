@@ -14,8 +14,9 @@ globalThis.fetch = (async () => Response.json(comments)) as typeof fetch;
 assert.equal(await findPullRequestSummaryComment("fixture", "repo", 1, marker, "token", AbortSignal.timeout(1000)), 4);
 comments = comments.slice(0, 3);
 assert.equal(await findPullRequestSummaryComment("fixture", "repo", 1, marker, "token", AbortSignal.timeout(1000)), null);
-const portable = "Octopus publication reference: pr:42";
-for (const existing of [marker, portable]) {
+const portable = "Mergwell publication reference: pr:42";
+// A comment posted before the rename carries the old line, or the older HTML comment: both must still be found.
+for (const existing of [marker, "Octopus publication reference: pr:42", portable]) {
   comments = [
     { id: 1, body: existing, performed_via_github_app: { id: 123 } },
     { id: 2, body: `${existing}-copy`, performed_via_github_app: { id: 98765 } },

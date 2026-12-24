@@ -27,7 +27,7 @@ describe("Forgejo connector trust boundary", () => {
       op("/repos/owner/repo/issues/comments/34", "PATCH", { body: "Updated review" }),
       op("/repos/owner/repo/pulls/12/reviews", "POST", { body: "Review", event: "COMMENT", commit_id: sha,
         comments: [{ path: "src/a.ts", body: "Finding", new_position: 3, old_position: 0 }] }),
-      op(`/repos/owner/repo/statuses/${sha}`, "POST", { state: "success", context: "Octopus", description: "Complete", target_url: "https://octopus-review.ai/review/123" }),
+      op(`/repos/owner/repo/statuses/${sha}`, "POST", { state: "success", context: "Mergwell", description: "Complete", target_url: "https://octopus-review.ai/review/123" }),
     ]) expect(() => validateForgejoOperation(operation)).not.toThrow();
   });
 

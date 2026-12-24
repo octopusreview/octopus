@@ -29,7 +29,7 @@ export function validateAuditCategory(value: string | null | undefined): string 
 }
 
 /**
- * Default retention window for AuditLog rows on hosted Octopus.
+ * Default retention window for AuditLog rows on hosted Mergwell.
  * Overridable via AUDIT_LOG_RETENTION_DAYS env var. Self-hosters who need
  * a different retention (e.g. SOC2 requires 365+, HIPAA needs 6 years)
  * can set this in their environment.

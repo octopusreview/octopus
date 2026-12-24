@@ -120,7 +120,7 @@ export async function createCheckoutSession(
           currency: "usd",
           unit_amount: amountCents,
           product_data: {
-            name: `Octopus Credits — $${amountUsd}`,
+            name: `Mergwell Credits — $${amountUsd}`,
           },
         },
         quantity: 1,
@@ -163,7 +163,7 @@ export async function createSubscriptionCheckoutSession(
           currency: "usd",
           unit_amount: Math.round(priceUsd * 100),
           product_data: {
-            name: `Octopus ${planName} plan — first month`,
+            name: `Mergwell ${planName} plan — first month`,
           },
         },
         quantity: 1,

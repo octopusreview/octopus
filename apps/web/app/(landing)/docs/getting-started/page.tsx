@@ -26,7 +26,7 @@ export const metadata = {
   description:
     "Connect your repository and get AI code reviews on pull requests. Step-by-step setup guide for GitHub, GitLab, Bitbucket, and Forgejo, with examples.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/getting-started",
+    canonical: "https://mergwell.ai/docs/getting-started",
   },
 };
 
@@ -299,7 +299,7 @@ export default function GettingStartedPage() {
         </div>
         <Paragraph>
           Install with{" "}
-          <Code>curl -fsSL https://octopus-review.ai/install.sh | bash</Code> and run{" "}
+          <Code>curl -fsSL https://mergwell.ai/install.sh | bash</Code> and run{" "}
           <Code>octp login</Code> to get started. See the full{" "}
           <DocLink href="/docs/cli">CLI reference</DocLink> for all commands.
         </Paragraph>

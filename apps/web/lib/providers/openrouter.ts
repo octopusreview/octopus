@@ -19,7 +19,7 @@ let platformClient: OpenAI | null = null;
 
 function getClient(apiKey?: string | null): OpenAI {
   const headers = {
-    "HTTP-Referer": "https://octopus-review.ai",
+    "HTTP-Referer": "https://mergwell.ai",
     "X-Title": "Mergwell",
   };
   if (apiKey) return new OpenAI({ apiKey, baseURL: BASE_URL, defaultHeaders: headers });

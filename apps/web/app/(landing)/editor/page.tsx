@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description:
     "Building with AI? Mergwell reviews the code your AI writes for real bugs and security issues, from your coding agent, and explains what it finds in plain English.",
   alternates: {
-    canonical: "https://octopus-review.ai/editor",
+    canonical: "https://mergwell.ai/editor",
   },
 };
 

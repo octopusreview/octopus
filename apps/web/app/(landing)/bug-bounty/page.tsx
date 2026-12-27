@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   description:
     "Help make Mergwell more secure. Report vulnerabilities and earn rewards including swag, credits, and cash bounties for critical findings.",
   alternates: {
-    canonical: "https://octopus-review.ai/bug-bounty",
+    canonical: "https://mergwell.ai/bug-bounty",
   },
 };
 
@@ -91,7 +91,7 @@ const severityLevels = [
 ];
 
 const inScope = [
-  "octopus-review.ai web application",
+  "mergwell.ai web application",
   "Public API endpoints",
   "GitHub, GitLab, Bitbucket and Forgejo integration flows",
   "Authentication & authorization flows",

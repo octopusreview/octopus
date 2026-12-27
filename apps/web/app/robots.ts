@@ -37,6 +37,6 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "OAI-SearchBot", allow: "/", disallow },
       { userAgent: "Bingbot", allow: "/", disallow },
     ],
-    sitemap: "https://octopus-review.ai/sitemap.xml",
+    sitemap: "https://mergwell.ai/sitemap.xml",
   };
 }

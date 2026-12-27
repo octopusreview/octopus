@@ -6,7 +6,7 @@ export const metadata = {
   description:
     "Third-party vendors with potential access to Mergwell customer data, what they're used for, and where they store data.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/sub-processors",
+    canonical: "https://mergwell.ai/docs/sub-processors",
   },
 };
 

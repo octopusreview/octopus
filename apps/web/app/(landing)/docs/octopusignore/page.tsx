@@ -8,7 +8,7 @@ export const metadata = {
   description:
     "Control what Mergwell reviews. Exclude generated files, vendor folders, and secrets from AI code review and indexing with a simple .octopusignore file.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/octopusignore",
+    canonical: "https://mergwell.ai/docs/octopusignore",
   },
 };
 

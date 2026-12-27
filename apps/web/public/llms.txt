@@ -1,6 +1,6 @@
 # Mergwell
 
-> AI code review for pull requests. Mergwell reviews every PR on GitHub, GitLab, Bitbucket and Forgejo with full-repository context and posts severity-rated findings inline. Cloud service at octopus-review.ai; self-hosting is optional.
+> AI code review for pull requests. Mergwell reviews every PR on GitHub, GitLab, Bitbucket and Forgejo with full-repository context and posts severity-rated findings inline. Cloud service at mergwell.ai; self-hosting is optional.
 
 Mergwell is a source-available (Modified MIT) AI code review platform. It connects to your repositories, indexes the codebase with vector search, and reviews each pull request as it is opened or updated. Findings are posted as inline review comments with a severity (Critical, Major, Minor, Suggestion, Tip), a short explanation and, where useful, a suggested patch, plus a per-PR score table. Reviews re-run when the PR changes. GitHub review-comment replies can trigger follow-up responses.
 
@@ -17,46 +17,46 @@ Mergwell is a source-available (Modified MIT) AI code review platform. It connec
 
 - GitHub App (recommended on cloud): automatic reviews on every pull request
 - GitLab and Bitbucket integrations
-- Forgejo: choose Cloud + public HTTPS (direct), Cloud + private LAN/VPN (local outbound connector), or self-hosted Mergwell + private LAN/VPN (direct). Setup chooser: https://octopus-review.ai/docs/integrations#forgejo
-- GitHub Action for CI-triggered reviews: https://octopus-review.ai/docs/github-action
-- CLI `octp` for local and terminal workflows: https://octopus-review.ai/docs/cli
-- AI coding agents: Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, and Cursor can use the native octp CLI and the shared Mergwell skill. Setup and execution-environment requirements: https://octopus-review.ai/docs/cli/ai-agents
-- Claude Code MCP plugin: add the octopusreview/octopus-plugin marketplace, install octopus-review@octopus-review, and configure its organization API token. Guide: https://octopus-review.ai/docs/cli/claude-code-integration
-- Slack (ask questions about your codebase), Linear and Jira (create issues from findings): https://octopus-review.ai/docs/integrations
-- Self-hosting with Docker Compose: https://octopus-review.ai/docs/self-hosting
+- Forgejo: choose Cloud + public HTTPS (direct), Cloud + private LAN/VPN (local outbound connector), or self-hosted Mergwell + private LAN/VPN (direct). Setup chooser: https://mergwell.ai/docs/integrations#forgejo
+- GitHub Action for CI-triggered reviews: https://mergwell.ai/docs/github-action
+- CLI `octp` for local and terminal workflows: https://mergwell.ai/docs/cli
+- AI coding agents: Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, and Cursor can use the native octp CLI and the shared Mergwell skill. Setup and execution-environment requirements: https://mergwell.ai/docs/cli/ai-agents
+- Claude Code MCP plugin: add the octopusreview/octopus-plugin marketplace, install octopus-review@octopus-review, and configure its organization API token. Guide: https://mergwell.ai/docs/cli/claude-code-integration
+- Slack (ask questions about your codebase), Linear and Jira (create issues from findings): https://mergwell.ai/docs/integrations
+- Self-hosting with Docker Compose: https://mergwell.ai/docs/self-hosting
 
-Forgejo repositories remain on your instance, but Mergwell and your configured AI services process code for reviews. Self-hosting Forgejo does not keep Mergwell Cloud processing on your network. Mergwell Cloud connects directly to public HTTPS instances or uses a local outbound connector for private LAN/VPN instances. The connector keeps Forgejo private; code and review context still reach Mergwell Cloud and configured AI services. Self-hosted Mergwell can instead connect directly over the LAN/VPN with network access and an explicit FORGEJO_ALLOWED_PRIVATE_ORIGINS allowlist. Native CLI agent setup remains GitHub-only. Cloud private setup: https://octopus-review.ai/docs/integrations#forgejo-cloud-private. Self-hosted direct setup: https://octopus-review.ai/docs/self-hosting#forgejo
+Forgejo repositories remain on your instance, but Mergwell and your configured AI services process code for reviews. Self-hosting Forgejo does not keep Mergwell Cloud processing on your network. Mergwell Cloud connects directly to public HTTPS instances or uses a local outbound connector for private LAN/VPN instances. The connector keeps Forgejo private; code and review context still reach Mergwell Cloud and configured AI services. Self-hosted Mergwell can instead connect directly over the LAN/VPN with network access and an explicit FORGEJO_ALLOWED_PRIVATE_ORIGINS allowlist. Native CLI agent setup remains GitHub-only. Cloud private setup: https://mergwell.ai/docs/integrations#forgejo-cloud-private. Self-hosted direct setup: https://mergwell.ai/docs/self-hosting#forgejo
 
 ## Pricing
 
-Usage-based. Free credits on signup, no subscription. Mergwell Cloud bills AI usage at 2x the provider's list price and charges nothing else; with your own API keys the model call is free and the provider bills you. Provider list prices per 1M tokens are on https://octopus-review.ai/docs/pricing.
+Usage-based. Free credits on signup, no subscription. Mergwell Cloud bills AI usage at 2x the provider's list price and charges nothing else; with your own API keys the model call is free and the provider bills you. Provider list prices per 1M tokens are on https://mergwell.ai/docs/pricing.
 
 ## Documentation
 
-- About: https://octopus-review.ai/docs/about
-- Getting started: https://octopus-review.ai/docs/getting-started
-- Pricing: https://octopus-review.ai/docs/pricing
-- Choosing a model: https://octopus-review.ai/docs/choosing-a-model
-- FAQ: https://octopus-review.ai/docs/faq
-- Integrations: https://octopus-review.ai/docs/integrations
-- CLI: https://octopus-review.ai/docs/cli
-- AI coding agents: https://octopus-review.ai/docs/cli/ai-agents
-- Claude Code plugin: https://octopus-review.ai/docs/cli/claude-code-integration
-- GitHub Action: https://octopus-review.ai/docs/github-action
-- Self-hosting: https://octopus-review.ai/docs/self-hosting
-- Security overview: https://octopus-review.ai/docs/security-overview
-- Sub-processors: https://octopus-review.ai/docs/sub-processors
-- Privacy: https://octopus-review.ai/docs/privacy
-- Terms: https://octopus-review.ai/docs/terms
-- Glossary: https://octopus-review.ai/docs/glossary
+- About: https://mergwell.ai/docs/about
+- Getting started: https://mergwell.ai/docs/getting-started
+- Pricing: https://mergwell.ai/docs/pricing
+- Choosing a model: https://mergwell.ai/docs/choosing-a-model
+- FAQ: https://mergwell.ai/docs/faq
+- Integrations: https://mergwell.ai/docs/integrations
+- CLI: https://mergwell.ai/docs/cli
+- AI coding agents: https://mergwell.ai/docs/cli/ai-agents
+- Claude Code plugin: https://mergwell.ai/docs/cli/claude-code-integration
+- GitHub Action: https://mergwell.ai/docs/github-action
+- Self-hosting: https://mergwell.ai/docs/self-hosting
+- Security overview: https://mergwell.ai/docs/security-overview
+- Sub-processors: https://mergwell.ai/docs/sub-processors
+- Privacy: https://mergwell.ai/docs/privacy
+- Terms: https://mergwell.ai/docs/terms
+- Glossary: https://mergwell.ai/docs/glossary
 
 ## More
 
-- Blog (model launches, product news): https://octopus-review.ai/blog
-- Compared with other AI reviewers: https://octopus-review.ai/compare
-- Compared with CodeRabbit: https://octopus-review.ai/vs-coderabbit
-- CodeRabbit alternatives: https://octopus-review.ai/coderabbit-alternatives
-- Self-hosted AI code review: https://octopus-review.ai/self-hosted-ai-code-review
-- Full documentation text for LLMs: https://octopus-review.ai/llms-full.txt
+- Blog (model launches, product news): https://mergwell.ai/blog
+- Compared with other AI reviewers: https://mergwell.ai/compare
+- Compared with CodeRabbit: https://mergwell.ai/vs-coderabbit
+- CodeRabbit alternatives: https://mergwell.ai/coderabbit-alternatives
+- Self-hosted AI code review: https://mergwell.ai/self-hosted-ai-code-review
+- Full documentation text for LLMs: https://mergwell.ai/llms-full.txt
 - Source: https://github.com/octopusreview/octopus
 - Contact: support@octopus-review.ai

@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const SITE_URL = "https://octopus-review.ai";
+const SITE_URL = "https://mergwell.ai";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

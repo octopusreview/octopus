@@ -7,7 +7,7 @@ export const metadata = {
   description:
     "Configure Google, GitHub, and Microsoft OAuth sign-in for a self-hosted Mergwell instance. Step-by-step: create the OAuth app, copy the client ID/secret, drop them in .env.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/oauth-setup",
+    canonical: "https://mergwell.ai/docs/oauth-setup",
   },
 };
 

@@ -33,7 +33,7 @@ export function resolveTrackingConfig(env: Record<string, string | undefined>): 
   if (!UUID.test(trackingId) || !UUID.test(projectId)) throw new Error("Invalid tracking binding");
   // Hosted product origin is fixed; a configurable arbitrary origin would
   // permit accidental cross-product collection. Tests use this same binding.
-  if (origin !== "https://octopus-review.ai") throw new Error("Invalid tracking origin");
+  if (origin !== "https://mergwell.ai" && origin !== "https://octopus-review.ai") throw new Error("Invalid tracking origin");
   if (!Number.isFinite(trackingFrom.getTime()) || trackingFrom.toISOString() !== rawFrom || trackingFrom < base.from) {
     throw new Error("Tracking needs an explicit UTC cutoff no earlier than business-event activation");
   }

@@ -7,7 +7,7 @@ export const metadata = {
   description:
     "Mergwell security policy and bug bounty program. Report vulnerabilities responsibly, earn rewards, and join our hall of fame.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/security",
+    canonical: "https://mergwell.ai/docs/security",
   },
 };
 
@@ -88,7 +88,7 @@ export default function SecurityPage() {
         <UL>
           <li>
             <code className="rounded bg-white/[0.06] px-1.5 py-0.5 text-xs text-white">
-              octopus-review.ai
+              mergwell.ai
             </code>{" "}
             and its subdomains
           </li>

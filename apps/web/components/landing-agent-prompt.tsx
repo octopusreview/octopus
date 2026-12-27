@@ -7,7 +7,7 @@ const SETUP_PROMPT = `Set up Mergwell for the GitHub repository in my current pr
 
 Read the project's Git remote to identify the repository. If it is ambiguous, ask me which repository to use.
 
-Install or update octp using the official instructions at https://octopus-review.ai/docs/cli (macOS/Linux: https://octopus-review.ai/install.sh; Windows: https://octopus-review.ai/install.ps1). Check octp --help, then run octp onboard --agent --json from this project.
+Install or update octp using the official instructions at https://mergwell.ai/docs/cli (macOS/Linux: https://mergwell.ai/install.sh; Windows: https://mergwell.ai/install.ps1). Check octp --help, then run octp onboard --agent --json from this project.
 
 Follow the returned nextAction and continueWith instructions. If sign-in is required, run the supplied login command with --no-open, show me its approval URL, and keep the login process running while I approve. Login signs me in as a user without choosing an organisation. Let octp infer the organisation from the repository. If it returns organization_required, show me the available organisations and retry with --org <slug> after I choose; never guess. Use octp org list --json to inspect my memberships. For GitHub App installation, organisation authorisation or repository access, give me the exact approval URL returned by octp. After approval, continue through the CLI.
 

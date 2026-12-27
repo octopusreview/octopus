@@ -40,7 +40,7 @@ async function getPost(slug: string) {
 }
 
 function canonicalUrlFor(slug: string) {
-  return `https://octopus-review.ai/blog/${slug}`;
+  return `https://mergwell.ai/blog/${slug}`;
 }
 
 /** The post's cover image, or a card generated from its title when it has none. */
@@ -127,7 +127,7 @@ export default async function BlogPostPage({
         "@type": "ListItem",
         position: 1,
         name: "Blog",
-        item: "https://octopus-review.ai/blog",
+        item: "https://mergwell.ai/blog",
       },
       {
         "@type": "ListItem",

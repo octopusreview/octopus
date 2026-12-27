@@ -7,7 +7,7 @@ export const metadata = {
   description:
     "How to pick a review model in Mergwell: what each model cost per review over 30 days of real use, when to choose which, and where to switch.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/choosing-a-model",
+    canonical: "https://mergwell.ai/docs/choosing-a-model",
   },
 };
 

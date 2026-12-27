@@ -16,7 +16,7 @@ import { GET, renderLlmsFull } from "@/app/llms-full.txt/route";
 
 describe("Organization entity", () => {
   it("is one addressable entity with public profiles", () => {
-    expect(ORGANIZATION_ENTITY["@id"]).toBe("https://octopus-review.ai/#organization");
+    expect(ORGANIZATION_ENTITY["@id"]).toBe("https://mergwell.ai/#organization");
     expect(SOCIAL_PROFILES.length).toBeGreaterThanOrEqual(5);
     for (const url of ORGANIZATION_JSON_LD.sameAs) expect(url).toMatch(/^https:\/\//);
     expect(jsonLd({ a: "</script><script>alert(1)" })).not.toContain("</script>");
@@ -26,8 +26,8 @@ describe("Organization entity", () => {
 describe("WebSite entity", () => {
   it("is one addressable entity published by the organization", () => {
     expect(WEBSITE_JSON_LD["@type"]).toBe("WebSite");
-    expect(WEBSITE_JSON_LD["@id"]).toBe("https://octopus-review.ai/#website");
-    expect(WEBSITE_JSON_LD.url).toBe("https://octopus-review.ai");
+    expect(WEBSITE_JSON_LD["@id"]).toBe("https://mergwell.ai/#website");
+    expect(WEBSITE_JSON_LD.url).toBe("https://mergwell.ai");
     expect(WEBSITE_JSON_LD.publisher["@id"]).toBe(ORGANIZATION_ENTITY["@id"]);
   });
 });
@@ -37,30 +37,30 @@ describe("docsPageJsonLd", () => {
     const g = docsPageJsonLd({ title: "Pricing", description: "d", path: "/docs/pricing", crumb: "Pricing" });
     const [page, crumbs] = g["@graph"] as [Record<string, unknown>, { itemListElement: Array<{ name: string; item: string; position: number }> }];
     expect(page["@type"]).toBe("WebPage");
-    expect(page.url).toBe("https://octopus-review.ai/docs/pricing");
+    expect(page.url).toBe("https://mergwell.ai/docs/pricing");
     // The page's own title, with the section name once.
     expect(page.name).toBe("Pricing | Mergwell Docs");
     // Points at the site-wide WebSite entity instead of describing a second one inline.
     expect(page.isPartOf).toEqual({ "@id": WEBSITE_JSON_LD["@id"] });
     expect((page.publisher as { "@id": string })["@id"]).toBe(ORGANIZATION_ENTITY["@id"]);
     expect(crumbs.itemListElement.map((c) => [c.position, c.name])).toEqual([[1, "Home"], [2, "Docs"], [3, "Pricing"]]);
-    expect(crumbs.itemListElement[0].item).toBe("https://octopus-review.ai");
-    expect(crumbs.itemListElement[2].item).toBe("https://octopus-review.ai/docs/pricing");
+    expect(crumbs.itemListElement[0].item).toBe("https://mergwell.ai");
+    expect(crumbs.itemListElement[2].item).toBe("https://mergwell.ai/docs/pricing");
   });
 
   it("does not list the docs landing page as its own parent", () => {
     const g = docsPageJsonLd({ title: "Getting Started", description: "d", path: "/docs/getting-started", crumb: "Getting Started" });
     const [, crumbs] = g["@graph"] as [Record<string, unknown>, { itemListElement: Array<{ position: number; name: string; item: string }> }];
     expect(crumbs.itemListElement.map(({ position, name, item }) => [position, name, item])).toEqual([
-      [1, "Home", "https://octopus-review.ai"],
-      [2, "Getting Started", "https://octopus-review.ai/docs/getting-started"],
+      [1, "Home", "https://mergwell.ai"],
+      [2, "Getting Started", "https://mergwell.ai/docs/getting-started"],
     ]);
   });
 });
 
 describe("blogAuthorJsonLd", () => {
   it("credits team posts to the organization and named posts to a person", () => {
-    expect(blogAuthorJsonLd("Mergwell Team")).toEqual({ "@type": "Organization", "@id": ORGANIZATION_ENTITY["@id"], name: "Mergwell", url: "https://octopus-review.ai" });
+    expect(blogAuthorJsonLd("Mergwell Team")).toEqual({ "@type": "Organization", "@id": ORGANIZATION_ENTITY["@id"], name: "Mergwell", url: "https://mergwell.ai" });
     expect(blogAuthorJsonLd("Octopus Team")["@type"]).toBe("Organization"); // posts published before the rename
     expect(blogAuthorJsonLd("Ada Example")).toEqual({ "@type": "Person", name: "Ada Example" });
   });
@@ -74,7 +74,7 @@ describe("pricingProductJsonLd", () => {
     expect(p.offers.price).toBe("0");
     expect(p.offers.priceCurrency).toBe("USD");
     expect(p.offers.description).toMatch(/2x the AI provider/);
-    expect(p.url).toBe("https://octopus-review.ai/docs/pricing");
+    expect(p.url).toBe("https://mergwell.ai/docs/pricing");
   });
 });
 
@@ -85,7 +85,7 @@ describe("blogItemListJsonLd", () => {
       { slug: "b", title: "B", publishedAt: null },
     ]);
     expect(list.numberOfItems).toBe(2);
-    expect(list.itemListElement[0]).toMatchObject({ position: 1, url: "https://octopus-review.ai/blog/a", name: "A", datePublished: "2026-09-04T00:00:00.000Z" });
+    expect(list.itemListElement[0]).toMatchObject({ position: 1, url: "https://mergwell.ai/blog/a", name: "A", datePublished: "2026-09-04T00:00:00.000Z" });
     expect(list.itemListElement[1]).not.toHaveProperty("datePublished");
   });
 });

@@ -6,7 +6,7 @@ export const metadata = {
   description:
     "Read how Mergwell collects, processes, and protects your source code and personal data. GDPR-friendly, with a self-host option to keep code on-prem.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/privacy",
+    canonical: "https://mergwell.ai/docs/privacy",
   },
 };
 

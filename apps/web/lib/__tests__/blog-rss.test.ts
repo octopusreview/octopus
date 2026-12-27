@@ -22,7 +22,7 @@ describe("buildRssFeed", () => {
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
     expect(xml).toContain('<rss version="2.0"');
     expect(xml).toContain(
-      '<atom:link href="https://octopus-review.ai/blog/feed.xml" rel="self"',
+      '<atom:link href="https://mergwell.ai/blog/feed.xml" rel="self"',
     );
   });
 
@@ -42,7 +42,7 @@ describe("buildRssFeed", () => {
   it("emits a permalink guid and RFC-822 pubDate", () => {
     const xml = buildRssFeed([basePost]);
     expect(xml).toContain(
-      '<guid isPermaLink="true">https://octopus-review.ai/blog/hello-world</guid>',
+      '<guid isPermaLink="true">https://mergwell.ai/blog/hello-world</guid>',
     );
     expect(xml).toContain("<pubDate>Wed, 10 Jun 2026 12:00:00 GMT</pubDate>");
   });
@@ -55,7 +55,7 @@ describe("buildRssFeed", () => {
   it("escapes special characters in the slug used for link and guid", () => {
     const xml = buildRssFeed([{ ...basePost, slug: "a&b<c" }]);
     expect(xml).toContain(
-      '<guid isPermaLink="true">https://octopus-review.ai/blog/a&amp;b&lt;c</guid>',
+      '<guid isPermaLink="true">https://mergwell.ai/blog/a&amp;b&lt;c</guid>',
     );
     expect(/&(?!amp;|lt;|gt;|quot;|apos;)/.test(xml)).toBe(false);
   });

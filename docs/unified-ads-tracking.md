@@ -103,7 +103,7 @@ Additional to existing business-event configuration:
 - `UNIFIED_ADS_TRACKING_ENABLED`: off by default.
 - `UNIFIED_ADS_TRACKING_ID`: receiver-provisioned enrollment UUID.
 - `UNIFIED_ADS_PROJECT_ID`: receiver-provisioned project UUID.
-- `UNIFIED_ADS_TRACKING_ORIGIN`: `https://octopus-review.ai`.
+- `UNIFIED_ADS_TRACKING_ORIGIN`: `https://mergwell.ai`.
 - `UNIFIED_ADS_TRACKING_FROM`: explicit UTC new-events cutoff, no earlier than
   the business-event cutoff. Never advance it to discard pending records.
 

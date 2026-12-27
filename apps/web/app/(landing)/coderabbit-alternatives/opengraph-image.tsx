@@ -5,5 +5,5 @@ export const size = CARD_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
-  return titleCard("CodeRabbit alternatives", "octopus-review.ai/coderabbit-alternatives");
+  return titleCard("CodeRabbit alternatives", "mergwell.ai/coderabbit-alternatives");
 }

@@ -7,7 +7,7 @@ export const metadata = {
   description:
     "Read the Mergwell cookie policy. Learn which cookies we set, which third-party providers use them, and how you can control or disable cookies.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/cookies",
+    canonical: "https://mergwell.ai/docs/cookies",
   },
 };
 

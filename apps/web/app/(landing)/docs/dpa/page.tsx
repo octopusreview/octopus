@@ -6,7 +6,7 @@ export const metadata = {
   description:
     "Mergwell Data Processing Addendum (DPA) for GDPR / UK GDPR / CCPA compliance. Plain-language summary plus how to execute the formal DPA.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/dpa",
+    canonical: "https://mergwell.ai/docs/dpa",
   },
 };
 

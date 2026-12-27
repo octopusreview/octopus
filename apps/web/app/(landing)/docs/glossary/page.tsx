@@ -7,7 +7,7 @@ export const metadata = {
   description:
     "Quick reference for embeddings, vector search, severity levels, BYO keys, and every other technical term used across Mergwell. Scan or search in seconds.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/glossary",
+    canonical: "https://mergwell.ai/docs/glossary",
   },
 };
 

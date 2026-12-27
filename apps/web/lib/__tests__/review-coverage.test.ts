@@ -24,7 +24,7 @@ describe("review input coverage", () => {
     plan.coverage.comment = { receivedChars: 50, suppliedChars: 20, truncated: true, verifiedAsChangedSource: false };
     const before = structuredClone(plan.coverage);
     const rendered = renderReviewCoverage(plan.coverage, "attempt-plain");
-    const attemptUrl = new URL("/api/review-attempts/attempt-plain", process.env.NEXT_PUBLIC_APP_URL ?? "https://octopus-review.ai").href;
+    const attemptUrl = new URL("/api/review-attempts/attempt-plain", process.env.NEXT_PUBLIC_APP_URL ?? "https://mergwell.ai").href;
     expect(rendered).toContain(`Attempt: attempt-plain ${attemptUrl}.\nHead: \`${head}\`. Base: \`${base}\`.`);
     expect(rendered).toContain("#### Changed-file coverage (5 known paths)");
     expect(rendered).not.toMatch(/<\/?(?:details|summary)>|Attempt: \[/);

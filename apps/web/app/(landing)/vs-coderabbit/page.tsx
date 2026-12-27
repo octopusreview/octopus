@@ -22,11 +22,11 @@ export const metadata: Metadata = {
     title: "Mergwell vs CodeRabbit — AI Code Review Comparison",
     description:
       "Compare Mergwell and CodeRabbit for AI code review. Pricing, self-hosting, BYO API keys, language support, and more.",
-    url: "https://octopus-review.ai/vs-coderabbit",
+    url: "https://mergwell.ai/vs-coderabbit",
     type: "website",
   },
   alternates: {
-    canonical: "https://octopus-review.ai/vs-coderabbit",
+    canonical: "https://mergwell.ai/vs-coderabbit",
   },
 };
 

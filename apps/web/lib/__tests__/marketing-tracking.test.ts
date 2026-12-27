@@ -5,7 +5,7 @@ import { deliverTracking, parseTrackingPayload, resolveTrackingConfig, trackingI
 const config: TrackingConfig = {
   sourceId: randomUUID(), environment: "test", serverKey: `uads_${randomUUID()}_${"x".repeat(43)}`,
   from: new Date("2026-09-15T00:00:00Z"), trackingFrom: new Date("2026-09-17T00:00:00Z"),
-  trackingId: randomUUID(), projectId: randomUUID(), origin: "https://octopus-review.ai",
+  trackingId: randomUUID(), projectId: randomUUID(), origin: "https://mergwell.ai",
 };
 const record = {
   schemaVersion: 1, recordType: "visit", eventId: randomUUID(), trackingId: config.trackingId,
@@ -35,6 +35,8 @@ describe("Unified Ads tracking delivery", () => {
       UNIFIED_ADS_TRACKING_FROM: config.trackingFrom.toISOString(), UNIFIED_ADS_TRACKING_ID: config.trackingId,
       UNIFIED_ADS_PROJECT_ID: config.projectId, UNIFIED_ADS_TRACKING_ORIGIN: config.origin };
     expect(resolveTrackingConfig(env)).toEqual(config);
+    expect(resolveTrackingConfig({ ...env, UNIFIED_ADS_TRACKING_ORIGIN: "https://octopus-review.ai" })?.origin).toBe("https://octopus-review.ai");
+    expect(() => resolveTrackingConfig({ ...env, UNIFIED_ADS_TRACKING_ORIGIN: "https://evil.example" })).toThrow();
     for (const field of ["UNIFIED_ADS_TRACKING_FROM", "UNIFIED_ADS_TRACKING_ID", "UNIFIED_ADS_PROJECT_ID", "UNIFIED_ADS_TRACKING_ORIGIN"]) {
       expect(() => resolveTrackingConfig({ ...env, [field]: "" })).toThrow();
     }

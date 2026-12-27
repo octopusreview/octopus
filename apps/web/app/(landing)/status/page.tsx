@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description:
     "Real-time system status and incident history for Mergwell.",
   alternates: {
-    canonical: "https://octopus-review.ai/status",
+    canonical: "https://mergwell.ai/status",
   },
 };
 

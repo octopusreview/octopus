@@ -271,7 +271,7 @@ jobs:
             Stable images promote accepted RC digests without rebuilding.
 
             Mergwell Cloud can now connect to private LAN/VPN Forgejo through a local
-            connector. Choose your setup at https://octopus-review.ai/docs/integrations#forgejo.
+            connector. Choose your setup at https://mergwell.ai/docs/integrations#forgejo.
             The standalone connector image is
             `ghcr.io/octopusreview/octopus-selfhost:forgejo-connector-${{ steps.tags.outputs.semver }}`.
 

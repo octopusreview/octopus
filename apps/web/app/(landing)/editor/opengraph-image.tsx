@@ -5,5 +5,5 @@ export const size = CARD_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
-  return titleCard("Mergwell in your editor", "octopus-review.ai/editor");
+  return titleCard("Mergwell in your editor", "mergwell.ai/editor");
 }

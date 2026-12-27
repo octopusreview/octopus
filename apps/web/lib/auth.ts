@@ -14,13 +14,14 @@ import { reasonToMessage, validateEmailForSignup } from "./email-validator";
 import { normalizeEmail } from "./email-normalize";
 import { assertUserNotBanned } from "./session-guard";
 import { checkSignupVelocity } from "./signup-velocity";
+import { appOrigins } from "./same-origin";
 
 // Email/password sign-in + sign-up (and the first-boot admin seed) are a
 // self-hosted opt-in. On the multi-tenant SaaS, sign-in is OAuth + magic-link.
 const IS_SELF_HOSTED = process.env.NEXT_PUBLIC_OCTOPUS_SELF_HOSTED === "true";
 
 export const auth = betterAuth({
-  trustedOrigins: [process.env.BETTER_AUTH_URL!],
+  trustedOrigins: appOrigins(process.env.BETTER_AUTH_URL),
   // Resolve the client IP from the edge-set, hard-to-spoof header first, then
   // fall back through the proxy chain. This IP feeds audit logs and the
   // signup-abuse (Sybil) signal, so the source must not be the client-set first

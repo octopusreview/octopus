@@ -10,7 +10,7 @@ export const metadata = {
   description:
     "Use Mergwell with Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, or Cursor through the Mergwell CLI and a reusable skill.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/cli/ai-agents",
+    canonical: "https://mergwell.ai/docs/cli/ai-agents",
   },
 };
 

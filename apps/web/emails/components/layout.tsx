@@ -15,11 +15,11 @@ import { formatInlineEmailHtml } from "@/lib/html";
 const APP_URL =
   process.env.BETTER_AUTH_URL ||
   process.env.NEXT_PUBLIC_APP_URL ||
-  "https://octopus-review.ai";
+  "https://mergwell.ai";
 
 // Always use production URL for email assets (images, logo)
 // so they render correctly even when sent from localhost
-const ASSET_URL = "https://octopus-review.ai";
+const ASSET_URL = "https://mergwell.ai";
 
 interface EmailLayoutProps {
   body: string;

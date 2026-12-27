@@ -22,11 +22,11 @@ export const metadata: Metadata = {
     title: "Mergwell vs Greptile — AI Code Review Comparison",
     description:
       "Compare Mergwell and Greptile for AI code review and codebase intelligence. Architecture, pricing, self-hosting, and licensing.",
-    url: "https://octopus-review.ai/vs-greptile",
+    url: "https://mergwell.ai/vs-greptile",
     type: "website",
   },
   alternates: {
-    canonical: "https://octopus-review.ai/vs-greptile",
+    canonical: "https://mergwell.ai/vs-greptile",
   },
 };
 

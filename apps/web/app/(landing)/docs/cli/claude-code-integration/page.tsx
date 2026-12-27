@@ -5,7 +5,7 @@ import { DocsJsonLd } from "../../docs-json-ld";
 export const metadata = {
   title: "Claude Code Integration",
   description: "Install the Mergwell plugin from its publisher marketplace, configure your token, and check the connection in Claude Code. A CLI and skill setup is also available.",
-  alternates: { canonical: "https://octopus-review.ai/docs/cli/claude-code-integration" },
+  alternates: { canonical: "https://mergwell.ai/docs/cli/claude-code-integration" },
 };
 
 const linkClass = "text-cyan-400 underline underline-offset-4";

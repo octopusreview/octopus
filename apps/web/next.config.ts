@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   expireTime: 3600,
   experimental: {
     serverActions: {
-      allowedOrigins: ["octopus-review.ai", "*.octopus-review.ai"],
+      allowedOrigins: ["mergwell.ai", "*.mergwell.ai", "octopus-review.ai", "*.octopus-review.ai"],
     },
   },
   images: {

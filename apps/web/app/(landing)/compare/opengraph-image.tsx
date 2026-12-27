@@ -5,5 +5,5 @@ export const size = CARD_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
-  return titleCard("Compare Mergwell with other AI code review tools", "octopus-review.ai/compare");
+  return titleCard("Compare Mergwell with other AI code review tools", "mergwell.ai/compare");
 }

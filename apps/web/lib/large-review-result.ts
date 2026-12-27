@@ -239,7 +239,7 @@ export async function handleLargeReviewResult(
       const summaryBody = [
         summaryHeader,
         findingsBlock,
-        `<sub>Reviewed by [Mergwell](https://octopus-review.ai) (large-PR pipeline, no inline comments).</sub>`,
+        `<sub>Reviewed by [Mergwell](https://mergwell.ai) (large-PR pipeline, no inline comments).</sub>`,
       ]
         .filter(Boolean)
         .join("\n\n");

@@ -193,7 +193,7 @@ export async function POST(request: NextRequest) {
       content,
       excerpt,
       coverImageUrl,
-      authorName = "Octopus Team",
+      authorName = "Mergwell Team",
       status = "draft",
       generateSeo = false,
       tags,

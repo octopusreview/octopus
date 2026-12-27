@@ -177,7 +177,7 @@ export async function processSlackQuestion({
       : "No pull requests yet.";
 
     // 5. Slack-specific system prompt
-    const systemPrompt = `You are Octopus, an AI assistant with deep knowledge of the user's codebase and organization.
+    const systemPrompt = `You are Mergwell, an AI assistant with deep knowledge of the user's codebase and organization.
 A Slack user (@${userName}) is asking a question via the /octopus slash command.
 
 RULES:
@@ -290,7 +290,7 @@ ${chatHistoryContext || "No relevant previous conversations found."}
           elements: [
             {
               type: "mrkdwn",
-              text: `Powered by Octopus${sourceCounts ? ` | Sources: ${sourceCounts}` : ""}`,
+              text: `Powered by Mergwell${sourceCounts ? ` | Sources: ${sourceCounts}` : ""}`,
             },
           ],
         },
@@ -346,7 +346,7 @@ ${chatHistoryContext || "No relevant previous conversations found."}
         body: JSON.stringify({
           response_type: "ephemeral",
           replace_original: true,
-          text: `:warning: Sorry, I couldn't process your question. Please try again later.\n\nIf the issue persists, check that repositories are indexed in Octopus.`,
+          text: `:warning: Sorry, I couldn't process your question. Please try again later.\n\nIf the issue persists, check that repositories are indexed in Mergwell.`,
         }),
       });
     } catch (postErr) {

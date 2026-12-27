@@ -700,7 +700,7 @@ export function truncateForGithubComment(body: string): string {
   const marker =
     "\n\n---\n\n> ⚠️ **Comment truncated** — this review exceeded GitHub's per-comment size cap. " +
     "Visit the dashboard for the full version.";
-  const heading = /^## 🐙 Octopus Review[ \t]*$/m.exec(body);
+  const heading = /^## (?:Mergwell|🐙 Octopus) Review[ \t]*$/m.exec(body);
   const footer = /^Last reviewed commit: [0-9a-f]{40}[ \t]*$/im.exec(body);
   const score = /^### Score[ \t]*\r?\n([\s\S]*?)(?=^#{1,6} |^Last reviewed commit:|(?![\s\S]))/m.exec(body);
   if (heading && footer && score) {
@@ -740,7 +740,7 @@ export function truncateForGithubComment(body: string): string {
   let cut = cutAtBoundary ? hardCut.slice(0, lastBoundary) : hardCut;
   // Never end on a lone high surrogate — `String.slice` operates on UTF-16
   // code units and can bisect a surrogate pair (emoji, including the
-  // 🔴🟠🟡 severity markers Octopus reviews are full of). The result is a
+  // 🔴🟠🟡 severity markers Mergwell reviews are full of). The result is a
   // malformed string that `JSON.stringify` emits as an unpaired \ud83d
   // escape, which RFC 8259 leaves to the receiver's discretion — GitHub
   // may reject it, recreating the same silent-after-paid-LLM-call failure
@@ -786,12 +786,13 @@ export async function findPullRequestSummaryComment(
     const comments = await res.json() as { id: number; body?: string; performed_via_github_app?: { id: number } | null }[];
     // Existing reservations may have been published by a pre-upgrade replica.
     // Match only the same opaque reference and App; never adopt by display text.
-    const portable = /^Octopus publication reference: ([A-Za-z0-9_-]+):([1-9][0-9]*)$/.exec(marker);
-    const legacyMarker = portable ? `<!-- octopus-summary:${portable[1]}:${portable[2]} -->` : undefined;
+    const portable = /^Mergwell publication reference: ([A-Za-z0-9_-]+):([1-9][0-9]*)$/.exec(marker);
+    // Two older forms of the same reference: the line used before the rename, and the HTML comment before that.
+    const legacyMarkers = portable ? [`Octopus publication reference: ${portable[1]}:${portable[2]}`, `<!-- octopus-summary:${portable[1]}:${portable[2]} -->`] : [];
     const match = comments.find(comment => {
       if (String(comment.performed_via_github_app?.id) !== String(config.appId)) return false;
       const lines = comment.body?.split("\n") ?? [];
-      return lines.includes(marker) || (legacyMarker !== undefined && lines.includes(legacyMarker));
+      return lines.includes(marker) || legacyMarkers.some(legacy => lines.includes(legacy));
     });
     if (match) return match.id;
     if (comments.length < 100) return null;

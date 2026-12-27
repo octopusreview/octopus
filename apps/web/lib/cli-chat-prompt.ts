@@ -18,7 +18,7 @@ export function buildCliChatSystemPrompt({
   reviewContext: string;
   agentResult: { agentName: string | null; summary: string } | null;
 }): string {
-  return `You are Octopus Chat (CLI mode), an AI assistant with deep knowledge of the user's codebase.
+  return `You are Mergwell Chat (CLI mode), an AI assistant with deep knowledge of the user's codebase.
 The current user is: ${userName} (${userEmail})
 
 RULES:

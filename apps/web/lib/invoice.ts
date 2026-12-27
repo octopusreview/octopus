@@ -8,7 +8,7 @@ export type InvoiceData = {
   org: { name: string; billingEmail: string | null };
 };
 
-const BRAND = "Octopus Review";
+const BRAND = "Mergwell";
 const BRAND_ADDR = "octopus-review.ai";
 const ACCENT = "#0E6E64";
 

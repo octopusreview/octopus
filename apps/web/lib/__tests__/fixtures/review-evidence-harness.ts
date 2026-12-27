@@ -76,7 +76,7 @@ const block = (findings: unknown) => `${FINDINGS_START_MARKER}\n${JSON.stringify
 function report(findings: InlineFinding[], prose = "The migration is not registered and must be fixed before merge."): string {
   const labels = ["🔴 Critical", "🟠 High", "🟡 Medium", "🔵 Low", "💡 Nit"];
   const counts = labels.map(label => `| ${label} | ${findings.filter(f => f.severity === label.split(" ")[0]).length} |`).join("\n");
-  return `## 🐙 Octopus Review
+  return `## Mergwell Review
 
 ### Summary
 ${prose}

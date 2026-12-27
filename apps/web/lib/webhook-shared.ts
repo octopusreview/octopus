@@ -138,7 +138,7 @@ async function startReviewFlowInternal(params: StartReviewParams, forgejoTransac
     return { started: true, pullRequestId: pr.id };
   }
 
-  const placeholderBody = `> 🐙 **Octopus Review** is queued for head \`${pr.headSha || "unknown"}\`. This summary will update when the review finishes.`;
+  const placeholderBody = `> **Mergwell Review** is queued for head \`${pr.headSha || "unknown"}\`. This summary will update when the review finishes.`;
   try {
     if (provider === "github" && installationId) {
       await publishReviewSummary({ pullRequestId: pr.id, headSha: pr.headSha, reviewRequestVersion: pr.reviewRequestVersion,

@@ -64,7 +64,7 @@ for (const provider of ["bitbucket", "gitlab"] as const) {
     ? { uuid: "foreign", url: "https://unrelated.example.test/hook", description: "Keep me", active: true, events: ["repo:push"] }
     : { id: 2, url: "https://unrelated.example.test/hook", note_events: false };
   const known = provider === "bitbucket"
-    ? { uuid: "hook1", url: callback, description: "Octopus Review (org_fixture) [integration]", active: true, secret_set: true, events: ["pullrequest:created", "pullrequest:updated", "pullrequest:comment_created"] }
+    ? { uuid: "hook1", url: callback, description: "Mergwell (org_fixture) [integration]", active: true, secret_set: true, events: ["pullrequest:created", "pullrequest:updated", "pullrequest:comment_created"] }
     : { id: 1, url: ownedUrl, note_events: true, merge_requests_events: true, enable_ssl_verification: true, token_present: true, alert_status: "executable", disabled_until: null };
   let onPost: (() => Promise<void>) | undefined;
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -127,8 +127,18 @@ for (const provider of ["bitbucket", "gitlab"] as const) {
   assert(calls.every(c => c.method === "GET"));
   paginated = false;
 
+  if (provider === "bitbucket") {
+    // A hook created before the rename keeps its old description and must still count as ours.
+    calls.length = 0;
+    hooks = [{ ...known, description: "Octopus Review (org_fixture) [integration]" }];
+    assert.equal(await setup(), "hook1");
+    assert(!calls.some(c => c.method === "POST"), "A pre-rename hook must be reused, not duplicated");
+    hooks = [{ ...known, description: "Octopus Review (org_fixture) [older-connection]" }];
+    await assert.rejects(setup(), /no saved ownership evidence/);
+  }
+
   calls.length = 0;
-  hooks = [{ ...known, ...(provider === "bitbucket" ? { description: "Octopus Review" } : { url: callback }) }];
+  hooks = [{ ...known, ...(provider === "bitbucket" ? { description: "Mergwell" } : { url: callback }) }];
   await assert.rejects(setup(), /no saved ownership evidence/);
   assert(!calls.some(c => c.method === "POST"));
 

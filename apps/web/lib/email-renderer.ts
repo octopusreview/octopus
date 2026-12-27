@@ -82,7 +82,7 @@ export async function renderEmailPreview(
   },
   variables: Record<string, string>,
 ): Promise<RenderResult> {
-  const fromName = content.fromName || "Octopus";
+  const fromName = content.fromName || "Mergwell";
   const fromEmail = content.fromEmail || "notifications@example.com";
   const from = `${fromName} <${fromEmail}>`;
 

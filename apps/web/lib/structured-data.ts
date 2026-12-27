@@ -2,7 +2,7 @@
  * Shared schema.org entities for the marketing site. One Organization entity
  * (with sameAs profiles) is emitted site-wide from the landing layout and
  * referenced by @id from page-level schemas, so search engines and LLM
- * crawlers resolve "Octopus" to one entity and its public profiles.
+ * crawlers resolve "Mergwell" to one entity and its public profiles.
  */
 export const SITE_URL = "https://octopus-review.ai";
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
@@ -24,15 +24,15 @@ export const AI_VENDORS_SENTENCE =
 export const ORGANIZATION_ENTITY = {
   "@type": "Organization",
   "@id": ORGANIZATION_ID,
-  name: "Octopus",
-  alternateName: "Octopus Review",
+  name: "Mergwell",
+  alternateName: "Mergwell",
   url: SITE_URL,
   logo: {
     "@type": "ImageObject",
-    url: `${SITE_URL}/brand/octopus-mark.png`,
+    url: `${SITE_URL}/brand/mergwell-mark.png`,
   },
   description:
-    "Octopus is an AI code review service that reviews every pull request on GitHub, GitLab, Bitbucket and Forgejo with full-repository context and posts severity-rated findings inline.",
+    "Mergwell is an AI code review service that reviews every pull request on GitHub, GitLab, Bitbucket and Forgejo with full-repository context and posts severity-rated findings inline.",
   sameAs: [...SOCIAL_PROFILES],
 } as const;
 
@@ -47,8 +47,8 @@ export const WEBSITE_JSON_LD = {
   "@type": "WebSite",
   "@id": WEBSITE_ID,
   url: SITE_URL,
-  name: "Octopus",
-  alternateName: "Octopus Review",
+  name: "Mergwell",
+  alternateName: "Mergwell",
   inLanguage: "en",
   publisher: { "@id": ORGANIZATION_ID },
 } as const;
@@ -58,8 +58,8 @@ export const WEBSITE_JSON_LD = {
  * the organization; a named author is a person.
  */
 export function blogAuthorJsonLd(authorName: string) {
-  return authorName === "Octopus Team"
-    ? { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Octopus", url: SITE_URL }
+  return authorName === "Mergwell Team" || authorName === "Octopus Team" // posts published before the rename
+    ? { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Mergwell", url: SITE_URL }
     : { "@type": "Person", name: authorName };
 }
 
@@ -83,7 +83,7 @@ export function docsPageJsonLd(input: {
         "@type": "WebPage",
         "@id": url,
         url,
-        name: `${input.title} | Octopus Docs`,
+        name: `${input.title} | Mergwell Docs`,
         description: input.description,
         isPartOf: { "@id": WEBSITE_ID },
         publisher: { "@id": ORGANIZATION_ID },
@@ -102,7 +102,7 @@ export function docsPageJsonLd(input: {
 }
 
 /**
- * Product + Offer for /docs/pricing. Octopus has no per-seat plan: signup is
+ * Product + Offer for /docs/pricing. Mergwell has no per-seat plan: signup is
  * free with starter credits and usage is billed at 2x provider list price, so
  * the Offer is price 0 with the usage terms in its description.
  */
@@ -112,7 +112,7 @@ export function pricingProductJsonLd() {
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${SITE_URL}/#product`,
-    name: "Octopus AI Code Review",
+    name: "Mergwell AI Code Review",
     description:
       "AI code review for pull requests on GitHub, GitLab, Bitbucket and Forgejo. Usage-based: free credits on signup, then AI usage billed at 2x the provider's list price. No per-seat fee. Bring your own API keys to pay providers directly.",
     brand: { "@id": ORGANIZATION_ID },

@@ -506,7 +506,7 @@ mock.module("@/lib/repo-config", () => ({
   buildRepoConfigUserBlock: () => "", normalizeRepoConfigFiles: () => [],
 }));
 
-const report = `## 🐙 Octopus Review
+const report = `## Mergwell Review
 ### Summary
 The changed access needs a null check.
 ### Score

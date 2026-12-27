@@ -614,7 +614,7 @@ export async function createProjectWebhook(
       if (!owned.merge_requests_events || !owned.note_events
         || owned.enable_ssl_verification === false || owned.token_present === false
         || (owned.alert_status && owned.alert_status !== "executable") || owned.disabled_until) {
-        throw new WebhookSetupError("The existing Octopus GitLab webhook needs attention. Check its URL, secret token, merge-request/comment events, TLS verification and enabled state in project settings, then retry setup.");
+        throw new WebhookSetupError("The existing Mergwell GitLab webhook needs attention. Check its URL, secret token, merge-request/comment events, TLS verification and enabled state in project settings, then retry setup.");
       }
       return owned.id;
     }

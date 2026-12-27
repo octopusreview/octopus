@@ -989,7 +989,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
   // review itself.
   if (pr.headSha && usesProjectApi && !isForgejoConnector) {
     await projectProvider
-      .setCommitStatus(org.id, projectPath, pr.headSha, "running", COMMIT_STATUS_NAME, "Octopus review in progress")
+      .setCommitStatus(org.id, projectPath, pr.headSha, "running", COMMIT_STATUS_NAME, "Mergwell review in progress")
       .catch((err) => console.error("[reviewer] Failed to set provider running status:", safeErrorDetails(err)));
   }
 
@@ -1004,7 +1004,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
   }
 
   try {
-    if (!isForgejoConnector) reviewCommentId = await publishMainComment("> 🐙 **Octopus Review** — Preparing review...");
+    if (!isForgejoConnector) reviewCommentId = await publishMainComment("> **Mergwell Review** — Preparing review...");
     startingReview = false;
     failureStage = "indexing";
     // Phase 0: Ensure the repository is indexed before preparing review context
@@ -1033,7 +1033,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
           if (reviewCommentId) {
             await providerUpdateComment(
               reviewCommentId,
-              "> 🐙 **Octopus Review** — Repository already indexed ✓.\n>\n> Preparing repository analysis...",
+              "> **Mergwell Review** — Repository already indexed ✓.\n>\n> Preparing repository analysis...",
             );
           }
         } else if (currentStatus === "indexing") {
@@ -1042,7 +1042,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
           if (reviewCommentId) {
             await providerUpdateComment(
               reviewCommentId,
-              "> 🐙 **Octopus Review** — Repository indexing is in progress.\n>\n> This review has been re-queued and will start automatically once indexing completes.",
+              "> **Mergwell Review** — Repository indexing is in progress.\n>\n> This review has been re-queued and will start automatically once indexing completes.",
             );
           }
           outcomeDeferred = true;
@@ -1071,7 +1071,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
             if (reviewCommentId) {
               await providerUpdateComment(
                 reviewCommentId,
-                "> 🐙 **Octopus Review** — Repository indexing failed and could not be recovered.\n>\n> Please re-trigger the review by commenting `@octopusreview`.",
+                "> **Mergwell Review** — Repository indexing failed and could not be recovered.\n>\n> Please re-trigger the review by commenting `@octopusreview`.",
               );
             }
             // Terminal — the review won't run, so finalize the GitLab status
@@ -1111,7 +1111,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
           if (reviewCommentId) {
             await providerUpdateComment(
               reviewCommentId,
-              "> 🐙 **Octopus Review** — This repository hasn't been indexed yet.\n>\n> Indexing in progress... this may take a few minutes. (Step 1/3)",
+              "> **Mergwell Review** — This repository hasn't been indexed yet.\n>\n> Indexing in progress... this may take a few minutes. (Step 1/3)",
             );
           }
 
@@ -1177,8 +1177,8 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
       // Settings" with no clickable path. See credit-health diagnosis.
       const appUrl = process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://octopus-review.ai";
       const limitMsg = outOfCredits
-        ? `> 🐙 **Octopus Review** — Your organization is **out of credits**. [**Add credits**](${appUrl}/settings/billing) or add your own [API keys](${appUrl}/settings/api-keys) to start receiving reviews again.`
-        : `> 🐙 **Octopus Review** — Your organization has reached its monthly AI usage limit.\n>\n> [Raise your limit](${appUrl}/settings/billing) or add your own [API keys](${appUrl}/settings/api-keys) to continue receiving reviews.`;
+        ? `> **Mergwell Review** — Your organization is **out of credits**. [**Add credits**](${appUrl}/settings/billing) or add your own [API keys](${appUrl}/settings/api-keys) to start receiving reviews again.`
+        : `> **Mergwell Review** — Your organization has reached its monthly AI usage limit.\n>\n> [Raise your limit](${appUrl}/settings/billing) or add your own [API keys](${appUrl}/settings/api-keys) to continue receiving reviews.`;
       if (reviewCommentId) {
         await providerUpdateComment(reviewCommentId, limitMsg);
       } else {
@@ -1244,7 +1244,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
       if (reviewCommentId) {
         await providerUpdateComment(
           reviewCommentId,
-          "> 🐙 **Octopus Review** — Repository indexed ✓.\n>\n> Analyzing repository before reviewing this pull request... (Step 2/3)",
+          "> **Mergwell Review** — Repository indexed ✓.\n>\n> Analyzing repository before reviewing this pull request... (Step 2/3)",
         );
       }
     });
@@ -1252,7 +1252,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
       if (reviewCommentId) {
         await providerUpdateComment(
           reviewCommentId,
-          "> 🐙 **Octopus Review** — Repository indexing or analysis is in progress.\n>\n> This review will retry automatically once repository preparation completes.",
+          "> **Mergwell Review** — Repository indexing or analysis is in progress.\n>\n> This review will retry automatically once repository preparation completes.",
         );
       }
       outcomeDeferred = true;
@@ -1260,15 +1260,15 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
       return;
     }
     if (isForgejoConnector) {
-      if (pr.headSha) await forgejo.setCommitStatus(org.id, projectPath, pr.headSha, "running", COMMIT_STATUS_NAME, "Octopus review in progress");
-      reviewCommentId = await publishMainComment("> 🐙 **Octopus Review** — Preparing review...");
+      if (pr.headSha) await forgejo.setCommitStatus(org.id, projectPath, pr.headSha, "running", COMMIT_STATUS_NAME, "Mergwell review in progress");
+      reviewCommentId = await publishMainComment("> **Mergwell Review** — Preparing review...");
     }
     if (reviewCommentId) {
       await providerUpdateComment(
         reviewCommentId,
         preparation === "empty"
-          ? "> 🐙 **Octopus Review** — The base branch has no indexable content yet.\n>\n> Reviewing the changes in this pull request..."
-          : "> 🐙 **Octopus Review** — Repository indexed and analyzed ✓.\n>\n> Starting PR review... (Step 3/3)",
+          ? "> **Mergwell Review** — The base branch has no indexable content yet.\n>\n> Reviewing the changes in this pull request..."
+          : "> **Mergwell Review** — Repository indexed and analyzed ✓.\n>\n> Starting PR review... (Step 3/3)",
       );
     }
 
@@ -2301,7 +2301,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
       }
       const parts = [header];
       if (findingsBlock) parts.push(findingsBlock);
-      parts.push(`<sub>Reviewed by [Octopus Review](https://octopus-review.ai), an AI-powered PR review tool.</sub>`);
+      parts.push(`<sub>Reviewed by [Mergwell](https://octopus-review.ai), an AI-powered PR review tool.</sub>`);
       return parts.join("\n\n");
     };
 
@@ -2732,7 +2732,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
     const interruptedTwice = failureStage === "generation" && !attemptCoverage?.assessment?.responseSha256 && attemptCoverage?.assessment?.attempts?.length === 1
       ? `Review generation was interrupted twice and was not completed. No score was produced. Comment \`${isForgejo ? "@octopus" : "@octopus-review"}\` to run it again.` : null;
     const failureBody = attemptCoverage?.assessment && !attemptSaved
-      ? applyReviewCoverage(`## 🐙 Octopus Review\n\n${interruptedTwice ?? "Assessment failed or was interrupted. No complete assessment is available."}`, attemptCoverage, failureAttemptId) : null;
+      ? applyReviewCoverage(`## Mergwell Review\n\n${interruptedTwice ?? "Assessment failed or was interrupted. No complete assessment is available."}`, attemptCoverage, failureAttemptId) : null;
     if (failureBody && attemptCoverage) {
       await saveReviewAttempt(failureAttemptId, pr.id, attemptCoverage, failureBody).then(() => { outcomeArchiveId = failureAttemptId; }).catch(e => console.error("[reviewer] Failed to archive interrupted assessment:", safeErrorDetails(e)));
     }
@@ -2743,7 +2743,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
     } else if (reviewCommentId) {
       await providerUpdateComment(
         reviewCommentId,
-        failureBody ?? `> 🐙 **Octopus Review** encountered an error while analyzing this pull request.\n>\n> \`${errorMessage}\`\n>\n> Please try again by commenting \`${isForgejo ? "@octopus" : "@octopus-review"}\` on this PR.`,
+        failureBody ?? `> **Mergwell Review** encountered an error while analyzing this pull request.\n>\n> \`${errorMessage}\`\n>\n> Please try again by commenting \`${isForgejo ? "@octopus" : "@octopus-review"}\` on this PR.`,
         failureAttemptId,
       ).catch((e) => console.error("[reviewer] Failed to update placeholder with error:", safeErrorDetails(e)));
     }
@@ -2759,7 +2759,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
         "failure",
         {
           title: attemptCoverage?.assessment?.failure?.stage === "generation" ? "Review generation failed" : "Review failed",
-          summary: `${interruptedTwice ?? `Octopus Review encountered an error: ${errorMessage}${failureCode ? "." : ""}`}${failureCode ? ` Attempt: ${failureAttemptId}. Failure code: \`${failureCode}\`.` : ""}`,
+          summary: `${interruptedTwice ?? `Mergwell encountered an error: ${errorMessage}${failureCode ? "." : ""}`}${failureCode ? ` Attempt: ${failureAttemptId}. Failure code: \`${failureCode}\`.` : ""}`,
         },
       ).catch((e) => console.error("[reviewer] Failed to update check run:", safeErrorDetails(e)));
     }

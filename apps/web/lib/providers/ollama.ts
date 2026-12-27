@@ -119,7 +119,7 @@ export const ollamaProvider: Provider = {
     if (params.system) messages.push({ role: "system", content: stripLoneSurrogates(params.system) });
     for (const m of params.messages) messages.push({ role: m.role, content: stripLoneSurrogates(m.content) });
 
-    // Octopus namespaces local models as "ollama:<model>"; strip the prefix.
+    // Mergwell namespaces local models as "ollama:<model>"; strip the prefix.
     const model = params.model.startsWith("ollama:") ? params.model.slice(7) : params.model;
 
     const response = await client.chat.completions.create(observeAiRequest(params, "ollama", {

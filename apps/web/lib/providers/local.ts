@@ -8,7 +8,7 @@ import { OfflineLocalAgentError } from "../provider-failure";
 /**
  * Local-agent bridge provider. Dispatches the LLM call to a developer's
  * laptop (running `octp agent serve`) instead of calling a provider API
- * directly. Lets cloud Octopus route reviews through a local Ollama, a
+ * directly. Lets cloud Mergwell route reviews through a local Ollama, a
  * subscription-mode Claude Code CLI, or anything else the agent can run.
  *
  * Model ID convention: `local:<actual-model-id>`. The local agent

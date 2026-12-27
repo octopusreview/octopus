@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
 
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Creating GitHub App…</title></head>
 <body style="font-family:system-ui;padding:2rem;color:#444">
-<p>Redirecting to GitHub to create your Octopus GitHub App…</p>
+<p>Redirecting to GitHub to create your Mergwell GitHub App…</p>
 <form id="f" method="post" action="${htmlAttr(actionUrl)}">
 <input type="hidden" name="manifest" value="${htmlAttr(JSON.stringify(manifest))}">
 <noscript><button type="submit">Continue to GitHub</button></noscript>

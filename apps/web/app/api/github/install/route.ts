@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
 
   // Funnel: signup → install started → connected (see /api/github/callback).
   // Fire-and-forget: telemetry must never block or fail the onboarding redirect
-  // (Octopus review #762) — a transient audit-log error can't strand the user.
+  // (Mergwell review #762) — a transient audit-log error can't strand the user.
   void writeAuditLog({
     action: "integration.install_started",
     category: "system",

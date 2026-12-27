@@ -55,7 +55,7 @@ export async function recordVendorAccess(opts: {
 }
 
 /**
- * Cross-org telemetry aggregation for the vendor (Octopus staff) console.
+ * Cross-org telemetry aggregation for the vendor (Mergwell staff) console.
  *
  * Privacy contract: org-level AGGREGATES by default (counts + volume, no member
  * identities). Member-level detail (names) is included ONLY for orgs that have

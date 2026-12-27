@@ -14,7 +14,7 @@ import { MAX_LOCAL_REVIEW_DIFF_BYTES } from "@/lib/cli-limits";
  * POST /api/cli/review-local
  *
  * Bare-mode local review for `octp review` when the repo isn't (yet)
- * connected to Octopus. Same LLM call + findings parser as the
+ * connected to Mergwell. Same LLM call + findings parser as the
  * canonical `/api/cli/repos/[id]/local-review`, but without:
  *
  *   - vector context search (needs an indexed repo)

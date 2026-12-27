@@ -34,7 +34,7 @@ export async function sendInvitationEmail({
     // Fallback if template missing
     await sendEmail({
       to: email,
-      subject: `You've been invited to join ${organizationName} on Octopus`,
+      subject: `You've been invited to join ${organizationName} on Mergwell`,
       html: `<p>${inviterName} has invited you to join ${organizationName}. <a href="${acceptUrl}">Accept</a></p>`,
     });
     return;

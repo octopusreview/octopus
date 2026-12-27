@@ -18,7 +18,7 @@ describe("buildAppManifest", () => {
     expect(m.public).toBe(false);
   });
 
-  it("requests exactly the permissions and events Octopus needs", () => {
+  it("requests exactly the permissions and events Mergwell needs", () => {
     expect(m.default_permissions).toEqual({
       contents: "read",
       pull_requests: "write",

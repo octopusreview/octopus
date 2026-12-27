@@ -35,7 +35,7 @@ const target = { pullRequestId: "fixture-pr", headSha: head, reviewRequestVersio
 // The two observed prose shapes are synthetic; private customer source is not a fixture.
 const prose = "### Summary\nStatuses are `available|partial|missing|conflicting`.\n\n### Risk Assessment\nThe field has type `string | null`.";
 const score = "### Score\n| Category | Score | Notes |\n| --- | --- | --- |\n| **Overall** | **5/5** | No defects |";
-const original = `## 🐙 Octopus Review\n\n${prose}\n\n${score}\n\nLast reviewed commit: ${head}`;
+const original = `## Mergwell Review\n\n${prose}\n\n${score}\n\nLast reviewed commit: ${head}`;
 current.reviewBody = original;
 archived[0].reviewBody = original;
 const before = structuredClone(archived);
@@ -66,7 +66,7 @@ for (const source of [
   "!".repeat(2_046) + " `a|b`", // Aggregate punctuation, including the span, exceeds 2,048.
 ]) {
   assert.equal(formatReviewInlinePipes(source), source);
-  const body = `## 🐙 Octopus Review\n\n${source}\n\n${score}\n\nLast reviewed commit: ${head}`;
+  const body = `## Mergwell Review\n\n${source}\n\n${score}\n\nLast reviewed commit: ${head}`;
   current.reviewBody = body;
   archived[0].reviewBody = body;
   const saved = structuredClone(archived);

@@ -208,7 +208,7 @@ describe("excluded archives and supplied source findings", () => {
     const common = { severity: "🟠", category: "Security", filePath: "src/extract.ts", startLine: 2, endLine: 2, confidence: 95, suggestion: "Validate paths before extraction.", fixPrompt: "" };
     const grounded = { ...common, title: "Constrain extraction paths", description: `The supplied extraction loop processes ${archive} using entry.path directly in writeFileSync; an entry path can escape destination.` };
     const unseen = { ...common, title: "Include the archive", description: `${archive} is missing from the repository.` };
-    const report = (findings: object[]) => `## 🐙 Octopus Review\n\n### Score\n| **Overall** | **2/5** | Extraction |\n\n<!-- OCTOPUS_FINDINGS_START -->\n${JSON.stringify(findings)}\n<!-- OCTOPUS_FINDINGS_END -->`;
+    const report = (findings: object[]) => `## Mergwell Review\n\n### Score\n| **Overall** | **2/5** | Extraction |\n\n<!-- OCTOPUS_FINDINGS_START -->\n${JSON.stringify(findings)}\n<!-- OCTOPUS_FINDINGS_END -->`;
     const groundedOnly = report([grounded]);
     expect(containExcludedInputClaims(groundedOnly, prepared.coverage).body).toBe(groundedOnly);
     const contained = containExcludedInputClaims(report([unseen, grounded]), prepared.coverage);

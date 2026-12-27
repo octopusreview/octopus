@@ -19,13 +19,13 @@ const ANTHROPIC_CALL_TIMEOUT_MS = 14 * 60 * 1000;
  *
  *   "subscription"  → shell out to the `claude` CLI. The CLI carries the
  *                     user's own auth (Pro / Max subscription OR an API key
- *                     stored in ~/.claude). Octopus never sees the credential.
+ *                     stored in ~/.claude). Mergwell never sees the credential.
  *   "api-key"       → use the Anthropic SDK with the org's claudeCodeApiKey
  *                     column. Effectively the same code path as the
  *                     anthropicProvider but billed against this key.
  *
  * Cloud caveat: subscription mode requires the `claude` CLI installed and
- * authed in the runtime environment. The hosted Octopus web container does
+ * authed in the runtime environment. The hosted Mergwell web container does
  * not have it. Practically, subscription mode only works through the local-
  * agent bridge (see `localProvider`) where the laptop has `claude` available.
  * The provider returns a clear error if invoked in an environment without

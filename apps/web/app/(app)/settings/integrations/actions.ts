@@ -77,14 +77,14 @@ export async function getIntegrationWebhookDetails(provider: "bitbucket" | "gitl
   if (provider !== "bitbucket" && provider !== "gitlab") return { error: "Choose Bitbucket or GitLab." };
   try {
     const appUrl = process.env.BETTER_AUTH_URL;
-    if (!appUrl) return { error: "The Octopus application URL is not configured. Ask the instance administrator to set BETTER_AUTH_URL before repairing webhooks." };
+    if (!appUrl) return { error: "The Mergwell application URL is not configured. Ask the instance administrator to set BETTER_AUTH_URL before repairing webhooks." };
     if (provider === "bitbucket") {
       const integration = await prisma.bitbucketIntegration.findUnique({
         where: { organizationId: ctx.orgId }, select: { id: true, webhookSecret: true, webhookUuid: true },
       });
       if (!integration?.webhookSecret) return { error: "No saved Bitbucket webhook secret was found. Reconnect Bitbucket before retrying setup." };
       return { details: { url: `${appUrl}/api/bitbucket/webhook`, secret: integration.webhookSecret,
-        description: `Octopus Review (${ctx.orgId}) [${integration.id}]`, hookId: integration.webhookUuid } };
+        description: `Mergwell (${ctx.orgId}) [${integration.id}]`, hookId: integration.webhookUuid } };
     }
     const integration = await prisma.gitlabIntegration.findUnique({
       where: { organizationId: ctx.orgId }, select: { id: true, webhookSecret: true },
@@ -141,7 +141,7 @@ export async function connectForgejo(formData: FormData): Promise<{ error?: stri
       });
     });
   } catch {
-    return { error: "Could not connect to Forgejo. Check the HTTPS URL, network access, token and read:user, write:repository and write:issue permissions. For private LAN/VPN, choose the local connector or configure direct access on self-hosted Octopus." };
+    return { error: "Could not connect to Forgejo. Check the HTTPS URL, network access, token and read:user, write:repository and write:issue permissions. For private LAN/VPN, choose the local connector or configure direct access on self-hosted Mergwell." };
   }
   return syncForgejo();
 }

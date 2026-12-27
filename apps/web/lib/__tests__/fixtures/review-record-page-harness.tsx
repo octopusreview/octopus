@@ -19,7 +19,7 @@ let orgDeleted = false;
 let activeRepo = true;
 let reads = 0;
 const id = "11111111-2222-4333-8444-555555555555";
-const report = "## 🐙 Octopus Review\n\n### Score\n\n| Category | Score | Notes |\n| --- | --- | --- |\n| Overall | 4/5 | Saved result |\n\n### Findings\n\nOriginal finding with `a | b`.\n\n<script>alert('secret')</script>\n\n![tracking](https://tracker.invalid/pixel.png)\n\n[unsafe](javascript:alert(1))\n\n```js\nconst x = 1;\n```";
+const report = "## Mergwell Review\n\n### Score\n\n| Category | Score | Notes |\n| --- | --- | --- |\n| Overall | 4/5 | Saved result |\n\n### Findings\n\nOriginal finding with `a | b`.\n\n<script>alert('secret')</script>\n\n![tracking](https://tracker.invalid/pixel.png)\n\n[unsafe](javascript:alert(1))\n\n```js\nconst x = 1;\n```";
 const entries = Array.from({ length: 12 }, (_, i) => ({
   id: i === 0 ? id : `00000000-2222-4333-8444-${String(i).padStart(12, "0")}`,
   headSha: String(i).repeat(40).slice(0, 40), createdAt: new Date(Date.UTC(2026, 8, 11, 21 - i)),
@@ -108,7 +108,7 @@ const { prepareReviewInput, applyReviewCoverage } = await import("../../review-c
 const input = prepareReviewInput({ provider: "github", headSha: "a".repeat(40), baseSha: "b".repeat(40), inventoryComplete: true,
   expectedFiles: 1, limitations: [], files: [{ path: "src/example.ts", change: "added", patch: "@@ -0,0 +1 @@\n+export const example = 1;\n" }],
 }, { maxChars: 10_000 });
-const archivedBody = applyReviewCoverage("## 🐙 Octopus Review\n\nA saved response without a valid numeric assessment.\n\n<!-- OCTOPUS_FINDINGS_START -->\n[]\n<!-- OCTOPUS_FINDINGS_END -->", input.coverage, id);
+const archivedBody = applyReviewCoverage("## Mergwell Review\n\nA saved response without a valid numeric assessment.\n\n<!-- OCTOPUS_FINDINGS_START -->\n[]\n<!-- OCTOPUS_FINDINGS_END -->", input.coverage, id);
 const archivedHtml = renderToStaticMarkup(<ReviewRecordView record={{ ...result.record, reviewBody: archivedBody }} />);
 assert.ok(archivedHtml.includes("src/example.ts") && archivedHtml.includes("Assessment:"));
 assert.ok(archivedHtml.includes("Overall: not assessed"), "A complete inventory must not hide invalid assessment status");

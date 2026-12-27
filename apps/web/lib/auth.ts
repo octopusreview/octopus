@@ -62,10 +62,10 @@ export const auth = betterAuth({
             });
             await sendEmail({
               to: user.email,
-              subject: "Reset your Octopus password",
+              subject: "Reset your Mergwell password",
               html:
                 result?.html ??
-                `<p>Click <a href="${url}">here</a> to reset your Octopus password. The link expires in 1 hour.</p>`,
+                `<p>Click <a href="${url}">here</a> to reset your Mergwell password. The link expires in 1 hour.</p>`,
             });
             await writeAuditLog({
               action: "email.password_reset_sent",
@@ -296,10 +296,10 @@ export const auth = betterAuth({
 
         await sendEmail({
           to: email,
-          subject: result?.subject ?? "Sign in to Octopus",
+          subject: result?.subject ?? "Sign in to Mergwell",
           html:
             result?.html ??
-            `<p>Click <a href="${url}">here</a> to sign in to Octopus.</p>`,
+            `<p>Click <a href="${url}">here</a> to sign in to Mergwell.</p>`,
         });
         await writeAuditLog({
           action: "email.magic_link_sent",

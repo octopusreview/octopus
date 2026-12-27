@@ -4,19 +4,19 @@ import { applyBlogEdits } from "@/lib/blog-edits";
 const post = {
   title: "Why the tool is open",
   excerpt: "A short summary. The tool is open source.",
-  content: "## Intro\n\nOctopus is open source and self-hostable.\n\nYour code never leaves your servers. Period.\n",
+  content: "## Intro\n\nMergwell is open source and self-hostable.\n\nYour code never leaves your servers. Period.\n",
 };
 
 it("replaces each text once, in the title, the excerpt or the body, and reports only what changed", () => {
   const result = applyBlogEdits(post, [
-    { before: "Octopus is open source and self-hostable.", after: "Octopus is source-available and self-hostable." },
+    { before: "Mergwell is open source and self-hostable.", after: "Mergwell is source-available and self-hostable." },
     { before: "The tool is open source.", after: "The tool is source-available." },
   ]);
   expect(result.problems).toEqual([]);
   expect(result.applied).toBe(2);
   expect(result.changed).toEqual({
     excerpt: "A short summary. The tool is source-available.",
-    content: "## Intro\n\nOctopus is source-available and self-hostable.\n\nYour code never leaves your servers. Period.\n",
+    content: "## Intro\n\nMergwell is source-available and self-hostable.\n\nYour code never leaves your servers. Period.\n",
   });
 });
 
@@ -45,7 +45,7 @@ it("rejects an empty search text", () => {
 });
 
 it("treats an edit that was applied before as done, so a second run changes nothing", () => {
-  const edits = [{ before: "Octopus is open source and self-hostable.", after: "Octopus is source-available and self-hostable." }];
+  const edits = [{ before: "Mergwell is open source and self-hostable.", after: "Mergwell is source-available and self-hostable." }];
   const first = applyBlogEdits(post, edits);
   const second = applyBlogEdits({ ...post, ...first.changed }, edits);
   expect(second).toEqual({ changed: {}, applied: 0, alreadyApplied: 1, problems: [] });
@@ -82,14 +82,14 @@ it("refuses an edit whose new text contains the old text, which a second run wou
 
 it("refuses two edits where one changes the other's new text, so every accepted list can be run twice", () => {
   const overlapping = [
-    { before: "Octopus is open source and self-hostable.", after: "Octopus is source-available and can be self-hosted." },
+    { before: "Mergwell is open source and self-hostable.", after: "Mergwell is source-available and can be self-hosted." },
     { before: "can be self-hosted", after: "runs on your own servers" },
   ];
   const result = applyBlogEdits(post, overlapping);
-  expect(result.problems).toEqual(['changed again by another edit in the list; combine them into one: "Octopus is open source and self-hostable."']);
+  expect(result.problems).toEqual(['changed again by another edit in the list; combine them into one: "Mergwell is open source and self-hostable."']);
 
   // The same intent as one edit is accepted, and a second run changes nothing.
-  const combined = [{ before: "Octopus is open source and self-hostable.", after: "Octopus is source-available and runs on your own servers." }];
+  const combined = [{ before: "Mergwell is open source and self-hostable.", after: "Mergwell is source-available and runs on your own servers." }];
   const first = applyBlogEdits(post, combined);
   expect(first.problems).toEqual([]);
   expect(applyBlogEdits({ ...post, ...first.changed }, combined)).toEqual({ changed: {}, applied: 0, alreadyApplied: 1, problems: [] });

@@ -8,4 +8,4 @@ Temporary raster logo (December 2026). It is not vector artwork; a redrawn mark 
 
 App icons are size exports of the mark.
 
-See the [brand guidelines](https://octopus-review.ai/brand) for colors, typography and usage rules. The implementation lives in the [shared theme](../../app/globals.css) and [root layout](../../app/layout.tsx).
+See the [brand guidelines](https://mergwell.ai/brand) for colors, typography and usage rules. The implementation lives in the [shared theme](../../app/globals.css) and [root layout](../../app/layout.tsx).

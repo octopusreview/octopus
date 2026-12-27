@@ -113,7 +113,7 @@ For repository readiness, automatic preparation and the first-review milestone, 
       {
         heading: "4. Use the CLI",
         text: `Install the Mergwell CLI for terminal-based workflows:
-curl -fsSL https://octopus-review.ai/install.sh | bash (macOS/Linux) or powershell -c "irm https://octopus-review.ai/install.ps1 | iex" (Windows)
+curl -fsSL https://mergwell.ai/install.sh | bash (macOS/Linux) or powershell -c "irm https://mergwell.ai/install.ps1 | iex" (Windows)
 Key commands: octp chat (chat with your codebase), octp review --pr <number> (review a specific PR), octp repo index (re-index a repository), octp knowledge add (add knowledge documents).`,
       },
       {
@@ -135,8 +135,8 @@ Notifications: Configure Slack and Linear integration for review events.`,
       {
         heading: "Installation",
         text: `Install the Mergwell CLI globally:
-curl -fsSL https://octopus-review.ai/install.sh | bash
-Windows: powershell -c "irm https://octopus-review.ai/install.ps1 | iex"
+curl -fsSL https://mergwell.ai/install.sh | bash
+Windows: powershell -c "irm https://mergwell.ai/install.ps1 | iex"
 After installing, authenticate with: octp login
 Verify your session with: octp whoami`,
       },
@@ -179,7 +179,7 @@ The local agent monitors your project and provides real-time assistance.`,
         text: `octp skills list — List available automation command files.
 octp skills install octopus-fix — Install this Claude Code command into the current project's .claude/commands directory.
 octp skills install --all — Install all available command files there.
-The native CLI does not support --claude or --codex install flags. For Codex, OpenCode, Hermes Agent, OpenClaw, Cursor, or a Claude Code skill, use the shared SKILL.md and per-tool setup at https://octopus-review.ai/docs/cli/ai-agents.`,
+The native CLI does not support --claude or --codex install flags. For Codex, OpenCode, Hermes Agent, OpenClaw, Cursor, or a Claude Code skill, use the shared SKILL.md and per-tool setup at https://mergwell.ai/docs/cli/ai-agents.`,
       },
       {
         heading: "Configuration",
@@ -199,12 +199,12 @@ Multiple profiles are supported for switching between accounts.`,
       {
         heading: "Install the CLI and shared skill",
         text: `Use Mergwell with Claude Code, Codex, OpenCode, Hermes Agent by Nous Research, OpenClaw, and Cursor through the native octp CLI and a shared skill. These are CLI/skill setups; do not invent a published Codex, OpenCode, Hermes, or OpenClaw plugin.
-Follow https://octopus-review.ai/docs/cli to install and run octp login yourself. Install and authenticate in the environment where the agent actually runs commands, including its remote host, container, sandbox, or node. Ask the agent to run octp --version and octp whoami there and confirm the intended organization. These checks do not start a review. Never paste tokens into chat or skill files.
-Download https://octopus-review.ai/skills/octopus/SKILL.md and save it in the location for your tool. This skill is separate from the Claude command files installed by octp skills install. Full guide: https://octopus-review.ai/docs/cli/ai-agents.`,
+Follow https://mergwell.ai/docs/cli to install and run octp login yourself. Install and authenticate in the environment where the agent actually runs commands, including its remote host, container, sandbox, or node. Ask the agent to run octp --version and octp whoami there and confirm the intended organization. These checks do not start a review. Never paste tokens into chat or skill files.
+Download https://mergwell.ai/skills/octopus/SKILL.md and save it in the location for your tool. This skill is separate from the Claude command files installed by octp skills install. Full guide: https://mergwell.ai/docs/cli/ai-agents.`,
       },
       {
         heading: "Agent skill locations and activation",
-        text: `Claude Code: save .claude/skills/octopus/SKILL.md in the project; start a new session and use /octopus. The separately packaged MCP plugin has its own setup at https://octopus-review.ai/docs/cli/claude-code-integration.
+        text: `Claude Code: save .claude/skills/octopus/SKILL.md in the project; start a new session and use /octopus. The separately packaged MCP plugin has its own setup at https://mergwell.ai/docs/cli/claude-code-integration.
 Codex: save .agents/skills/octopus/SKILL.md in the project and invoke $octopus or ask Codex to use the skill.
 OpenCode: save .agents/skills/octopus/SKILL.md (or .opencode/skills/octopus/SKILL.md); start in that project and ask it to use the octopus skill.
 Hermes Agent by Nous Research: save .agents/skills/octopus/SKILL.md; review the project's skills and run hermes skills trust from its root before starting Hermes. Use /skills to check discovery, then /octopus. The CLI and login must exist inside the configured terminal backend, including Docker or SSH.
@@ -215,7 +215,7 @@ Each tool's ordinary terminal permissions and trust controls still apply.`,
       {
         heading: "Choose the review scope",
         text: `For exactly the staged diff, run octp review --staged --no-index --format json from the intended repository. Untracked files are excluded. Default octp review --no-index --format json can include committed changes since upstream plus unstaged tracked changes, and may omit staged-only changes; inspect the intended scope first. --no-index avoids new repository indexing but can use already indexed context. Local JSON's truncated:true means incomplete coverage.
-For a connected repository's PR, octp review --pr 42 (or a full GitHub, GitLab, or Bitbucket PR URL) queues a server-side review. For Forgejo use the PR number from its connected checkout; the native CLI 0.6.0 URL parser does not accept Forgejo PR URLs. Confirm the final result in https://octopus-review.ai/review-logs and on the PR before reporting completion.
+For a connected repository's PR, octp review --pr 42 (or a full GitHub, GitLab, or Bitbucket PR URL) queues a server-side review. For Forgejo use the PR number from its connected checkout; the native CLI 0.6.0 URL parser does not accept Forgejo PR URLs. Confirm the final result in https://mergwell.ai/review-logs and on the PR before reporting completion.
 Reviews send code/diffs and metadata to the configured Mergwell server and AI services and use credits or provider budget, separately from the coding agent subscription. Present findings first; editing files, committing, pushing, and posting comments follow the user's authorization and repository instructions.`,
       },
     ],
@@ -229,13 +229,13 @@ Reviews send code/diffs and metadata to the configured Mergwell server and AI se
         text: `The current Mergwell MCP plugin is octopus-review in the publisher's octopus-review marketplace. In a terminal run:
 claude plugin marketplace add octopusreview/octopus-plugin
 claude plugin install octopus-review@octopus-review
-Inside Claude Code the equivalents start with /plugin marketplace add and /plugin install. This is the publisher's marketplace, not a claim of inclusion in Anthropic's official catalog. Prerequisites: current Claude Code, Node.js 18 or later with npx, Git, and outbound access to GitHub, the npm registry and Mergwell Cloud. The plugin does not need the Mergwell CLI. Guide: https://octopus-review.ai/docs/cli/claude-code-integration.`,
+Inside Claude Code the equivalents start with /plugin marketplace add and /plugin install. This is the publisher's marketplace, not a claim of inclusion in Anthropic's official catalog. Prerequisites: current Claude Code, Node.js 18 or later with npx, Git, and outbound access to GitHub, the npm registry and Mergwell Cloud. The plugin does not need the Mergwell CLI. Guide: https://mergwell.ai/docs/cli/claude-code-integration.`,
       },
       {
         heading: "Configure and verify the Claude plugin",
-        text: `Create an organization API token in https://octopus-review.ai/settings/api-tokens. Inside Claude Code run /plugin configure octopus-review@octopus-review and enter it in the sensitive api_token field. Keep tokens out of chat and Git. Restart Claude Code, open /mcp to check that octopus connects, and ask it to call octopus_status without starting a review. Confirm the intended organization.
+        text: `Create an organization API token in https://mergwell.ai/settings/api-tokens. Inside Claude Code run /plugin configure octopus-review@octopus-review and enter it in the sensitive api_token field. Keep tokens out of chat and Git. Restart Claude Code, open /mcp to check that octopus connects, and ask it to call octopus_status without starting a review. Confirm the intended organization.
 For tracked working-tree and staged changes, ask the plugin to review the current repository. It uses git diff HEAD; untracked files are excluded, and the Mergwell API limit is 500 KiB. The plugin shows brief findings summaries; use the native CLI for structured local review results. Reviews send code to Mergwell and configured AI services and use organization credits or provider budget. For a connected repository, asking it to review PR 42 queues a server-side review; verify completion in Review Logs and the PR comments. Type /octopus-review: and select the review command for slash-command use.
-Installation and component discovery were checked with Claude Code 2.1.276; this is not evidence of an authenticated customer review. For the native CLI or a configured self-hosted Mergwell server, follow https://octopus-review.ai/docs/cli/ai-agents instead.`,
+Installation and component discovery were checked with Claude Code 2.1.276; this is not evidence of an authenticated customer review. For the native CLI or a configured self-hosted Mergwell server, follow https://mergwell.ai/docs/cli/ai-agents instead.`,
       },
       {
         heading: "Legacy plugin instructions",
@@ -257,11 +257,11 @@ Usage-Based: Pay only for what you use. Purchase credits as needed or set up aut
       },
       {
         heading: "Bring Your Own Keys (BYOK)",
-        text: `For supported BYOK providers and which operations consume credits, see the pricing guide: https://octopus-review.ai/docs/pricing.`,
+        text: `For supported BYOK providers and which operations consume credits, see the pricing guide: https://mergwell.ai/docs/pricing.`,
       },
       {
         heading: "Model Pricing",
-        text: `Mergwell supports models including Claude Fable 5.2, Claude Sonnet 5.5, Claude Opus 5.5 and GPT-6 Astra. For model pricing, the platform rate and prompt-cache discounts, see the pricing guide: https://octopus-review.ai/docs/pricing.`,
+        text: `Mergwell supports models including Claude Fable 5.2, Claude Sonnet 5.5, Claude Opus 5.5 and GPT-6 Astra. For model pricing, the platform rate and prompt-cache discounts, see the pricing guide: https://mergwell.ai/docs/pricing.`,
       },
       {
         heading: "What a review costs",
@@ -358,7 +358,7 @@ Workspace webhook setup checks and recovery, including existing hooks with ambig
         heading: "Forgejo connection options",
         text: `Choose one of three setups at /docs/integrations#forgejo:
 1. Mergwell Cloud + public HTTPS: direct connection with a personal access token stored encrypted in Mergwell. /docs/integrations#forgejo-cloud-public.
-2. Mergwell Cloud + private LAN/VPN: run the local outbound connector on a machine with private Forgejo access. Forgejo stays private; its personal access token stays on the connector machine. Both the connector and Forgejo need outbound HTTPS to octopus-review.ai on port 443. The connector handles API requests, and Forgejo sends signed webhooks directly to Cloud. No public Forgejo address, tunnel or connector inbound port is needed. Code and review context still reach Cloud and the configured AI services. /docs/integrations#forgejo-cloud-private.
+2. Mergwell Cloud + private LAN/VPN: run the local outbound connector on a machine with private Forgejo access. Forgejo stays private; its personal access token stays on the connector machine. Both the connector and Forgejo need outbound HTTPS to mergwell.ai on port 443. The connector handles API requests, and Forgejo sends signed webhooks directly to Cloud. No public Forgejo address, tunnel or connector inbound port is needed. Code and review context still reach Cloud and the configured AI services. /docs/integrations#forgejo-cloud-private.
 3. Self-hosted Mergwell + private LAN/VPN: connect directly from your own Mergwell web application and review workers. In Settings > Integrations > Forgejo, enter the HTTPS origin and personal access token, then click Connect Forgejo to connect and sync repositories. Both need network/DNS access and FORGEJO_ALLOWED_PRIVATE_ORIGINS with exact HTTPS origins; see /docs/self-hosting#forgejo. No connector is required.
 All modes use a dedicated Forgejo account with repository admin access, not instance administrator access. Token scopes: read:user, write:repository, write:issue. For private repositories choose All (public, private, and limited), limiting repository access through the bot account. Specific repositories tokens cannot include read:user. One Forgejo instance per Mergwell organization; only repositories administered by the account sync. Configure signed webhooks using the URL and secret in Settings. In Forgejo choose Trigger on > Custom events… > Pull request events, then Modification and Synchronized. Select Comments in that same group for @mergwell or /mergwell PR commands, keep Active checked and save. Token, webhook and automatic/manual event details: /docs/integrations#forgejo. Native CLI agent setup remains GitHub-only.`,
       },
@@ -367,7 +367,7 @@ All modes use a dedicated Forgejo account with repository admin access, not inst
         text: `The Forgejo connector is a small Docker container you run on a machine with access to your private Forgejo instance. Docker downloads it automatically when you run the setup command; no separate installer is needed. Install Docker at https://docs.docker.com/get-started/get-docker/. The published connector image is ghcr.io/octopusreview/octopus-selfhost:forgejo-connector-1.2.0, available at https://github.com/orgs/octopusreview/packages/container/octopus-selfhost/1269975499.
 1. In your dedicated Forgejo account, open Settings > Applications and create a personal access token with read:user, write:repository and write:issue, choosing All (public, private, and limited). Keep this separate token on your connector machine as FORGEJO_TOKEN. Give the account admin access only to the intended repositories; instance administrator access is unnecessary.
 2. As a Mergwell organization owner or admin, open /settings/integrations#forgejo in Mergwell Cloud. Choose Private network connector, enter the exact HTTPS Forgejo origin and click Create connector, then Copy connector token. Save this one-time token as OCTOPUS_CONNECTOR_TOKEN.
-3. On that machine, create a protected connector.env file with OCTOPUS_URL=https://octopus-review.ai, OCTOPUS_CONNECTOR_TOKEN, FORGEJO_URL and FORGEJO_TOKEN (chmod 600). Start the connector with docker run using --env-file connector.env, --restart unless-stopped, --stop-timeout 120 and --read-only; publish no ports. Copyable commands: /docs/integrations#forgejo-cloud-private. Container DNS/VPN routes must reach Forgejo, not just the host browser. Verified HTTPS is required; localhost, loopback, link-local, metadata addresses, redirects and HTTP are blocked. For an internal CA, set NODE_EXTRA_CA_CERTS to a mounted trusted PEM file and keep certificate verification enabled.
+3. On that machine, create a protected connector.env file with OCTOPUS_URL=https://mergwell.ai, OCTOPUS_CONNECTOR_TOKEN, FORGEJO_URL and FORGEJO_TOKEN (chmod 600). Start the connector with docker run using --env-file connector.env, --restart unless-stopped, --stop-timeout 120 and --read-only; publish no ports. Copyable commands: /docs/integrations#forgejo-cloud-private. Container DNS/VPN routes must reach Forgejo, not just the host browser. Verified HTTPS is required; localhost, loopback, link-local, metadata addresses, redirects and HTTP are blocked. For an internal CA, set NODE_EXTRA_CA_CERTS to a mounted trusted PEM file and keep certificate verification enabled.
 4. Return to Mergwell Settings > Integrations > Forgejo, click Refresh status and wait for Connector online, then click Sync repositories.
 5. In each Forgejo repository, open Settings > Webhooks > Add Webhook > Forgejo. Copy Target URL and Webhook secret from Mergwell; use POST and application/json. Under Trigger on choose Custom events… > Pull request events, selecting Modification and Synchronized. Also select Comments in that same group for PR commands. Keep Active checked and save the webhook. Forgejo sends these webhooks directly to Mergwell Cloud.
 6. Follow /docs/integrations#forgejo-cloud-private for repository readiness and your first PR, with automatic preparation. Keep the connector running for indexing and reviews.
@@ -494,7 +494,7 @@ Q: Does Mergwell support monorepos?
 A: Yes. Mergwell indexes the entire repository including all packages in a monorepo.
 
 Q: Is there a CLI?
-A: Yes. Install with curl -fsSL https://octopus-review.ai/install.sh | bash. Use it to review PRs, chat with your codebase, and manage knowledge.`,
+A: Yes. Install with curl -fsSL https://mergwell.ai/install.sh | bash. Use it to review PRs, chat with your codebase, and manage knowledge.`,
       },
       {
         heading: "Pricing & Billing",
@@ -505,7 +505,7 @@ Q: Is there a free tier?
 A: Yes. Every organization gets free credits. No credit card required.
 
 Q: Can I use my own API keys?
-A: Yes. See the pricing guide for BYOK coverage and credit charges: https://octopus-review.ai/docs/pricing.
+A: Yes. See the pricing guide for BYOK coverage and credit charges: https://mergwell.ai/docs/pricing.
 
 Q: How do spend limits work?
 A: Set a monthly cap per organization. Operations are paused when the limit is reached.`,
@@ -577,7 +577,7 @@ Webhook: An HTTP callback from GitHub, GitLab, Bitbucket, or Forgejo that notifi
     sections: [
       {
         heading: "Overview",
-        text: `The downloadable workflow command files on /docs/skills target Claude Code. The native CLI installs them under the project's .claude/commands directory, not as Codex plugins. For a shared Mergwell review skill covering Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw and Cursor, follow https://octopus-review.ai/docs/cli/ai-agents and download /skills/octopus/SKILL.md.
+        text: `The downloadable workflow command files on /docs/skills target Claude Code. The native CLI installs them under the project's .claude/commands directory, not as Codex plugins. For a shared Mergwell review skill covering Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw and Cursor, follow https://mergwell.ai/docs/cli/ai-agents and download /skills/octopus/SKILL.md.
 Features: Smart categorization of changes, automatic PR creation, full traceability from issue to PR.`,
       },
       {

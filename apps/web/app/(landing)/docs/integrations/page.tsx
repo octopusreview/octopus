@@ -20,7 +20,7 @@ export const metadata = {
   description:
     "Connect Mergwell to GitHub, GitLab (including self-hosted), Bitbucket, Forgejo, Linear, Jira, and Slack. Automate AI code review across your team's pull request workflow in a few minutes.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/integrations",
+    canonical: "https://mergwell.ai/docs/integrations",
   },
 };
 
@@ -238,7 +238,7 @@ export default function IntegrationsPage() {
               <li><strong className="text-white">Owner or admin access in your Mergwell organization.</strong> You need this to create and manage the connector.</li>
               <li><strong className="text-white">Docker on the connector machine.</strong> The container must be able to reach Forgejo through your LAN/VPN routes and DNS. Access from your laptop&apos;s browser alone is not enough.</li>
               <li><strong className="text-white">A verified HTTPS Forgejo address.</strong> Use its hostname or LAN/VPN IP, including a port if needed, without a path. HTTP, redirects, localhost, loopback, link-local and metadata addresses are blocked. An internal certificate authority needs the <a href="#forgejo-connector-tls" className="text-cyan-400 underline underline-offset-4">trusted CA setup in step 4</a>.</li>
-              <li><strong className="text-white">Outbound internet access.</strong> Both Forgejo and the connector need HTTPS access to <code className="break-words">octopus-review.ai</code> on port 443. Forgejo sends webhooks directly to Cloud. You do not need a tunnel, a public Forgejo address or inbound ports on the connector.</li>
+              <li><strong className="text-white">Outbound internet access.</strong> Both Forgejo and the connector need HTTPS access to <code className="break-words">mergwell.ai</code> on port 443. Forgejo sends webhooks directly to Cloud. You do not need a tunnel, a public Forgejo address or inbound ports on the connector.</li>
             </ul>
             <p className="mt-4 border-t border-white/10 pt-4 text-sm leading-6 text-[#bbb]">
               Your Forgejo token stays on the connector machine. Code, diffs and
@@ -263,7 +263,7 @@ export default function IntegrationsPage() {
 
             <ForgejoSetupStep number={3} location="On the connector machine" title="Create your configuration file">
               <p>Create a file named <code>connector.env</code> and paste this template. Replace the example address and both token placeholders.</p>
-              <CodeBlock title="connector.env">{`OCTOPUS_URL=https://octopus-review.ai
+              <CodeBlock title="connector.env">{`OCTOPUS_URL=https://mergwell.ai
 OCTOPUS_CONNECTOR_TOKEN=YOUR_CONNECTOR_CREDENTIAL
 FORGEJO_URL=https://forgejo.internal.example
 FORGEJO_TOKEN=YOUR_FORGEJO_PERSONAL_ACCESS_TOKEN`}</CodeBlock>

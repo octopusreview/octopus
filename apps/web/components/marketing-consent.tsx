@@ -15,7 +15,7 @@ function clearTracking() {
   for (const part of document.cookie.split(";")) {
     const name = part.trim().split("=")[0];
     if (name && /^(_ga|_gid|_gat|_gcl|_tw)/.test(name)) {
-      for (const domain of ["", `; Domain=${location.hostname}`, "; Domain=.octopus-review.ai"]) {
+      for (const domain of ["", `; Domain=${location.hostname}`, "; Domain=.mergwell.ai", "; Domain=.octopus-review.ai"]) {
         document.cookie = `${name}=; Path=/; Max-Age=0${domain}`;
       }
     }
@@ -47,7 +47,7 @@ export function MarketingConsentControls() {
   const search = useSearchParams().toString();
   const analyticsGranted = consent?.analytics === true;
   const attributionGranted = consent?.attribution === true;
-  const hosted = typeof window !== "undefined" && window.location.origin === "https://octopus-review.ai";
+  const hosted = typeof window !== "undefined" && ["https://mergwell.ai", "https://octopus-review.ai"].includes(window.location.origin);
 
   useEffect(() => {
     if (!analyticsGranted) return;

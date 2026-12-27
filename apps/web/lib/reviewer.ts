@@ -1175,7 +1175,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
       // Link the CTA straight to checkout: blocked users see this comment a lot
       // (top live failure reason) but never convert — the old copy said "in
       // Settings" with no clickable path. See credit-health diagnosis.
-      const appUrl = process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://octopus-review.ai";
+      const appUrl = process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://mergwell.ai";
       const limitMsg = outOfCredits
         ? `> **Mergwell Review** — Your organization is **out of credits**. [**Add credits**](${appUrl}/settings/billing) or add your own [API keys](${appUrl}/settings/api-keys) to start receiving reviews again.`
         : `> **Mergwell Review** — Your organization has reached its monthly AI usage limit.\n>\n> [Raise your limit](${appUrl}/settings/billing) or add your own [API keys](${appUrl}/settings/api-keys) to continue receiving reviews.`;
@@ -2301,7 +2301,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
       }
       const parts = [header];
       if (findingsBlock) parts.push(findingsBlock);
-      parts.push(`<sub>Reviewed by [Mergwell](https://octopus-review.ai), an AI-powered PR review tool.</sub>`);
+      parts.push(`<sub>Reviewed by [Mergwell](https://mergwell.ai), an AI-powered PR review tool.</sub>`);
       return parts.join("\n\n");
     };
 

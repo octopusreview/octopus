@@ -7,7 +7,7 @@ import { LandingDesktopNav } from "@/components/landing-desktop-nav";
 const title = "Self-hosted AI code review with Docker";
 const description =
   "Run Mergwell AI code review on your own servers with Docker. See where your code and model calls go, what you need, what it costs and how to start.";
-const url = "https://octopus-review.ai/self-hosted-ai-code-review";
+const url = "https://mergwell.ai/self-hosted-ai-code-review";
 
 export const metadata: Metadata = {
   title,

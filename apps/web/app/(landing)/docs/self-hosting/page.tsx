@@ -10,7 +10,7 @@ export const metadata = {
   description:
     "Deploy Mergwell on your own infrastructure with Docker. Setup instructions, environment variables, AI services, and private Forgejo network requirements.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/self-hosting",
+    canonical: "https://mergwell.ai/docs/self-hosting",
   },
 };
 

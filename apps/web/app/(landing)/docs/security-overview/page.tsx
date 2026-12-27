@@ -6,7 +6,7 @@ export const metadata = {
   description:
     "How Mergwell stores, processes, and protects your source code and credentials — data flow, encryption, access controls, audit logging, and incident response.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/security-overview",
+    canonical: "https://mergwell.ai/docs/security-overview",
   },
 };
 

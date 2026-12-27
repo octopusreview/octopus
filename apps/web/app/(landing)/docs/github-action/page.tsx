@@ -18,7 +18,7 @@ export const metadata = {
   description:
     "Install the Mergwell GitHub Action to get AI-powered code reviews on every pull request. Free for public repos. Add octopus-api-key to unlock your team's knowledge base, custom rules, and full review history.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/github-action",
+    canonical: "https://mergwell.ai/docs/github-action",
   },
 };
 
@@ -180,7 +180,7 @@ export default function GitHubActionPage() {
               href="/login"
               className="text-white underline decoration-white/30 underline-offset-2 transition-colors hover:decoration-white"
             >
-              octopus-review.ai
+              mergwell.ai
             </Link>
           </li>
           <li>
@@ -307,7 +307,7 @@ export default function GitHubActionPage() {
               <InputRow
                 name="api-url"
                 required="No"
-                defaultValue="https://octopus-review.ai"
+                defaultValue="https://mergwell.ai"
                 description="Base URL of the Mergwell API. Override this if you self-host."
               />
               <InputRow

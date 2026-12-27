@@ -6,7 +6,7 @@ import { LandingDesktopNav } from "@/components/landing-desktop-nav";
 const title = "CodeRabbit alternatives: 8 tools compared";
 const description =
   "Eight CodeRabbit alternatives compared on git hosts, pricing, self-hosting and model keys, with figures read from each vendor's own site.";
-const url = "https://octopus-review.ai/coderabbit-alternatives";
+const url = "https://mergwell.ai/coderabbit-alternatives";
 
 export const metadata: Metadata = {
   title,

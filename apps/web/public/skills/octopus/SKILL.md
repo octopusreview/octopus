@@ -11,7 +11,7 @@ remote workspace or container.
 
 1. Run `octp --version` and `octp whoami`. Confirm the intended organization.
    If the CLI is missing or authentication fails, stop and direct the user to
-   https://octopus-review.ai/docs/cli/ai-agents. The user runs `octp login`.
+   https://mergwell.ai/docs/cli/ai-agents. The user runs `octp login`.
    Never ask for a token in chat, read credential files, or put tokens in this skill.
 2. Establish the requested scope with `git status --short`. Review only the
    changes or PR the user selected. If the scope is unclear, ask before sending code.

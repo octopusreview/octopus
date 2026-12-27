@@ -4,7 +4,7 @@ import { postModifiedAt } from "@/lib/blog-reading";
 
 export const dynamic = "force-dynamic";
 
-const SITE_URL = "https://octopus-review.ai";
+const SITE_URL = "https://mergwell.ai";
 
 // Emit lastmod as a W3C date (YYYY-MM-DD). Passing a Date makes Next serialize
 // it via toISOString() with sub-second precision (…T14:23:52.518Z), which

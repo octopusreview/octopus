@@ -5,5 +5,5 @@ export const size = CARD_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
-  return titleCard("Review beyond the diff", "octopus-review.ai/not-a-rabbit");
+  return titleCard("Review beyond the diff", "mergwell.ai/not-a-rabbit");
 }

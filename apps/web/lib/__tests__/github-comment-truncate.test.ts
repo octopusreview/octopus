@@ -61,7 +61,7 @@ describe("truncateForGithubComment", () => {
 it("preserves exact new and stored legacy attempt references through compact PATCH publication", async () => {
   const head = "a".repeat(40), base = "b".repeat(40);
   const attemptId = "11111111-2222-4333-8444-555555555555";
-  const url = `https://octopus-review.ai/api/review-attempts/${attemptId}`;
+  const url = `https://mergwell.ai/api/review-attempts/${attemptId}`;
   const revision = `Head: \`${head}\`. Base: \`${base}\`.`;
   const references = [
     `Attempt: ${attemptId} ${url}.\n${revision}`,
@@ -196,8 +196,8 @@ it("publishes coverage totals and the record link without a file inventory", asy
 it("retains compact and historical review links when a scored report exceeds the GitHub limit", () => {
   const head = "a".repeat(40);
   for (const history of [
-    `Review history: https://octopus-review.ai/review-attempts/11111111-2222-4333-8444-555555555555`,
-    `### Review history (latest 1)\n\n- aaaaaaa · 2026-09-11T12:00:00.000Z · https://octopus-review.ai/api/review-attempts/11111111-2222-4333-8444-555555555555\n\nReview records require Octopus organization access.`,
+    `Review history: https://mergwell.ai/review-attempts/11111111-2222-4333-8444-555555555555`,
+    `### Review history (latest 1)\n\n- aaaaaaa · 2026-09-11T12:00:00.000Z · https://mergwell.ai/api/review-attempts/11111111-2222-4333-8444-555555555555\n\nReview records require Octopus organization access.`,
   ]) {
   const body = `## 🐙 Octopus Review\n\n### Score\n| Category | Score | Notes |\n| --- | --- | --- |\n| Overall | 4/5 | Bounded |\n\n### Findings\n${"Long finding ".repeat(6000)}\n\n${history}\n\nLast reviewed commit: ${head}`;
   const result = truncateForGithubComment(body);
@@ -211,7 +211,7 @@ it("retains compact and historical review links when a scored report exceeds the
 it("compacts inventory before reducing findings and never retries summary POST", async () => {
   const head = "a".repeat(40);
   const findings = "Finding detail. ".repeat(3600);
-  const body = `### Review coverage\n\n**Review scope complete: 1/1 files fully supplied.**\n\nAttempt: fixture https://octopus-review.ai/api/review-attempts/fixture.\nHead: \`${head}\`. Base: \`${head}\`.\n\n${"| inventory | supplied | reason |\n".repeat(500)}\nAssessment: Completed.\n\n## 🐙 Octopus Review\n\n### Score\n| Category | Score | Notes |\n| Overall | 4/5 | Good |\n\n### Findings\n${findings}\n\nLast reviewed commit: ${head}`;
+  const body = `### Review coverage\n\n**Review scope complete: 1/1 files fully supplied.**\n\nAttempt: fixture https://mergwell.ai/api/review-attempts/fixture.\nHead: \`${head}\`. Base: \`${head}\`.\n\n${"| inventory | supplied | reason |\n".repeat(500)}\nAssessment: Completed.\n\n## 🐙 Octopus Review\n\n### Score\n| Category | Score | Notes |\n| Overall | 4/5 | Good |\n\n### Findings\n${findings}\n\nLast reviewed commit: ${head}`;
   const originalFetch = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {

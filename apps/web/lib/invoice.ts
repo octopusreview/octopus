@@ -9,7 +9,7 @@ export type InvoiceData = {
 };
 
 const BRAND = "Mergwell";
-const BRAND_ADDR = "octopus-review.ai";
+const BRAND_ADDR = "mergwell.ai";
 const ACCENT = "#0E6E64";
 
 /** Short human invoice number derived from the transaction id (stable, unique). */

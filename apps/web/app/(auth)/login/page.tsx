@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   // A sign-in form has nothing to rank for; unknown URLs also land here.
   robots: { index: false, follow: true },
   alternates: {
-    canonical: "https://octopus-review.ai/login",
+    canonical: "https://mergwell.ai/login",
   },
 };
 

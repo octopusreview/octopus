@@ -6,7 +6,7 @@ export const metadata = {
   description:
     "What Mergwell stores, for how long, and how to request deletion. Reviews, embeddings, audit logs, and integration tokens have explicit retention windows.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/data-retention",
+    canonical: "https://mergwell.ai/docs/data-retention",
   },
 };
 

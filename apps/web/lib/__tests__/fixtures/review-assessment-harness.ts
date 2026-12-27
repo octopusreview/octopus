@@ -328,7 +328,7 @@ for (const [name, text, finish, complete] of [
   const nativeCheck = { id: 456, head_sha: p.coverage.headSha, app: { slug: "octopus-review" }, status: "completed", ...reviewCheckResult(p.coverage, flags.hasCritical, findings.length) };
   assert.equal(nativeCheck.conclusion, complete && !flags.hasCritical ? "success" : "failure");
   assert.equal(rows.get(name)?.reviewBody, report);
-  const attemptUrl = new URL(`/api/review-attempts/${name}`, process.env.NEXT_PUBLIC_APP_URL ?? "https://octopus-review.ai").href;
+  const attemptUrl = new URL(`/api/review-attempts/${name}`, process.env.NEXT_PUBLIC_APP_URL ?? "https://mergwell.ai").href;
   const reference = `Attempt: ${name} ${attemptUrl}.\nHead: \`${p.coverage.headSha}\`. Base: \`${p.coverage.baseSha}\`.`;
   assert.ok(report.includes(reference), `${name}: archive retains attempt and revision metadata`);
   assert.ok(published!.body.includes(attemptUrl), `${name}: comment links to the exact immutable record`);

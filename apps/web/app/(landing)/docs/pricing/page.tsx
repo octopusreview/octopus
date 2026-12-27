@@ -14,7 +14,7 @@ export const metadata = {
   description:
     "Usage-based pricing for AI code review. See median charges per review from real Mergwell Cloud usage by model, or bring your own API keys.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/pricing",
+    canonical: "https://mergwell.ai/docs/pricing",
   },
 };
 

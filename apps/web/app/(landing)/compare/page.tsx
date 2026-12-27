@@ -21,11 +21,11 @@ export const metadata: Metadata = {
     title: "Compare Mergwell — AI Code Review Comparisons",
     description:
       "See how Mergwell compares to other AI code review tools. Side-by-side looks at features, pricing, architecture, and deployment.",
-    url: "https://octopus-review.ai/compare",
+    url: "https://mergwell.ai/compare",
     type: "website",
   },
   alternates: {
-    canonical: "https://octopus-review.ai/compare",
+    canonical: "https://mergwell.ai/compare",
   },
 };
 
@@ -56,7 +56,7 @@ const itemListJsonLd = {
     "@type": "ListItem",
     position: i + 1,
     name: `Mergwell vs ${c.competitor}`,
-    url: `https://octopus-review.ai/${c.slug}`,
+    url: `https://mergwell.ai/${c.slug}`,
   })),
 };
 

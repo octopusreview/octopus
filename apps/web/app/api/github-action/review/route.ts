@@ -204,8 +204,8 @@ export async function POST(request: NextRequest) {
       return Response.json(
         {
           error:
-            "Daily review limit reached (community tier). Add an octopus-api-key for unlimited reviews, or see pricing to upgrade: https://octopus-review.ai/docs/pricing",
-          upgradeUrl: "https://octopus-review.ai/docs/pricing",
+            "Daily review limit reached (community tier). Add an octopus-api-key for unlimited reviews, or see pricing to upgrade: https://mergwell.ai/docs/pricing",
+          upgradeUrl: "https://mergwell.ai/docs/pricing",
         },
         { status: 429 },
       );

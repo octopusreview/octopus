@@ -8,7 +8,7 @@ export const metadata = {
   description:
     "Answers to the most common questions about AI code review with Mergwell. Pricing, security, language support, self-hosting, integrations, and more.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/faq",
+    canonical: "https://mergwell.ai/docs/faq",
   },
 };
 
@@ -81,7 +81,7 @@ const integrationFaqs = [
   },
   {
     q: "Is there a CLI?",
-    a: "Yes. The Mergwell CLI lets you trigger reviews, index repositories, check usage, and chat with your codebase — all from the terminal. Install it with curl -fsSL https://octopus-review.ai/install.sh | bash.",
+    a: "Yes. The Mergwell CLI lets you trigger reviews, index repositories, check usage, and chat with your codebase — all from the terminal. Install it with curl -fsSL https://mergwell.ai/install.sh | bash.",
   },
 ];
 

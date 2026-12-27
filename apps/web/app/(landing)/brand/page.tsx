@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "The Mergwell green brand kit: logo downloads, Geist typography, colors, and usage guidelines.",
   alternates: {
-    canonical: "https://octopus-review.ai/brand",
+    canonical: "https://mergwell.ai/brand",
   },
 };
 

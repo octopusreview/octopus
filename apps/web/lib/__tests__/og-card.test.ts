@@ -2,7 +2,7 @@ import { expect, it } from "bun:test";
 import { titleCard, titleFontSize } from "@/lib/og-card";
 
 it("renders a PNG of the size social networks expect", async () => {
-  const response = await titleCard("Claude Fable 5.2 is now available in Mergwell", "octopus-review.ai/blog");
+  const response = await titleCard("Claude Fable 5.2 is now available in Mergwell", "mergwell.ai/blog");
   expect(response.headers.get("content-type")).toBe("image/png");
   expect(response.headers.get("cache-control")).toBe("public, max-age=86400");
   const png = Buffer.from(await response.arrayBuffer());
@@ -13,7 +13,7 @@ it("renders a PNG of the size social networks expect", async () => {
 }, 30000);
 
 it("renders a card for a title far longer than the card can show", async () => {
-  const response = await titleCard("A very long title ".repeat(30), "octopus-review.ai/blog");
+  const response = await titleCard("A very long title ".repeat(30), "mergwell.ai/blog");
   const png = Buffer.from(await response.arrayBuffer());
   expect({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }).toEqual({ width: 1200, height: 630 });
 }, 30000);

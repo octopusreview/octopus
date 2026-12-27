@@ -6,7 +6,7 @@ export const metadata = {
   description:
     "Create the GitHub App that Mergwell uses to receive PR webhooks and post review comments. Step-by-step instructions plus the staging vs production recommendation.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/github-app",
+    canonical: "https://mergwell.ai/docs/github-app",
   },
 };
 

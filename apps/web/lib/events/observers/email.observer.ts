@@ -214,7 +214,7 @@ async function onCreditLow(event: CreditLowEvent): Promise<void> {
   if (recipients.length === 0) return;
 
   const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL ?? "https://octopus-review.ai";
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://mergwell.ai";
 
   const result = await renderEmailTemplate("credit-low", {
     balance: `$${event.remainingBalance.toFixed(2)}`,
@@ -277,7 +277,7 @@ async function onAutoReloadFailed(event: AutoReloadFailedEvent): Promise<void> {
   const recipients = await getAdminRecipients(event.orgId);
   if (recipients.length === 0) return;
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://octopus-review.ai";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://mergwell.ai";
   const reasonLine = event.reason
     ? ` (reason: ${escapeHtml(event.reason)})`
     : "";

@@ -4,7 +4,7 @@
  * referenced by @id from page-level schemas, so search engines and LLM
  * crawlers resolve "Mergwell" to one entity and its public profiles.
  */
-export const SITE_URL = "https://octopus-review.ai";
+export const SITE_URL = "https://mergwell.ai";
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 

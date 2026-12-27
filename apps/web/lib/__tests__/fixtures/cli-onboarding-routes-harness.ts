@@ -43,7 +43,7 @@ mock.module("@/lib/analyzer", () => ({ analyzeRepository: async () => { starts++
 mock.module("@/lib/events/bus", () => ({ eventBus: { emit: () => {} } }));
 mock.module("@/lib/indexing-runner", () => ({ runIndexingInBackground: (...args: unknown[]) => { starts++; indexRunnerArgs = args; } }));
 const connect = await import("../../../app/api/cli/repos/connect/route");
-const request = (body = { fullName: "acme/app" }) => new Request("https://octopus-review.ai/api/cli/repos/connect", { method: "POST", body: JSON.stringify(body) });
+const request = (body = { fullName: "acme/app" }) => new Request("https://mergwell.ai/api/cli/repos/connect", { method: "POST", body: JSON.stringify(body) });
 identity = null;
 expect((await connect.POST(request())).status).toBe(401);
 expect(readArgs).toHaveLength(0);

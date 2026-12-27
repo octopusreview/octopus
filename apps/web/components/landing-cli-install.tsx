@@ -6,7 +6,7 @@ import { TrackedLink } from "@/components/tracked-link";
 
 type Platform = "mac-linux" | "windows";
 
-const DEFAULT_BASE_URL = "https://octopus-review.ai";
+const DEFAULT_BASE_URL = "https://mergwell.ai";
 
 // Reduce any URL to a clean scheme://host[:port] origin — no path, query, or
 // shell metacharacters — so it is safe to interpolate into the displayed

@@ -20,7 +20,7 @@ export const metadata = {
   description:
     "AI automation skills that ship PRs, auto-fix review findings, and streamline your dev workflow. See every skill available and how to trigger them.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/skills",
+    canonical: "https://mergwell.ai/docs/skills",
   },
 };
 

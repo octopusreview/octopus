@@ -5,5 +5,5 @@ export const size = CARD_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
-  return titleCard("Mergwell vs Greptile", "octopus-review.ai/vs-greptile");
+  return titleCard("Mergwell vs Greptile", "mergwell.ai/vs-greptile");
 }

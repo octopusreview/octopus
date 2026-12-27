@@ -2,7 +2,7 @@ import { describe, expect, it, mock } from "bun:test";
 mock.module("server-only", () => ({}));
 import type { ConnectRepositoryServices } from "../cli-repo-connect";
 const { connectCliRepository, parseConnectRepository } = await import("../cli-repo-connect");
-const input = { fullName: "acme/app", organizationId: "org-1", installationId: 42 as number | null, baseUrl: "https://octopus-review.ai" };
+const input = { fullName: "acme/app", organizationId: "org-1", installationId: 42 as number | null, baseUrl: "https://mergwell.ai" };
 const repo = { id: "repo-1", isActive: true, dismissedAt: null as Date | null, installationId: 42 };
 function fixture() {
   const calls: string[] = [];

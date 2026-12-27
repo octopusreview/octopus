@@ -7,7 +7,7 @@ export const metadata = {
   description:
     "Recognition for security researchers who responsibly disclosed vulnerabilities to Mergwell.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/security/hall-of-fame",
+    canonical: "https://mergwell.ai/docs/security/hall-of-fame",
   },
 };
 

@@ -9,7 +9,7 @@ import { middleware } from "@/middleware";
 type Outcome = { kind: "served" } | { kind: "login"; callbackUrl: string | null } | { kind: "not-found" };
 
 function visit(path: string, signedIn = false): Outcome {
-  const request = new NextRequest(`https://octopus-review.ai${path}`, {
+  const request = new NextRequest(`https://mergwell.ai${path}`, {
     headers: signedIn ? { cookie: "better-auth.session_token=session" } : {},
   });
   const response = middleware(request);

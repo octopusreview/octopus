@@ -244,7 +244,7 @@ function safeCell(value: string): string { return value.replaceAll("&", "&amp;")
 export function renderReviewCoverage(coverage: ReviewCoverage, attemptId: string): string {
   const summary = coverageSummary(coverage);
   const failureCode = generationFailureCode(coverage);
-  const attemptUrl = new URL(`/api/review-attempts/${attemptId}`, process.env.NEXT_PUBLIC_APP_URL ?? "https://octopus-review.ai").href;
+  const attemptUrl = new URL(`/api/review-attempts/${attemptId}`, process.env.NEXT_PUBLIC_APP_URL ?? "https://mergwell.ai").href;
   // Full inventory is retained in the immutable attempt; keep provider comments
   // bounded so a huge path list cannot cut the useful findings off GitHub's end.
   const rows: string[] = [];

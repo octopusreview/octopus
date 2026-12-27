@@ -141,7 +141,7 @@ async function due(id: string) {
   it("captures consented visits and immutable signup/payment associations without changing billing", async () => {
     const capture = await import("../marketing-capture");
     const { VISIT_COOKIE, ATTRIBUTION_COOKIE } = await import("../marketing-consent");
-    const tracking: TrackingConfig = { ...config, trackingId: randomUUID(), projectId: randomUUID(), origin: "https://octopus-review.ai", trackingFrom: config.from };
+    const tracking: TrackingConfig = { ...config, trackingId: randomUUID(), projectId: randomUUID(), origin: "https://mergwell.ai", trackingFrom: config.from };
     const env = { UNIFIED_ADS_ENABLED: "true", UNIFIED_ADS_SOURCE_ID: config.sourceId, UNIFIED_ADS_ENVIRONMENT: "test",
       UNIFIED_ADS_SERVER_KEY: `uads_${receiptId}_${"a".repeat(43)}`, UNIFIED_ADS_FROM: config.from.toISOString(), NODE_ENV: "test",
       OCTOPUS_SELF_HOSTED: "false", NEXT_PUBLIC_OCTOPUS_SELF_HOSTED: "false", UNIFIED_ADS_TRACKING_ENABLED: "true",
@@ -206,7 +206,7 @@ async function due(id: string) {
         expect((await route.POST(request({ analyticsConsent: false, attributionConsent: false }))).status).toBe(204);
         const stalled = new Request(`${tracking.origin}/api/marketing/visit`, { method: "POST", headers: { Host: new URL(tracking.origin).host, Origin: tracking.origin, "Content-Type": "application/json" }, body: new ReadableStream() });
         expect((await route.POST(stalled)).status).toBe(400);
-        for (const [header, value] of [["origin", null], ["host", null], ["host", "foreign.invalid"], ["host", "octopus-review.ai:3000"]] as const) {
+        for (const [header, value] of [["origin", null], ["host", null], ["host", "foreign.invalid"], ["host", "mergwell.ai:3000"]] as const) {
           const invalid = request(data);
           if (value === null) invalid.headers.delete(header);
           else invalid.headers.set(header, value);
@@ -239,7 +239,7 @@ async function due(id: string) {
         return { id: "cs_hosted_proof", url: "https://checkout.stripe.com/synthetic", lastResponse: { headers: {} } } as never;
       });
       try {
-        expect(await stripeModule.createCheckoutSession("org_fixture", 10, "https://octopus-review.ai/settings/billing", cookie)).toBe("https://checkout.stripe.com/synthetic");
+        expect(await stripeModule.createCheckoutSession("org_fixture", 10, "https://mergwell.ai/settings/billing", cookie)).toBe("https://checkout.stripe.com/synthetic");
         const hosted = await prisma.marketingPaymentAttribution.findFirstOrThrow({ where: { paymentReference: "cs_hosted_proof" } });
         expect(hosted.visitorId).toBe(original.visit.visitorId);
         expect(checkout).toHaveBeenCalledTimes(1);
@@ -275,7 +275,7 @@ async function due(id: string) {
   });
 
   it("persists tracking bytes in the same outbox, recovers a lost response, and fences foreign bindings", async () => {
-    const tracking: TrackingConfig = { ...config, trackingId: randomUUID(), projectId: randomUUID(), origin: "https://octopus-review.ai", trackingFrom: config.from };
+    const tracking: TrackingConfig = { ...config, trackingId: randomUUID(), projectId: randomUUID(), origin: "https://mergwell.ai", trackingFrom: config.from };
     const body = JSON.stringify({ schemaVersion: 1, recordType: "visit", eventId: randomUUID(), trackingId: tracking.trackingId,
       occurredAt: new Date().toISOString(), visitorId: trackingIdentity("visitor", config.sourceId, randomUUID()),
       sessionId: trackingIdentity("session", config.sourceId, randomUUID()), origin: tracking.origin,
@@ -311,7 +311,7 @@ async function due(id: string) {
 
   for (const activation of ["false", "true"]) {
     it(`preserves an older tracking backlog without consuming business capacity with tracking ${activation}`, async () => {
-      const tracking: TrackingConfig = { ...config, trackingId: randomUUID(), projectId: randomUUID(), origin: "https://octopus-review.ai", trackingFrom: config.from };
+      const tracking: TrackingConfig = { ...config, trackingId: randomUUID(), projectId: randomUUID(), origin: "https://mergwell.ai", trackingFrom: config.from };
       for (let index = 0; index < 25; index++) {
         const common = { schemaVersion: 1, eventId: randomUUID(), trackingId: tracking.trackingId,
           occurredAt: new Date().toISOString(), visitorId: trackingIdentity("visitor", config.sourceId, randomUUID()) };
@@ -358,7 +358,7 @@ async function due(id: string) {
   }
 
   it("delivers a later purchase before an older backlog with a valid but wrong tracking project", async () => {
-    const tracking: TrackingConfig = { ...config, trackingId: randomUUID(), projectId: randomUUID(), origin: "https://octopus-review.ai", trackingFrom: config.from };
+    const tracking: TrackingConfig = { ...config, trackingId: randomUUID(), projectId: randomUUID(), origin: "https://mergwell.ai", trackingFrom: config.from };
     for (let index = 0; index < 25; index++) {
       const body = JSON.stringify({ schemaVersion: 1, recordType: "visit", eventId: randomUUID(), trackingId: tracking.trackingId,
         occurredAt: new Date().toISOString(), visitorId: trackingIdentity("visitor", config.sourceId, randomUUID()),

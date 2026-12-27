@@ -16,7 +16,7 @@ describe("browser-only Sentry filtering", () => {
 
   it("retains similar messages with application, mixed, unknown or absent frames", () => {
     for (const frames of [
-      [{ filename: "https://octopus-review.ai/_next/static/chunks/app.js", in_app: true }],
+      [{ filename: "https://mergwell.ai/_next/static/chunks/app.js", in_app: true }],
       [{ filename: "app:///scripts/inpage.js" }, { filename: "app:///src/app.tsx", in_app: true }],
       [{ filename: "app:///unknown.js" }],
       [{}],

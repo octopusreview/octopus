@@ -9,5 +9,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     select: { title: true },
   });
   if (!post) return new Response("Not found", { status: 404 });
-  return titleCard(post.title, "octopus-review.ai/blog");
+  return titleCard(post.title, "mergwell.ai/blog");
 }

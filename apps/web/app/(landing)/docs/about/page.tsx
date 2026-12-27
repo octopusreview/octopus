@@ -13,7 +13,7 @@ export const metadata = {
   description:
     "Learn the story behind Mergwell, a source-available AI code review tool built to catch bugs before humans do. See where we are headed.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/about",
+    canonical: "https://mergwell.ai/docs/about",
   },
 };
 

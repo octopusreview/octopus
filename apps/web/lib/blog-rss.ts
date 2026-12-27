@@ -1,4 +1,4 @@
-const SITE_URL = "https://octopus-review.ai";
+const SITE_URL = "https://mergwell.ai";
 const FEED_TITLE = "Mergwell Blog";
 const FEED_DESCRIPTION = "Engineering insights, product updates, and lessons learned building AI-powered code review tools.";
 

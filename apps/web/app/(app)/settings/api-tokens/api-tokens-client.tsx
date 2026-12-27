@@ -242,7 +242,7 @@ function CliQuickStart() {
           <p className="text-muted-foreground mb-1.5 text-xs font-medium">
             1. Install the CLI
           </p>
-          <CodeBlock>curl -fsSL https://octopus-review.ai/install.sh | bash</CodeBlock>
+          <CodeBlock>curl -fsSL https://mergwell.ai/install.sh | bash</CodeBlock>
         </div>
 
         <div>

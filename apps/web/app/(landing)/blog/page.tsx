@@ -55,11 +55,11 @@ export const metadata: Metadata = {
   description:
     "Engineering insights, product updates, and lessons learned building AI-powered code review tools.",
   alternates: {
-    canonical: "https://octopus-review.ai/blog",
+    canonical: "https://mergwell.ai/blog",
     types: {
       "application/rss+xml": [
         {
-          url: "https://octopus-review.ai/blog/feed.xml",
+          url: "https://mergwell.ai/blog/feed.xml",
           title: "Mergwell Blog RSS Feed",
         },
       ],

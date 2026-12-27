@@ -81,12 +81,12 @@ Each step is small, has phase-state (`running | done | failed | skipped`), and f
 
 ## Set up a repository with your AI
 
-Give the [homepage setup prompt](https://octopus-review.ai/#agent-setup) to the
+Give the [homepage setup prompt](https://mergwell.ai/#agent-setup) to the
 coding agent already working on your project.
 
 This requires a CLI and server version that include agent onboarding. Older
 servers return an explicit unsupported-server error; use the
-[CLI setup guide](https://octopus-review.ai/docs/cli) for those installations.
+[CLI setup guide](https://mergwell.ai/docs/cli) for those installations.
 
 ```bash
 octp onboard --agent --json

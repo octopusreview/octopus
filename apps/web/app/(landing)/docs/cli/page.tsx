@@ -8,7 +8,7 @@ export const metadata = {
   description:
     "Install the Mergwell CLI and review pull requests, index repositories, or chat with your codebase from the terminal. Works with GitHub, GitLab, and Bitbucket today.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/cli",
+    canonical: "https://mergwell.ai/docs/cli",
   },
 };
 
@@ -44,9 +44,9 @@ export default function CLIPage() {
 
       {/* Install */}
       <Section title="Installation">
-        <CodeBlock>curl -fsSL https://octopus-review.ai/install.sh | bash</CodeBlock>
+        <CodeBlock>curl -fsSL https://mergwell.ai/install.sh | bash</CodeBlock>
         <Paragraph>Or on Windows (PowerShell):</Paragraph>
-        <CodeBlock>{`powershell -c "irm https://octopus-review.ai/install.ps1 | iex"`}</CodeBlock>
+        <CodeBlock>{`powershell -c "irm https://mergwell.ai/install.ps1 | iex"`}</CodeBlock>
       </Section>
 
       <Section title="Let your AI handle setup">

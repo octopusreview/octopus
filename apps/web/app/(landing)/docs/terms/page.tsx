@@ -7,7 +7,7 @@ export const metadata = {
   description:
     "Read the terms and conditions for using Mergwell. Covers acceptable use, account responsibilities, billing, liability, and how disputes are handled.",
   alternates: {
-    canonical: "https://octopus-review.ai/docs/terms",
+    canonical: "https://mergwell.ai/docs/terms",
   },
 };
 

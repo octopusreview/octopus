@@ -59,8 +59,8 @@ const productJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   name: "Mergwell",
-  url: "https://octopus-review.ai",
-  logo: "https://octopus-review.ai/brand/mergwell-mark.png",
+  url: "https://mergwell.ai",
+  logo: "https://mergwell.ai/brand/mergwell-mark.png",
   description:
     "AI-powered code review tool that connects to GitHub, GitLab, Bitbucket, and Forgejo, indexes your codebase, and automatically reviews pull requests with severity-rated findings.",
   applicationCategory: "DeveloperApplication",
@@ -69,7 +69,7 @@ const productJsonLd = {
     "@type": "Offer",
     price: "0",
     priceCurrency: "USD",
-    url: "https://octopus-review.ai/docs/pricing",
+    url: "https://mergwell.ai/docs/pricing",
   },
   featureList: [
     "Automated pull request review",

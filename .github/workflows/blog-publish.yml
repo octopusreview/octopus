@@ -36,7 +36,7 @@ jobs:
       - name: Publish post
         env:
           BLOG_API_TOKEN: ${{ secrets.BLOG_API_TOKEN }}
-          OCTOPUS_API_URL: https://octopus-review.ai
+          OCTOPUS_API_URL: https://mergwell.ai
           # Pass dispatch inputs through the environment, never interpolated into
           # the shell line — `${{ inputs.file }}` inline is a command-injection sink.
           POST_FILE: ${{ inputs.file }}

@@ -52,7 +52,7 @@ export async function publishReviewSummary(target: SummaryTarget): Promise<numbe
           select: { id: true },
         });
         const history = attempts[0]
-          ? `\n\nReview history: ${new URL(`/review-attempts/${attempts[0].id}`, process.env.NEXT_PUBLIC_APP_URL ?? "https://octopus-review.ai").href}`
+          ? `\n\nReview history: ${new URL(`/review-attempts/${attempts[0].id}`, process.env.NEXT_PUBLIC_APP_URL ?? "https://mergwell.ai").href}`
           : "";
         // Place history before the footer so consumers can still identify the head.
         const footer = /\n*Last reviewed commit: [0-9a-f]{40}\s*$/i.exec(target.body)?.[0] ?? "";

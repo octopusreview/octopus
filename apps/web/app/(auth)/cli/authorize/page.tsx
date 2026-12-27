@@ -130,7 +130,7 @@ function AuthorizeContent() {
           <div className="bg-muted mb-2 flex size-12 items-center justify-center rounded-full">
             <IconTerminal2 className="size-6" />
           </div>
-          <CardTitle>Authorize Octopus CLI</CardTitle>
+          <CardTitle>Authorize Mergwell CLI</CardTitle>
           <CardDescription>
             {userScope ? "Sign in once. Choose your organisation from the CLI for each project." : "Approve this CLI session."}
           </CardDescription>

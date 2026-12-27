@@ -134,7 +134,7 @@ export function GitHubIntegrationCard({
             ) : isSelfHosted ? (
               <div className="space-y-3">
                 <p className="text-sm text-[#888]">
-                  Octopus needs a GitHub App (separate from OAuth login) to receive
+                  Mergwell needs a GitHub App (separate from OAuth login) to receive
                   PR webhooks and post reviews. Create one automatically — no manual
                   config. Leave the field blank to create it under your personal
                   account, or enter a GitHub organization to create it there (needed

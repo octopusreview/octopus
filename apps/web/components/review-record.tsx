@@ -19,7 +19,7 @@ export function ReviewRecordView({ record }: { record: ReviewRecord }) {
   return (
     <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
       <header className="space-y-4">
-        <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">Octopus</Link>
+        <Link href="/dashboard" className="inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">Mergwell</Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-2">
             <p className="flex items-center gap-2 text-sm text-muted-foreground"><IconGitPullRequest className="size-4 shrink-0" aria-hidden="true" /><span className="break-all">{record.pullRequest.repository.fullName} · PR #{record.pullRequest.number}</span></p>

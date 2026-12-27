@@ -143,7 +143,7 @@ export default async function AppLayout({
   }
 
   const currentOrg =
-    orgs.find((o) => o.id === currentOrgId) ?? orgs[0] ?? { id: "", name: "Octopus", avatarUrl: null };
+    orgs.find((o) => o.id === currentOrgId) ?? orgs[0] ?? { id: "", name: "Mergwell", avatarUrl: null };
 
   // Per-user telemetry notice: show when the active org is actually COLLECTING
   // (entitled AND enabled — not just the raw liveTelemetryEnabled flag, which

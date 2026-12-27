@@ -674,7 +674,7 @@ export function FloatingChat() {
             <IconClock className="size-4" />
           </Button>
           <IconMessageChatbot className="size-4 text-muted-foreground" />
-          <span className="flex-1 truncate text-sm font-medium">Octopus Chat{repoContext && <> <span className="text-muted-foreground">—</span> <IconGitBranch className="inline size-3 text-muted-foreground" /> {repoContext}</>}</span>
+          <span className="flex-1 truncate text-sm font-medium">Mergwell Chat{repoContext && <> <span className="text-muted-foreground">—</span> <IconGitBranch className="inline size-3 text-muted-foreground" /> {repoContext}</>}</span>
           {connectedAgents.length > 0 && (
             <span className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400" title={`${connectedAgents.length} local agent(s) connected`}>
               <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -876,7 +876,7 @@ export function FloatingChat() {
           </Button>
           <IconGripHorizontal className="size-3.5 text-muted-foreground/50" />
           <IconMessageChatbot className="size-4 text-muted-foreground" />
-          <span className="flex-1 truncate text-sm font-medium">Octopus Chat{repoContext && <> <span className="text-muted-foreground">—</span> <IconGitBranch className="inline size-3 text-muted-foreground" /> {repoContext}</>}</span>
+          <span className="flex-1 truncate text-sm font-medium">Mergwell Chat{repoContext && <> <span className="text-muted-foreground">—</span> <IconGitBranch className="inline size-3 text-muted-foreground" /> {repoContext}</>}</span>
           {connectedAgents.length > 0 && (
             <span className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400" title={`${connectedAgents.length} local agent(s): ${connectedAgents.map((a) => a.name).join(", ")}`}>
               <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />

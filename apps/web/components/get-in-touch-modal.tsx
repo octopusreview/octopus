@@ -31,7 +31,7 @@ function ContactContent({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm leading-relaxed text-[#888]">
-        Whether you have a question about Octopus, need help with setup, want to
+        Whether you have a question about Mergwell, need help with setup, want to
         report a bug, or are interested in a partnership — we&apos;d love to hear
         from you. Pick the channel that works best for you.
       </p>

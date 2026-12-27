@@ -1,9 +1,9 @@
 ---
 name: octopus
-description: Use the Octopus CLI to check the user's Octopus connection or review a chosen staged diff, working change set, or connected pull request when the user asks for Octopus.
+description: Use the Mergwell CLI to check the user's Mergwell connection or review a chosen staged diff, working change set, or connected pull request when the user asks for Mergwell.
 ---
 
-# Octopus review
+# Mergwell review
 
 Run commands in the user's intended Git checkout, using the environment where
 your terminal tool actually executes. A host login or binary may not exist in a
@@ -27,13 +27,13 @@ remote workspace or container.
      from the connected repository checkout.
 4. Explain the result accurately. Local review JSON contains findings and
    coverage information. If `truncated` is true, report that coverage is incomplete.
-   A successful PR request means queued, not finished: check Octopus Review Logs
+   A successful PR request means queued, not finished: check Mergwell Logs
    and the PR for the final result. Never claim success after an error.
 5. Present findings before changing files. Apply fixes, commit, push, or post
    comments only when the user's request authorizes those actions. Follow the
    repository's validation instructions and preserve unrelated changes.
 
-Reviews send code/diffs and review metadata to the configured Octopus server
+Reviews send code/diffs and review metadata to the configured Mergwell server
 and AI services and use the organization's credits or provider budget.
 `--no-index` prevents a new repository upload/indexing run; it does not make the
 review offline and may still use existing indexed context. Do not add `--index`

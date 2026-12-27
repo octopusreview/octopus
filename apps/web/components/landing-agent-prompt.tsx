@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { IconCheck, IconCopy } from "@tabler/icons-react";
 
-const SETUP_PROMPT = `Set up Octopus for the GitHub repository in my current project using the native octp CLI.
+const SETUP_PROMPT = `Set up Mergwell for the GitHub repository in my current project using the native octp CLI.
 
 Read the project's Git remote to identify the repository. If it is ambiguous, ask me which repository to use.
 

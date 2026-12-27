@@ -19,7 +19,7 @@ export function SessionsClient() {
         <h1 className="text-xl font-semibold">Session Revocation</h1>
         <p className="text-sm text-muted-foreground">
           Force users to re-authenticate. Revoking a user&apos;s sessions signs them
-          out of Octopus entirely, across every organization and device.
+          out of Mergwell entirely, across every organization and device.
         </p>
       </div>
 

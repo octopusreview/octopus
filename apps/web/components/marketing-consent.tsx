@@ -87,7 +87,7 @@ export function MarketingConsentControls() {
       <h2 className="text-base font-semibold">Your privacy choices</h2>
       <p className="mt-2 text-sm text-muted-foreground">Essential cookies keep you signed in. You can separately allow usage analytics and advertising measurement, and change your choices at any time.</p>
       <label className="mt-4 flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" checked={analytics} onChange={e => setAnalytics(e.target.checked)} />
-        <span><strong className="font-medium">Usage analytics</strong><br />Help us understand visits and improve Octopus.</span></label>
+        <span><strong className="font-medium">Usage analytics</strong><br />Help us understand visits and improve Mergwell.</span></label>
       <label className="mt-3 flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" checked={attribution} onChange={e => setAttribution(e.target.checked)} />
         <span><strong className="font-medium">Advertising measurement</strong><br />Connect visits to signups and purchases, and allow our advertising pixel.</span></label>
       <div className="mt-4 flex flex-wrap gap-2">

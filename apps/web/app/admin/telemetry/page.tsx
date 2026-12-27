@@ -10,7 +10,7 @@ import { VendorClient } from "./vendor-client";
 export const dynamic = "force-dynamic";
 
 /**
- * /admin/telemetry — vendor (Octopus staff) cross-org telemetry console.
+ * /admin/telemetry — vendor (Mergwell staff) cross-org telemetry console.
  * Outside the org-scoped (app) group. Super-admin only (env allowlist); 404 for
  * everyone else so the route isn't disclosed. Hidden entirely on self-host
  * (single-tenant — nothing to aggregate). Human access is audit-logged here.

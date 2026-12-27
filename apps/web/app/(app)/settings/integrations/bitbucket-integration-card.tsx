@@ -49,7 +49,7 @@ export function BitbucketIntegrationCard({ data, canManage }: { data: BitbucketD
             <p className="text-sm font-medium mb-3">How it works</p>
             <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside mb-5">
               <li>Enter your workspace slug below</li>
-              <li>Authorize Octopus on Bitbucket</li>
+              <li>Authorize Mergwell on Bitbucket</li>
               <li>Check repository sync and webhook setup here, then choose a repository</li>
             </ol>
 
@@ -83,7 +83,7 @@ export function BitbucketIntegrationCard({ data, canManage }: { data: BitbucketD
               </Button>
 
               <p className="text-muted-foreground text-center text-xs">
-                Octopus accesses repository content for indexing and posts review comments.
+                Mergwell accesses repository content for indexing and posts review comments.
               </p>
             </fieldset>
           </div>

@@ -2730,7 +2730,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
     }
     // Only after an admitted retry was dispatched and failed as well; a retry refused before dispatch leaves no earlier attempt.
     const interruptedTwice = failureStage === "generation" && !attemptCoverage?.assessment?.responseSha256 && attemptCoverage?.assessment?.attempts?.length === 1
-      ? `Review generation was interrupted twice and was not completed. No score was produced. Comment \`${isForgejo ? "@octopus" : "@octopus-review"}\` to run it again.` : null;
+      ? `Review generation was interrupted twice and was not completed. No score was produced. Comment \`@mergwell\` to run it again.` : null;
     const failureBody = attemptCoverage?.assessment && !attemptSaved
       ? applyReviewCoverage(`## Mergwell Review\n\n${interruptedTwice ?? "Assessment failed or was interrupted. No complete assessment is available."}`, attemptCoverage, failureAttemptId) : null;
     if (failureBody && attemptCoverage) {
@@ -2743,7 +2743,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
     } else if (reviewCommentId) {
       await providerUpdateComment(
         reviewCommentId,
-        failureBody ?? `> **Mergwell Review** encountered an error while analyzing this pull request.\n>\n> \`${errorMessage}\`\n>\n> Please try again by commenting \`${isForgejo ? "@octopus" : "@octopus-review"}\` on this PR.`,
+        failureBody ?? `> **Mergwell Review** encountered an error while analyzing this pull request.\n>\n> \`${errorMessage}\`\n>\n> Please try again by commenting \`@mergwell\` on this PR.`,
         failureAttemptId,
       ).catch((e) => console.error("[reviewer] Failed to update placeholder with error:", safeErrorDetails(e)));
     }

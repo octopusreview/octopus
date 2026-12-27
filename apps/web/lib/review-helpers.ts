@@ -81,8 +81,8 @@ export function resolveIndexClaimWait(
 // ─── User Instruction Extraction ────────────────────────────────────────────
 
 export function extractUserInstruction(commentBody: string): string {
-  // Match @octopus, @octopusreview, or @octopus-review, then capture everything after
-  const match = commentBody.match(/@octopus(?:review|-review)?\b\s*([\s\S]*)/i);
+  // Match @mergwell, @octopus, @octopusreview, or @octopus-review, then capture everything after
+  const match = commentBody.match(/@(?:octopus(?:review|-review)?|mergwell)\b\s*([\s\S]*)/i);
   const raw = match?.[1]?.trim() ?? "";
   // Strip bare "review" keyword that people use to trigger re-reviews
   return raw.replace(/^review\b\s*/i, "").trim();

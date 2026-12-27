@@ -638,7 +638,7 @@ if (generationRetry) {
   const errors: unknown[][] = [];
   const originalError = console.error;
   console.error = (...args: unknown[]) => { errors.push(args); };
-  const interruptedTwice = "Review generation was interrupted twice and was not completed. No score was produced. Comment `@octopus-review` to run it again.";
+  const interruptedTwice = "Review generation was interrupted twice and was not completed. No score was produced. Comment `@mergwell` to run it again.";
   const run = async (script: GenerationOutcome[], options: { block?: RetryBlock; remaining?: number; retryAfter?: string; budget?: number; unrecorded?: boolean } = {}) => {
     generationScript.length = 0; generationScript.push(...script);
     pendingRetryBlock = options.block ?? ""; retryBlock = ""; retryAbort = new AbortController(); retryAfterHeader = options.retryAfter ?? "1"; recordRequests = !options.unrecorded;

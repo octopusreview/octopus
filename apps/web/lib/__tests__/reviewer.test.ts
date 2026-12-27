@@ -99,6 +99,10 @@ describe("extractUserInstruction", () => {
     expect(extractUserInstruction("@octopusreview please check error handling")).toBe("please check error handling");
   });
 
+  it("extracts instruction after @mergwell mention", () => {
+    expect(extractUserInstruction("@mergwell review focus on auth")).toBe("focus on auth");
+  });
+
   it("does not match @octopusreviewer (word boundary)", () => {
     expect(extractUserInstruction("@octopusreviewer check this")).toBe("");
   });

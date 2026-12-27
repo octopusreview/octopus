@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
   const isReviewTrigger =
     (event === "pull_request" && ["opened", "reopened", "synchronize", "ready_for_review"].includes(payload.action)) ||
     (event === "issue_comment" && payload.action === "created" && payload.issue?.pull_request &&
-      /@octopus(?:review|-review)?\b/i.test(payload.comment?.body ?? ""));
+      /@(?:octopus(?:review|-review)?|mergwell)\b/i.test(payload.comment?.body ?? ""));
   if (isReviewTrigger && tenantResolution.status === "repository_not_owned" && tenantResolution.organizationId) {
     const org = await prisma.organization.findFirst({
       where: { id: tenantResolution.organizationId, deletedAt: null, bannedAt: null, autoDiscoverRepos: true },
@@ -403,7 +403,7 @@ export async function POST(request: NextRequest) {
   if (event === "issue_comment" && payload.action === "created") {
     const commentBody: string = payload.comment?.body ?? "";
     const isPr = !!payload.issue?.pull_request;
-    const mentionsOctopus = /@octopus(?:review|-review)?\b/i.test(commentBody);
+    const mentionsOctopus = /@(?:octopus(?:review|-review)?|mergwell)\b/i.test(commentBody);
 
     // Detect comments authored by our own GitHub App so we don't process
     // placeholder/review comments we just posted as if they were user input.

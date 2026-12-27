@@ -78,7 +78,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ int
   const mention = event === "issue_comment" && payload.action === "created"
     && payload.issue?.pull_request && payload.comment
     && payload.comment.user.login.toLowerCase() !== integration.username.toLowerCase()
-    && /(?:^|\s)(?:@octopus|\/octopus)(?=$|\s|[.,!?:;](?=$|\s))/i.test(payload.comment.body);
+    && /(?:^|\s)(?:@octopus|\/octopus|@mergwell|\/mergwell)(?=$|\s|[.,!?:;](?=$|\s))/i.test(payload.comment.body);
   if ((!automatic || !repo.autoReview) && !mention && !merged) return Response.json({ ok: true, ignored: true });
   const number = mention ? payload.issue?.number : payload.pull_request?.number;
   if (!number) return Response.json({ error: "Missing pull request number" }, { status: 400 });

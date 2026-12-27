@@ -15,9 +15,9 @@ import {
 } from "@tabler/icons-react";
 
 export const metadata: Metadata = {
-  title: { absolute: "Octopus in your editor — code review for AI coding agents" },
+  title: { absolute: "Mergwell in your editor — code review for AI coding agents" },
   description:
-    "Building with AI? Octopus reviews the code your AI writes for real bugs and security issues, from your coding agent, and explains what it finds in plain English.",
+    "Building with AI? Mergwell reviews the code your AI writes for real bugs and security issues, from your coding agent, and explains what it finds in plain English.",
   alternates: {
     canonical: "https://octopus-review.ai/editor",
   },
@@ -32,13 +32,13 @@ const benefits = [
     icon: IconBug,
     title: "Finds real bugs",
     description:
-      "Not style nitpicks. Octopus looks for actual problems: broken logic, missing checks, and the kind of thing that quietly breaks later.",
+      "Not style nitpicks. Mergwell looks for actual problems: broken logic, missing checks, and the kind of thing that quietly breaks later.",
   },
   {
     icon: IconShieldCheck,
     title: "Catches security holes",
     description:
-      "Leaked secrets, unsafe database queries, doors an attacker could walk through. Octopus flags them before they ever go live.",
+      "Leaked secrets, unsafe database queries, doors an attacker could walk through. Mergwell flags them before they ever go live.",
   },
   {
     icon: IconMessageCircle,
@@ -59,7 +59,7 @@ const steps = [
     n: "1",
     title: "Choose your setup",
     description:
-      "Use the Octopus CLI and a skill with your coding agent, or follow the separate Claude Code plugin guide.",
+      "Use the Mergwell CLI and a skill with your coding agent, or follow the separate Claude Code plugin guide.",
   },
   {
     n: "2",
@@ -71,7 +71,7 @@ const steps = [
     n: "3",
     title: "Just ask",
     description:
-      "Choose the changes or pull request you want reviewed, then ask your agent to use Octopus and show the findings.",
+      "Choose the changes or pull request you want reviewed, then ask your agent to use Mergwell and show the findings.",
   },
 ];
 
@@ -96,11 +96,11 @@ const exampleFindings = [
 const faqs = [
   {
     q: "Do I need to be a developer to use this?",
-    a: "No. If you are building something with AI in Cursor or Claude Code, you can use Octopus. It reads the code for you and explains what it finds in plain language.",
+    a: "No. If you are building something with AI in Cursor or Claude Code, you can use Mergwell. It reads the code for you and explains what it finds in plain language.",
   },
   {
     q: "Which editors does it work with?",
-    a: "Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, and Cursor can use the Octopus CLI and shared skill through their terminal tools. Setup depends on where the agent runs.",
+    a: "Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, and Cursor can use the Mergwell CLI and shared skill through their terminal tools. Setup depends on where the agent runs.",
   },
   {
     q: "Is it free to try?",
@@ -108,11 +108,11 @@ const faqs = [
   },
   {
     q: "Does my code get sent anywhere?",
-    a: "Selected diffs and review context are sent to your configured Octopus server and AI services. Reviews use Octopus credits or your provider budget. See the setup, security, and privacy guides for details.",
+    a: "Selected diffs and review context are sent to your configured Mergwell server and AI services. Reviews use Mergwell credits or your provider budget. See the setup, security, and privacy guides for details.",
   },
   {
     q: "How is this different from the AI already in my editor?",
-    a: "Your editor's AI writes code. Octopus checks it. It is a dedicated reviewer looking for bugs and security issues, with the context of your whole project and your past reviews.",
+    a: "Your editor's AI writes code. Mergwell checks it. It is a dedicated reviewer looking for bugs and security issues, with the context of your whole project and your past reviews.",
   },
 ];
 
@@ -144,10 +144,10 @@ export default async function EditorPage() {
             AI coding agents
           </div>
           <h1 className="animate-fade-in text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
-            Octopus, right inside your editor
+            Mergwell, right inside your editor
           </h1>
           <p className="animate-fade-in mx-auto mt-4 max-w-2xl text-lg text-[#666] [animation-delay:100ms]">
-            Building with an AI coding agent? Octopus reads the code
+            Building with an AI coding agent? Mergwell reads the code
             your AI writes, finds the real bugs and security holes, and explains
             them in plain English, before any of it goes live.
           </p>
@@ -173,7 +173,7 @@ export default async function EditorPage() {
         <SectionHeader
           label="Why it helps"
           title="A second set of eyes on everything you build"
-          description="Your editor's AI is great at writing code fast. Octopus is the reviewer that checks it for the things that matter."
+          description="Your editor's AI is great at writing code fast. Mergwell is the reviewer that checks it for the things that matter."
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {benefits.map((b) => (
@@ -213,12 +213,12 @@ export default async function EditorPage() {
         <SectionHeader
           label="What it catches"
           title="Here is what a review looks like"
-          description="You ask for a review and Octopus replies with clear, ranked findings. No jargon required."
+          description="You ask for a review and Mergwell replies with clear, ranked findings. No jargon required."
         />
         <div className="mt-10 overflow-hidden rounded-xl border border-white/[0.08] bg-background">
           <div className="flex items-center gap-2 border-b border-white/[0.06] px-5 py-3">
             <IconMessageCircle className="size-4 text-teal-400" />
-            <span className="text-sm font-medium text-white">Octopus review</span>
+            <span className="text-sm font-medium text-white">Mergwell review</span>
             <span className="ml-auto font-mono text-xs text-[#555]">src/login.js</span>
           </div>
           <div className="divide-y divide-white/[0.04]">
@@ -244,7 +244,7 @@ export default async function EditorPage() {
       <Section id="install">
         <SectionHeader
           label="Get started"
-          title="Add Octopus to your editor"
+          title="Add Mergwell to your editor"
           description="Choose the guide for your agent and check the connection before your first review."
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -265,7 +265,7 @@ export default async function EditorPage() {
             <a href="/docs/cli/claude-code-integration" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-teal-300 underline underline-offset-4">Open the Claude Code guide <IconArrowRight aria-hidden="true" className="size-4" /></a>
           </div>
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-[#aaa]">A coding-agent subscription does not include Octopus reviews. New Octopus accounts receive free credits; reviews use those credits or your configured provider budget.</p>
+        <p className="mt-4 text-sm leading-relaxed text-[#aaa]">A coding-agent subscription does not include Mergwell reviews. New Mergwell accounts receive free credits; reviews use those credits or your configured provider budget.</p>
       </Section>
 
       {/* FAQ */}
@@ -281,7 +281,7 @@ export default async function EditorPage() {
             Catch the bugs before they ship
           </h2>
           <p className="mt-3 text-[#888]">
-            Add Octopus to your editor and get a plain-English review of your
+            Add Mergwell to your editor and get a plain-English review of your
             code whenever you want one.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

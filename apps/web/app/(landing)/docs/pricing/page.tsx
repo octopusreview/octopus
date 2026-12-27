@@ -12,13 +12,13 @@ import {
 export const metadata = {
   title: "AI code review pricing and cost per review",
   description:
-    "Usage-based pricing for AI code review. See median charges per review from real Octopus Cloud usage by model, or bring your own API keys.",
+    "Usage-based pricing for AI code review. See median charges per review from real Mergwell Cloud usage by model, or bring your own API keys.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/pricing",
   },
 };
 
-// Median amount charged per review on Octopus Cloud (platform keys, 2x rate
+// Median amount charged per review on Mergwell Cloud (platform keys, 2x rate
 // included) in the 30 days up to 14 November 2026, by thirds of review size.
 const REVIEW_COSTS: Array<[model: string, smaller: string, middle: string, larger: string]> = [
   ["Claude Opus 5.5 (the Cloud default)", "$0.52", "$0.76", "$1.13"],
@@ -64,7 +64,7 @@ export default function PricingPage() {
       {/* Plans overview */}
       <Section title="How It Works">
         <P>
-          Octopus uses a credit-based system. Every AI operation (reviews,
+          Mergwell uses a credit-based system. Every AI operation (reviews,
           analysis, chat, embeddings) consumes credits based on the model and
           token count. New organizations start with free credits to get going.
         </P>
@@ -108,7 +108,7 @@ export default function PricingPage() {
               <p className="mt-2 text-sm leading-relaxed text-[#888]">
                 Configure your own Anthropic, OpenAI, Google, Alibaba Cloud,
                 or Cohere API keys in the organization settings. When you bring your own keys,
-                Octopus routes requests using those keys to your provider account
+                Mergwell routes requests using those keys to your provider account
                 and deducts no credits for them. Operations using other platform
                 providers, such as embeddings, still consume credits.
               </p>
@@ -130,7 +130,7 @@ export default function PricingPage() {
       {/* Model pricing */}
       <Section title="How much does each model cost?">
         <P>
-          Credit consumption varies by model. Octopus Cloud bills usage at 2x
+          Credit consumption varies by model. Mergwell Cloud bills usage at 2x
           the provider&apos;s list price; that multiple is the platform rate, and
           there are no other fees. Below are the provider list prices per 1M
           tokens:
@@ -174,7 +174,7 @@ export default function PricingPage() {
           model.
         </P>
         <P>
-          For Claude Sonnet 5.5, the Octopus Cloud rate is $4 per 1M uncached
+          For Claude Sonnet 5.5, the Mergwell Cloud rate is $4 per 1M uncached
           input tokens and $20 per 1M output tokens, including thinking. Cache
           reads cost $0.40 per 1M tokens; cache writes cost $5 for a five-minute
           cache or $8 for a one-hour cache. A request using 20,000 uncached input
@@ -187,7 +187,7 @@ export default function PricingPage() {
       {/* Cost per review */}
       <Section id="what-a-review-costs" title="What a review costs">
         <P>
-          These figures come from real reviews on Octopus Cloud in the 30 days
+          These figures come from real reviews on Mergwell Cloud in the 30 days
           up to 14 November 2026. They are the amounts charged on platform keys,
           so they already include the 2x platform rate on the provider&apos;s
           list price.
@@ -235,7 +235,7 @@ export default function PricingPage() {
           in the billing settings.
         </P>
         <P>
-          With your own provider API key, Octopus does not bill the model call
+          With your own provider API key, Mergwell does not bill the model call
           at all. Your provider bills you directly. Operations that still run on
           platform providers, such as embeddings, continue to use credits.
         </P>
@@ -300,7 +300,7 @@ export default function PricingPage() {
       {/* Self-hosting */}
       <Section title="Self-Hosting">
         <P>
-          When you self-host Octopus, you use your own API keys directly. There
+          When you self-host Mergwell, you use your own API keys directly. There
           are no credits, no platform fees, and no billing. You only pay your
           AI provider directly for the tokens you consume.
         </P>
@@ -309,7 +309,7 @@ export default function PricingPage() {
       {/* Comparison link */}
       <Section title="Comparing Options">
         <P>
-          Evaluating Octopus alongside other AI code review tools? See all
+          Evaluating Mergwell alongside other AI code review tools? See all
           side-by-side{" "}
           <Link
             href="/compare"
@@ -322,14 +322,14 @@ export default function PricingPage() {
             href="/vs-coderabbit"
             className="text-white underline decoration-white/30 underline-offset-2 hover:decoration-white"
           >
-            Octopus vs CodeRabbit
+            Mergwell vs CodeRabbit
           </Link>
           {" "}and{" "}
           <Link
             href="/vs-greptile"
             className="text-white underline decoration-white/30 underline-offset-2 hover:decoration-white"
           >
-            Octopus vs Greptile
+            Mergwell vs Greptile
           </Link>.
         </P>
       </Section>

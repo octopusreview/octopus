@@ -4,7 +4,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "Security Overview",
   description:
-    "How Octopus stores, processes, and protects your source code and credentials — data flow, encryption, access controls, audit logging, and incident response.",
+    "How Mergwell stores, processes, and protects your source code and credentials — data flow, encryption, access controls, audit logging, and incident response.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/security-overview",
   },
@@ -25,13 +25,13 @@ export default function SecurityOverviewPage() {
 
       <Section title="1. Data flow at a glance">
         <P>
-          Octopus reviews pull requests in five stages. Each stage runs in
-          Octopus&apos;s managed cloud infrastructure (hosted Octopus) or in the
-          customer&apos;s own infrastructure (self-hosted Octopus).
+          Mergwell reviews pull requests in five stages. Each stage runs in
+          Mergwell&apos;s managed cloud infrastructure (hosted Mergwell) or in the
+          customer&apos;s own infrastructure (self-hosted Mergwell).
         </P>
         <UL>
           <li><strong>Webhook</strong> — GitHub, GitLab, Bitbucket, or Forgejo POSTs a PR/MR event; we verify GitHub, Bitbucket, and Forgejo HMAC signatures or GitLab&apos;s per-organisation hook token before processing.</li>
-          <li><strong>Read repository</strong> — depending on the provider, Octopus reads repository content through its API or clones it into a temporary directory. Private Forgejo API access uses the local connector when connected to Cloud.</li>
+          <li><strong>Read repository</strong> — depending on the provider, Mergwell reads repository content through its API or clones it into a temporary directory. Private Forgejo API access uses the local connector when connected to Cloud.</li>
           <li><strong>Index</strong> — file contents are chunked and embedded into Qdrant for vector search. See the data-retention policy for stored review, indexing and connector data.</li>
           <li><strong>Review</strong> — relevant chunks plus the diff are sent to the configured LLM provider. Provider choice and BYOK key live on the organisation.</li>
           <li><strong>Comment</strong> — findings are posted as inline review comments on the PR/MR via the platform API.</li>
@@ -51,8 +51,8 @@ export default function SecurityOverviewPage() {
           <li>Qdrant vector store — full-disk encryption on the underlying volume.</li>
           <li>Object storage (S3 / R2) for org avatars and large review payloads — server-side encryption with provider-managed keys.</li>
           <li>OAuth tokens for third-party integrations (Slack, Linear, Jira, GitLab) are stored encrypted at the row level using an AES-256 key derived from the application secret. See <code>apps/web/lib/crypto.ts</code>.</li>
-          <li>Direct Forgejo connections store personal access tokens encrypted in Octopus. With the private network connector, the Forgejo token stays on the connector machine; protect its local configuration file. Each integration has a separate webhook secret. Use a dedicated account and revoke its token in Forgejo when access is no longer needed.</li>
-          <li>Private Forgejo connector credentials are stored as hashes in Octopus. Queued API request and response content is encrypted, then deleted on consumption or expired-request cleanup. See <a href="/docs/data-retention" className="text-cyan-400 underline">connector transport retention</a> for cleanup timing and backup limits.</li>
+          <li>Direct Forgejo connections store personal access tokens encrypted in Mergwell. With the private network connector, the Forgejo token stays on the connector machine; protect its local configuration file. Each integration has a separate webhook secret. Use a dedicated account and revoke its token in Forgejo when access is no longer needed.</li>
+          <li>Private Forgejo connector credentials are stored as hashes in Mergwell. Queued API request and response content is encrypted, then deleted on consumption or expired-request cleanup. See <a href="/docs/data-retention" className="text-cyan-400 underline">connector transport retention</a> for cleanup timing and backup limits.</li>
         </UL>
       </Section>
 
@@ -95,7 +95,7 @@ export default function SecurityOverviewPage() {
         </P>
         <P>
           Org admins can view and export their audit log from{" "}
-          <code>/settings/audit-log</code>. Hosted Octopus retains audit
+          <code>/settings/audit-log</code>. Hosted Mergwell retains audit
           entries for 365 days by default; self-hosters can configure this
           per their compliance requirements.
         </P>
@@ -103,7 +103,7 @@ export default function SecurityOverviewPage() {
 
       <Section title="6. Network egress">
         <P>
-          Octopus makes outbound calls to:
+          Mergwell makes outbound calls to:
         </P>
         <UL>
           <li>The configured LLM provider for each org (Anthropic / OpenAI / Google / etc.)</li>
@@ -114,7 +114,7 @@ export default function SecurityOverviewPage() {
         </UL>
         <P>
           With a private Forgejo connector, the connector initiates HTTPS requests
-          to Octopus Cloud and calls its configured Forgejo origin locally. Forgejo
+          to Mergwell Cloud and calls its configured Forgejo origin locally. Forgejo
           sends signed webhooks directly to Cloud over outbound HTTPS. No incoming
           internet connection or listening port is required on the connector.
           Repository content still reaches Cloud and the configured AI services.

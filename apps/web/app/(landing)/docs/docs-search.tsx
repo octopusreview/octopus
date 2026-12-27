@@ -36,7 +36,7 @@ const docsPages = [
   {
     href: "/docs/github-action",
     label: "GitHub Action",
-    description: "Add the Octopus Action to review pull requests on every push.",
+    description: "Add the Mergwell Action to review pull requests on every push.",
     icon: IconBrandGithub,
     keywords: ["github action", "workflow", "yaml", "ci", "pr", "pull request", "octopus-api-key", "community", "free"],
   },
@@ -71,7 +71,7 @@ const docsPages = [
   {
     href: "/docs/cli/ai-agents",
     label: "AI Coding Agents",
-    description: "Set up the Octopus CLI and shared skill in your coding agent.",
+    description: "Set up the Mergwell CLI and shared skill in your coding agent.",
     icon: IconTerminal2,
     keywords: ["claude", "codex", "opencode", "hermes", "openclaw", "cursor", "skills", "setup"],
   },
@@ -99,14 +99,14 @@ const docsPages = [
   {
     href: "/docs/about",
     label: "About",
-    description: "The story behind Octopus.",
+    description: "The story behind Mergwell.",
     icon: IconInfoCircle,
     keywords: ["story", "team", "mission", "why"],
   },
   {
     href: "/docs/faq",
     label: "FAQ",
-    description: "Frequently asked questions about Octopus.",
+    description: "Frequently asked questions about Mergwell.",
     icon: IconQuestionMark,
     keywords: ["faq", "question", "help", "support", "how", "what", "why"],
   },

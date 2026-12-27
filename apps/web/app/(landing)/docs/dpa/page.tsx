@@ -4,7 +4,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "Data Processing Addendum",
   description:
-    "Octopus Data Processing Addendum (DPA) for GDPR / UK GDPR / CCPA compliance. Plain-language summary plus how to execute the formal DPA.",
+    "Mergwell Data Processing Addendum (DPA) for GDPR / UK GDPR / CCPA compliance. Plain-language summary plus how to execute the formal DPA.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/dpa",
   },
@@ -27,7 +27,7 @@ export default function DpaPage() {
         <P>
           A Data Processing Addendum (DPA) is the legal document that
           formalises the role of SC Technology Limited — the company that
-          operates Octopus, registered in England &amp; Wales under company no.
+          operates Mergwell, registered in England &amp; Wales under company no.
           09579805 at 3rd Floor, 86-90 Paul Street, London EC2A 4NE — as a data
           processor, and your role as a data controller under GDPR / UK GDPR /
           CCPA. It complements (does
@@ -46,7 +46,7 @@ export default function DpaPage() {
         <UL>
           <li>Subject matter, duration, nature, and purpose of processing</li>
           <li>The types of personal data processed (account identifiers, repository content references, audit metadata, and — for orgs that enable Live Activity — coarse presence and activity telemetry, never content)</li>
-          <li>Octopus&apos;s technical and organisational security measures (see <a href="/docs/security-overview" className="text-cyan-400 underline">Security Overview</a>)</li>
+          <li>Mergwell&apos;s technical and organisational security measures (see <a href="/docs/security-overview" className="text-cyan-400 underline">Security Overview</a>)</li>
           <li>Sub-processor authorisation and notification of changes</li>
           <li>International transfer safeguards (Standard Contractual Clauses)</li>
           <li>Data subject rights handling (access, deletion, portability)</li>
@@ -94,11 +94,11 @@ export default function DpaPage() {
         </P>
       </Section>
 
-      <Section title="Self-hosted Octopus">
+      <Section title="Self-hosted Mergwell">
         <P>
-          When you self-host Octopus, no data leaves your infrastructure
+          When you self-host Mergwell, no data leaves your infrastructure
           (unless you connect external integrations like a cloud LLM provider
-          or Slack). In that arrangement Octopus is not your data processor —
+          or Slack). In that arrangement Mergwell is not your data processor —
           you operate the software yourself, like any self-hosted server. A
           DPA is not required for self-hosted unless you have an external
           integration that brings a third party into scope.

@@ -4,7 +4,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "Sub-processors",
   description:
-    "Third-party vendors with potential access to Octopus customer data, what they're used for, and where they store data.",
+    "Third-party vendors with potential access to Mergwell customer data, what they're used for, and where they store data.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/sub-processors",
   },
@@ -23,7 +23,7 @@ const SUBPROCESSORS: Subprocessor[] = [
   {
     name: "AWS (us-east-1)",
     purpose: "Hosted infrastructure: web application, API, PostgreSQL, Qdrant, object storage",
-    dataAccessed: "All customer data on the hosted Octopus instance",
+    dataAccessed: "All customer data on the hosted Mergwell instance",
     location: "United States",
     required: "always",
     url: "https://aws.amazon.com/compliance/data-privacy/",
@@ -165,7 +165,7 @@ export default function SubprocessorsPage() {
 
       <P>
         These are the third-party vendors with potential access to customer data
-        on hosted Octopus. <strong>Self-hosted Octopus has none of these</strong>{" "}
+        on hosted Mergwell. <strong>Self-hosted Mergwell has none of these</strong>{" "}
         by default — your data stays within your own infrastructure unless you
         explicitly configure an integration that needs an external vendor (e.g.
         Slack notifications or a non-self-hosted LLM provider).
@@ -175,7 +175,7 @@ export default function SubprocessorsPage() {
         Forgejo is software run by the operator of the instance you connect.
         Forgejo&apos;s project does not receive your repository data through this
         integration. Check your instance operator&apos;s terms if someone else
-        hosts it. Octopus and the configured AI services still process code for
+        hosts it. Mergwell and the configured AI services still process code for
         reviews, even when you host Forgejo yourself.
       </P>
 
@@ -227,7 +227,7 @@ export default function SubprocessorsPage() {
 
       <Section title="Data residency">
         <P>
-          Hosted Octopus runs in AWS us-east-1. We do not currently offer
+          Hosted Mergwell runs in AWS us-east-1. We do not currently offer
           regional residency options. Self-host if your compliance requirements
           mandate data residency in a specific region.
         </P>

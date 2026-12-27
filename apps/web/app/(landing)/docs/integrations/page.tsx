@@ -18,7 +18,7 @@ import { CodeBlock } from "../self-hosting/code-block";
 export const metadata = {
   title: "Integrations",
   description:
-    "Connect Octopus to GitHub, GitLab (including self-hosted), Bitbucket, Forgejo, Linear, Jira, and Slack. Automate AI code review across your team's pull request workflow in a few minutes.",
+    "Connect Mergwell to GitHub, GitLab (including self-hosted), Bitbucket, Forgejo, Linear, Jira, and Slack. Automate AI code review across your team's pull request workflow in a few minutes.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/integrations",
   },
@@ -49,16 +49,16 @@ export default function IntegrationsPage() {
           Integrations
         </h1>
         <p className="mt-3 text-lg text-[#888]">
-          Connect Octopus with your existing tools for automated code reviews
+          Connect Mergwell with your existing tools for automated code reviews
           and seamless team workflows.
         </p>
       </div>
 
       <section id="setup-checks" className="mb-10 scroll-mt-24">
         <h2 className="mb-3 text-xl font-semibold text-white">Setup checks and recovery</h2>
-        <P>Settings → Integrations shows authorization, repository sync and webhook configuration separately. Not checked means there is no setup evidence yet. A configured webhook does not prove that a PR event has reached Octopus; follow the <a href="/docs/getting-started" className="text-cyan-400 underline">first-review guide</a> to confirm the review completes. Forgejo webhooks remain manually configured and unconfirmed until a successful review.</P>
+        <P>Settings → Integrations shows authorization, repository sync and webhook configuration separately. Not checked means there is no setup evidence yet. A configured webhook does not prove that a PR event has reached Mergwell; follow the <a href="/docs/getting-started" className="text-cyan-400 underline">first-review guide</a> to confirm the review completes. Forgejo webhooks remain manually configured and unconfirmed until a successful review.</P>
         <P>An organization owner or admin can use Retry setup or Check setup for the affected provider. The check preserves credentials and checks existing repositories as well as newly discovered ones. GitLab uses project webhooks; Bitbucket uses a workspace webhook.</P>
-        <P>If an existing GitLab or Bitbucket webhook has ambiguous ownership, Octopus leaves it unchanged and does not create a duplicate. Open Repair an existing webhook in the integration card only after identifying it from your saved hook ID or team records. A matching callback URL alone is not proof of ownership. Leave unclear hooks untouched and ask the person who configured them.</P>
+        <P>If an existing GitLab or Bitbucket webhook has ambiguous ownership, Mergwell leaves it unchanged and does not create a duplicate. Open Repair an existing webhook in the integration card only after identifying it from your saved hook ID or team records. A matching callback URL alone is not proof of ownership. Leave unclear hooks untouched and ask the person who configured them.</P>
         <P>For a confirmed hook, use the current connection secret and exact callback URL shown in the repair details, plus the description for Bitbucket. Follow the event and TLS instructions there, save the provider settings, then run the setup check again. After disconnecting and reconnecting, reload the details and save the current secret and connection marker together; an old hook does not establish readiness for a new connection.</P>
         <P>Reauthorizing the same GitLab host and namespace or Bitbucket workspace preserves its signing secret. To replace that binding, an owner or admin must explicitly disconnect and reconnect; the new connection has a distinct signing secret. Disconnecting leaves remote hooks in place. Remove obsolete hooks you own in the provider settings, or repair them for the new connection using the steps above.</P>
       </section>
@@ -67,9 +67,9 @@ export default function IntegrationsPage() {
       <IntegrationSection
         icon={<IconBrandGithub className="size-5" />}
         name="GitHub"
-        description="Install the Octopus GitHub App to enable automatic PR reviews, check runs, and inline code comments."
+        description="Install the Mergwell GitHub App to enable automatic PR reviews, check runs, and inline code comments."
         setup={[
-          "Install the Octopus GitHub App from the settings page",
+          "Install the Mergwell GitHub App from the settings page",
           "Select which repositories to monitor",
           "PRs are reviewed automatically on open and update",
         ]}
@@ -112,7 +112,7 @@ export default function IntegrationsPage() {
       >
         <P>
           If GitLab is unreachable, times out, rejects authorization or returns an
-          invalid response during connection, Octopus returns you to Settings →
+          invalid response during connection, Mergwell returns you to Settings →
           Integrations with an error and keeps any existing connection unchanged.
           Start the connection again from there. For repeated authorization
           failures, check your OAuth app settings; for namespace errors, check
@@ -150,7 +150,7 @@ export default function IntegrationsPage() {
         description="Connect your Bitbucket workspace for automated PR reviews with OAuth-based authentication."
         setup={[
           "Connect Bitbucket from the settings page via OAuth",
-          "Octopus checks or creates the workspace webhook during repository sync; see setup checks above for recovery",
+          "Mergwell checks or creates the workspace webhook during repository sync; see setup checks above for recovery",
           "Reviews are posted as PR comments with inline code feedback",
         ]}
       >
@@ -176,13 +176,13 @@ export default function IntegrationsPage() {
       <IntegrationSection
         icon={<IconServer className="size-5" />}
         name="Forgejo"
-        description="Choose a connection based on where Octopus runs and whether your Forgejo instance is reachable from the internet. All three options review pull requests and post comments and commit statuses."
+        description="Choose a connection based on where Mergwell runs and whether your Forgejo instance is reachable from the internet. All three options review pull requests and post comments and commit statuses."
       >
         <nav aria-label="Forgejo connection options" className="mb-6 grid gap-3">
           {[
-            ["forgejo-cloud-public", "1. Octopus Cloud + public HTTPS", "Connect directly to an internet-reachable Forgejo instance."],
-            ["forgejo-cloud-private", "2. Octopus Cloud + private LAN/VPN", "Run the local connector. Your Forgejo instance stays private."],
-            ["forgejo-self-hosted", "3. Self-hosted Octopus + private LAN/VPN", "Connect directly from your own Octopus deployment."],
+            ["forgejo-cloud-public", "1. Mergwell Cloud + public HTTPS", "Connect directly to an internet-reachable Forgejo instance."],
+            ["forgejo-cloud-private", "2. Mergwell Cloud + private LAN/VPN", "Run the local connector. Your Forgejo instance stays private."],
+            ["forgejo-self-hosted", "3. Self-hosted Mergwell + private LAN/VPN", "Connect directly from your own Mergwell deployment."],
           ].map(([id, title, description]) => (
             <a key={id} href={`#${id}`} className="rounded-lg border border-white/10 bg-white/[0.02] p-4 transition-colors hover:border-cyan-400/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400">
               <span className="text-sm font-medium text-white">{title}</span>
@@ -200,24 +200,24 @@ export default function IntegrationsPage() {
           <strong className="text-[#ccc]">All (public, private, and limited)</strong>{" "}repository
           access option. Restrict access through the dedicated account&apos;s
           repository permissions: Forgejo&apos;s <strong className="text-[#ccc]">Specific repositories</strong> tokens
-          cannot include <code>read:user</code>, which Octopus uses to identify the
+          cannot include <code>read:user</code>, which Mergwell uses to identify the
           connected account. See{" "}
           <a href="https://forgejo.org/docs/latest/user/authentication/token-scope/" className="text-cyan-400 underline">Forgejo&apos;s token scope guide</a>.
         </P>
-        <P>One Forgejo instance can be connected per Octopus organization. Only repositories the connected account administers are synced.</P>
+        <P>One Forgejo instance can be connected per Mergwell organization. Only repositories the connected account administers are synced.</P>
 
         <section id="forgejo-cloud-public" className="my-6 scroll-mt-24">
-          <h3 className="mb-2 text-base font-semibold text-white">1. Octopus Cloud + public HTTPS</h3>
-          <P>Use this when Octopus Cloud can reach your Forgejo instance over public HTTPS. Forgejo also needs outbound HTTPS access to Octopus Cloud for webhooks.</P>
+          <h3 className="mb-2 text-base font-semibold text-white">1. Mergwell Cloud + public HTTPS</h3>
+          <P>Use this when Mergwell Cloud can reach your Forgejo instance over public HTTPS. Forgejo also needs outbound HTTPS access to Mergwell Cloud for webhooks.</P>
           <ol className="mb-3 list-outside list-decimal space-y-2 pl-5 text-sm text-[#888]">
-            <li>Open Octopus Cloud → Settings → Integrations → Forgejo and choose <strong className="text-[#ccc]">Public HTTPS instance</strong>.</li>
-            <li>Enter the public HTTPS instance URL and the Forgejo personal access token. Connect and sync repositories. Octopus stores this token encrypted.</li>
+            <li>Open Mergwell Cloud → Settings → Integrations → Forgejo and choose <strong className="text-[#ccc]">Public HTTPS instance</strong>.</li>
+            <li>Enter the public HTTPS instance URL and the Forgejo personal access token. Connect and sync repositories. Mergwell stores this token encrypted.</li>
             <li>Add the <a href="#forgejo-webhooks" className="text-cyan-400 underline">signed repository webhooks</a>, then <a href="#forgejo-connector-step-7" className="text-cyan-400 underline">prepare your repository and enable reviews</a>.</li>
           </ol>
         </section>
 
         <section id="forgejo-cloud-private" className="my-10 scroll-mt-24">
-          <h3 className="mb-3 text-xl font-semibold text-white">2. Octopus Cloud + private LAN/VPN</h3>
+          <h3 className="mb-3 text-xl font-semibold text-white">2. Mergwell Cloud + private LAN/VPN</h3>
           <div className="mb-6 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.04] p-5 sm:p-6">
             <h4 className="text-base font-semibold text-white">Where is the connector?</h4>
             <p className="mt-2 text-sm leading-6 text-[#ccc]">
@@ -235,14 +235,14 @@ export default function IntegrationsPage() {
           <div className="mb-6 rounded-xl border border-white/10 p-5 sm:p-6">
             <h4 className="text-base font-semibold text-white">Have these ready</h4>
             <ul className="mt-3 list-outside list-disc space-y-3 pl-5 text-sm leading-6 text-[#bbb]">
-              <li><strong className="text-white">Owner or admin access in your Octopus organization.</strong> You need this to create and manage the connector.</li>
+              <li><strong className="text-white">Owner or admin access in your Mergwell organization.</strong> You need this to create and manage the connector.</li>
               <li><strong className="text-white">Docker on the connector machine.</strong> The container must be able to reach Forgejo through your LAN/VPN routes and DNS. Access from your laptop&apos;s browser alone is not enough.</li>
               <li><strong className="text-white">A verified HTTPS Forgejo address.</strong> Use its hostname or LAN/VPN IP, including a port if needed, without a path. HTTP, redirects, localhost, loopback, link-local and metadata addresses are blocked. An internal certificate authority needs the <a href="#forgejo-connector-tls" className="text-cyan-400 underline underline-offset-4">trusted CA setup in step 4</a>.</li>
               <li><strong className="text-white">Outbound internet access.</strong> Both Forgejo and the connector need HTTPS access to <code className="break-words">octopus-review.ai</code> on port 443. Forgejo sends webhooks directly to Cloud. You do not need a tunnel, a public Forgejo address or inbound ports on the connector.</li>
             </ul>
             <p className="mt-4 border-t border-white/10 pt-4 text-sm leading-6 text-[#bbb]">
               Your Forgejo token stays on the connector machine. Code, diffs and
-              review context still travel to Octopus Cloud and your configured AI
+              review context still travel to Mergwell Cloud and your configured AI
               services. This keeps Forgejo private; review processing happens in Cloud.
             </p>
           </div>
@@ -252,13 +252,13 @@ export default function IntegrationsPage() {
               <p>Sign in with a dedicated account that administers only the repositories you want reviewed. It does not need instance administrator access.</p>
               <p>Open that account&apos;s <strong className="text-white">Settings → Applications</strong> and generate a personal access token with <code>read:user</code>, <code>write:repository</code> and <code>write:issue</code>.</p>
               <p>For private repositories, choose <strong className="text-white">All (public, private, and limited)</strong>; limit access through the account&apos;s repository permissions. <a href="#forgejo-token-requirements" className="text-cyan-400 underline underline-offset-4">Full token requirements</a>.</p>
-              <p className="rounded-lg bg-white/[0.04] p-3"><strong className="text-white">Keep this token locally.</strong> It becomes <code>FORGEJO_TOKEN</code> in step 3. You do not paste it into Octopus Cloud.</p>
+              <p className="rounded-lg bg-white/[0.04] p-3"><strong className="text-white">Keep this token locally.</strong> It becomes <code>FORGEJO_TOKEN</code> in step 3. You do not paste it into Mergwell Cloud.</p>
             </ForgejoSetupStep>
 
-            <ForgejoSetupStep number={2} location="In Octopus Cloud" title="Create the connector token">
+            <ForgejoSetupStep number={2} location="In Mergwell Cloud" title="Create the connector token">
               <a href="/settings/integrations#forgejo" className="inline-flex min-h-10 items-center rounded-lg bg-cyan-400 px-4 py-2 font-medium text-black transition-colors hover:bg-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400">Open Forgejo settings</a>
               <p>In <strong className="text-white">Settings → Integrations → Forgejo</strong>, select <strong className="text-white">Private network connector</strong>. Enter your exact HTTPS Forgejo address and click <strong className="text-white">Create connector</strong>.</p>
-              <p>Click <strong className="text-white">Copy connector token</strong> and save it securely; it is shown only once. This separate token pairs your local connector with Octopus and becomes <code className="break-all">OCTOPUS_CONNECTOR_TOKEN</code> below.</p>
+              <p>Click <strong className="text-white">Copy connector token</strong> and save it securely; it is shown only once. This separate token pairs your local connector with Mergwell and becomes <code className="break-all">OCTOPUS_CONNECTOR_TOKEN</code> below.</p>
             </ForgejoSetupStep>
 
             <ForgejoSetupStep number={3} location="On the connector machine" title="Create your configuration file">
@@ -268,7 +268,7 @@ OCTOPUS_CONNECTOR_TOKEN=YOUR_CONNECTOR_CREDENTIAL
 FORGEJO_URL=https://forgejo.internal.example
 FORGEJO_TOKEN=YOUR_FORGEJO_PERSONAL_ACCESS_TOKEN`}</CodeBlock>
               <dl className="space-y-3 rounded-lg bg-white/[0.04] p-3">
-                <div><dt className="font-medium text-white"><code className="break-all">OCTOPUS_CONNECTOR_TOKEN</code></dt><dd>The one-time token from Octopus in step 2.</dd></div>
+                <div><dt className="font-medium text-white"><code className="break-all">OCTOPUS_CONNECTOR_TOKEN</code></dt><dd>The one-time token from Mergwell in step 2.</dd></div>
                 <div><dt className="font-medium text-white"><code>FORGEJO_TOKEN</code></dt><dd>The personal access token from Forgejo in step 1.</dd></div>
               </dl>
               <p>Keep this file private and out of your Git repositories.</p>
@@ -298,27 +298,27 @@ docker run -d --name octopus-forgejo-connector \
               </details>
             </ForgejoSetupStep>
 
-            <ForgejoSetupStep number={5} location="Back in Octopus Cloud" title="Check the connection and sync repositories">
+            <ForgejoSetupStep number={5} location="Back in Mergwell Cloud" title="Check the connection and sync repositories">
               <p>Return to <a href="/settings/integrations#forgejo" className="text-cyan-400 underline underline-offset-4">Forgejo settings</a> and click <strong className="text-white">Refresh status</strong>. When the status reads <strong className="text-white">Connector online</strong>, click <strong className="text-white">Sync repositories</strong>.</p>
-              <p>Only repositories the Forgejo account administers will appear. If the status stays <strong className="text-white">Waiting for connector</strong> or <strong className="text-white">Connector offline</strong>, check that its container can reach both Forgejo and Octopus Cloud before continuing.</p>
+              <p>Only repositories the Forgejo account administers will appear. If the status stays <strong className="text-white">Waiting for connector</strong> or <strong className="text-white">Connector offline</strong>, check that its container can reach both Forgejo and Mergwell Cloud before continuing.</p>
             </ForgejoSetupStep>
 
             <ForgejoSetupStep number={6} location="In each Forgejo repository" title="Add the signed webhook">
-              <p>Open the repository&apos;s <strong className="text-white">Settings → Webhooks → Add Webhook → Forgejo</strong>. Copy the webhook URL and secret shown in <a href="/settings/integrations#forgejo" className="text-cyan-400 underline underline-offset-4">Octopus Forgejo settings</a>.</p>
+              <p>Open the repository&apos;s <strong className="text-white">Settings → Webhooks → Add Webhook → Forgejo</strong>. Copy the webhook URL and secret shown in <a href="/settings/integrations#forgejo" className="text-cyan-400 underline underline-offset-4">Mergwell Forgejo settings</a>.</p>
               <ul className="list-outside list-disc space-y-2 pl-5">
                 <li>Use <strong className="text-white">POST</strong> and <code>application/json</code>.</li>
                 <li>Under <strong className="text-white">Trigger on</strong>, choose <strong className="text-white">Custom events…</strong>.</li>
                 <li>Under <strong className="text-white">Pull request events</strong>, select <strong className="text-white">Modification</strong> and <strong className="text-white">Synchronized</strong> to review new pull requests and pushed commits.</li>
                 <li>In that same group, select <strong className="text-white">Comments</strong> for <code>@octopus</code> or <code>/octopus</code> PR commands. Keep <strong className="text-white">Active</strong> checked and save the webhook.</li>
               </ul>
-              <p>The webhook goes directly from Forgejo to Octopus Cloud. <a href="#forgejo-webhooks" className="text-cyan-400 underline underline-offset-4">Webhook and review-event details</a>.</p>
+              <p>The webhook goes directly from Forgejo to Mergwell Cloud. <a href="#forgejo-webhooks" className="text-cyan-400 underline underline-offset-4">Webhook and review-event details</a>.</p>
             </ForgejoSetupStep>
 
-            <ForgejoSetupStep number={7} location="In Octopus Cloud" title="Confirm readiness and open your first PR">
+            <ForgejoSetupStep number={7} location="In Mergwell Cloud" title="Confirm readiness and open your first PR">
               <ol className="list-outside list-decimal space-y-3 pl-5">
                 <li>Open <a href="/repositories" className="text-cyan-400 underline underline-offset-4">Repositories</a> and click your Forgejo repository.</li>
                 <li>Confirm <strong className="text-white">Auto Review</strong> is on in the repository panel; enable it if needed. You can change this setting while preparation is running.</li>
-                <li>Octopus indexes and analyzes automatically when a review starts. You can open a PR without clicking Index now or Run Analysis. Preparation progress appears in the repository panel and the <a href="/dashboard" className="text-cyan-400 underline underline-offset-4">first-review guide</a>.</li>
+                <li>Mergwell indexes and analyzes automatically when a review starts. You can open a PR without clicking Index now or Run Analysis. Preparation progress appears in the repository panel and the <a href="/dashboard" className="text-cyan-400 underline underline-offset-4">first-review guide</a>.</li>
               </ol>
               <div className="rounded-lg border border-cyan-400/20 bg-cyan-400/[0.04] p-4">
                 <p className="font-medium text-white">Try your first review</p>
@@ -331,28 +331,28 @@ docker run -d --name octopus-forgejo-connector \
             <summary className="cursor-pointer rounded-xl p-5 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400">Reconnect, rotate a token, or remove the connector</summary>
             <div className="space-y-4 border-t border-white/10 p-5">
               <p><strong className="text-white">Offline:</strong> restore the container&apos;s network access and click <strong className="text-white">Refresh status</strong>. Keep the connector running for indexing, reviews and comment publication.</p>
-              <p><strong className="text-white">Rotate the connector token:</strong> generate a replacement in Octopus, update <code>connector.env</code>, then stop and remove the existing Docker container and run the matching command from step 4 again. A plain <code>docker restart</code> does not reload the environment file. The old connector token stops working.</p>
-              <p><strong className="text-white">Paused after an uncertain write:</strong> a comment or status may have reached Forgejo even if its result was lost. Check the affected PR before choosing <strong className="text-white">Resume after checking Forgejo</strong>. Octopus does not automatically replay that write.</p>
-              <p><strong className="text-white">Disconnect:</strong> disconnecting in Octopus deactivates the repositories. Remove their webhooks, stop the local connector and revoke the Forgejo personal access token too.</p>
+              <p><strong className="text-white">Rotate the connector token:</strong> generate a replacement in Mergwell, update <code>connector.env</code>, then stop and remove the existing Docker container and run the matching command from step 4 again. A plain <code>docker restart</code> does not reload the environment file. The old connector token stops working.</p>
+              <p><strong className="text-white">Paused after an uncertain write:</strong> a comment or status may have reached Forgejo even if its result was lost. Check the affected PR before choosing <strong className="text-white">Resume after checking Forgejo</strong>. Mergwell does not automatically replay that write.</p>
+              <p><strong className="text-white">Disconnect:</strong> disconnecting in Mergwell deactivates the repositories. Remove their webhooks, stop the local connector and revoke the Forgejo personal access token too.</p>
             </div>
           </details>
         </section>
 
         <section id="forgejo-self-hosted" className="my-6 scroll-mt-24">
-          <h3 className="mb-2 text-base font-semibold text-white">3. Self-hosted Octopus + private LAN/VPN</h3>
+          <h3 className="mb-2 text-base font-semibold text-white">3. Self-hosted Mergwell + private LAN/VPN</h3>
           <P>
-            Run your own Octopus web application and review workers where both
+            Run your own Mergwell web application and review workers where both
             can reach Forgejo. Enable self-host mode and explicitly allow the
             exact HTTPS origin through <code>FORGEJO_ALLOWED_PRIVATE_ORIGINS</code>.
             This direct connection does not require the local connector.
           </P>
           <ol className="mb-3 list-outside list-decimal space-y-2 pl-5 text-sm text-[#888]">
             <li>Follow the <a href="/docs/self-hosting#forgejo" className="text-cyan-400 underline">self-hosted network, DNS and certificate setup</a> on both web and review workers.</li>
-            <li>In your Octopus Settings → Integrations → Forgejo, enter the private HTTPS origin and personal access token, then click <strong className="text-[#ccc]">Connect Forgejo</strong> to connect and sync repositories.</li>
-            <li>Add signed webhooks targeting your own Octopus deployment. If the target is private, allow its exact host in Forgejo&apos;s <code>[webhook] ALLOWED_HOST_LIST</code>, keeping existing entries.</li>
-            <li>In your own Octopus deployment, open Repositories, select the repository and confirm Auto Review is on. Open a non-draft PR; indexing and analysis run automatically. Follow Review Logs until the first review completes.</li>
+            <li>In your Mergwell Settings → Integrations → Forgejo, enter the private HTTPS origin and personal access token, then click <strong className="text-[#ccc]">Connect Forgejo</strong> to connect and sync repositories.</li>
+            <li>Add signed webhooks targeting your own Mergwell deployment. If the target is private, allow its exact host in Forgejo&apos;s <code>[webhook] ALLOWED_HOST_LIST</code>, keeping existing entries.</li>
+            <li>In your own Mergwell deployment, open Repositories, select the repository and confirm Auto Review is on. Open a non-draft PR; indexing and analysis run automatically. Follow Review Logs until the first review completes.</li>
           </ol>
-          <P>Your Octopus deployment and configured AI services determine where reviews are processed. Use local AI services when processing must stay on your network.</P>
+          <P>Your Mergwell deployment and configured AI services determine where reviews are processed. Use local AI services when processing must stay on your network.</P>
         </section>
 
         <section id="forgejo-webhooks" className="my-6 scroll-mt-24">
@@ -360,17 +360,17 @@ docker run -d --name octopus-forgejo-connector \
           <P>
             In each synced Forgejo repository, open Settings → Webhooks → Add
             Webhook → Forgejo. Use POST, <code>application/json</code>, and the
-            target URL and secret shown in Octopus. Under Trigger on, choose
+            target URL and secret shown in Mergwell. Under Trigger on, choose
             Custom events… → Pull request events, then select Modification and
             Synchronized. Select Comments in that same group for <code>@octopus</code> or <code>/octopus</code>{" "}
             PR commands. Keep Active checked and save the webhook. A successful Test Delivery checks transport; a real
             pull request checks the complete review flow.
           </P>
           <P>
-            With automatic reviews enabled, Octopus accepts pull_request events
+            With automatic reviews enabled, Mergwell accepts pull_request events
             with action opened, reopened or synchronized, plus edited events
             containing changes.title.from. Removing a draft title prefix can
-            trigger that title-change event. Octopus checks the current PR on
+            trigger that title-change event. Mergwell checks the current PR on
             Forgejo: only open, non-draft PRs qualify. Body-only edits do not
             trigger reviews. Automatic events skip a head with a prior review
             attempt or completed review, and cannot admit a second request while
@@ -379,7 +379,7 @@ docker run -d --name octopus-forgejo-connector \
           <P>
             For an explicit re-review of a completed head, post a new comment
             with the complete @octopus or /octopus command, or request it from
-            Octopus. Longer aliases such as @octopus-review are not accepted.
+            Mergwell. Longer aliases such as @octopus-review are not accepted.
             Replaying the same signed webhook payload does not create another
             review request.
           </P>
@@ -410,7 +410,7 @@ docker run -d --name octopus-forgejo-connector \
           <Feature
             icon={<IconChecklist className="size-4" />}
             title="Status Tracking"
-            description="Track issue status directly from the Octopus dashboard."
+            description="Track issue status directly from the Mergwell dashboard."
           />
         </FeatureGrid>
       </IntegrationSection>
@@ -439,7 +439,7 @@ docker run -d --name octopus-forgejo-connector \
           <Feature
             icon={<IconChecklist className="size-4" />}
             title="Status Tracking"
-            description="Track issue status directly from the Octopus dashboard without leaving the review."
+            description="Track issue status directly from the Mergwell dashboard without leaving the review."
           />
         </FeatureGrid>
       </IntegrationSection>
@@ -448,9 +448,9 @@ docker run -d --name octopus-forgejo-connector \
       <IntegrationSection
         icon={<IconBrandSlack className="size-5" />}
         name="Slack"
-        description="Ask questions about your codebase and get notifications in Slack. Octopus searches your code, docs, and review history to answer."
+        description="Ask questions about your codebase and get notifications in Slack. Mergwell searches your code, docs, and review history to answer."
         setup={[
-          "Install the Octopus Slack app from the settings page",
+          "Install the Mergwell Slack app from the settings page",
           "Select channels and configure event notifications",
           "Use /octopus to ask questions about your codebase",
         ]}
@@ -459,7 +459,7 @@ docker run -d --name octopus-forgejo-connector \
           <Feature
             icon={<IconMessage className="size-4" />}
             title="/octopus Command"
-            description="Ask questions about your codebase in any channel. Octopus searches code, docs, reviews, and knowledge base to answer."
+            description="Ask questions about your codebase in any channel. Mergwell searches code, docs, reviews, and knowledge base to answer."
           />
           <Feature
             icon={<IconWebhook className="size-4" />}

@@ -11,7 +11,7 @@ import { GetInTouchModal } from "@/components/get-in-touch-modal";
 export const metadata = {
   title: "About",
   description:
-    "Learn the story behind Octopus, a source-available AI code review tool built to catch bugs before humans do. See where we are headed.",
+    "Learn the story behind Mergwell, a source-available AI code review tool built to catch bugs before humans do. See where we are headed.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/about",
   },
@@ -39,7 +39,7 @@ export default function AboutPage() {
           About
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          The Story Behind Octopus
+          The Story Behind Mergwell
         </h1>
         <p className="mt-3 text-lg text-[#888]">
           A source-available code review tool, built by SC Technology Limited.
@@ -47,7 +47,7 @@ export default function AboutPage() {
       </div>
 
       {/* Story */}
-      <Section title="Why Octopus?">
+      <Section title="Why Mergwell?">
         <Paragraph>
           Every developer knows the pain: you open a pull request, and it sits
           there for hours, sometimes days, waiting for someone to review it.
@@ -55,12 +55,12 @@ export default function AboutPage() {
           or a surface-level check that misses the real issues.
         </Paragraph>
         <Paragraph>
-          Octopus was born from this frustration. The idea was simple: what if
+          Mergwell was born from this frustration. The idea was simple: what if
           every PR could get an instant, thorough review that understands
           your codebase, catches real bugs, and never gets tired?
         </Paragraph>
         <Paragraph>
-          We built Octopus to solve a problem we faced every day. Not as a
+          We built Mergwell to solve a problem we faced every day. Not as a
           side project or a weekend experiment, but as
           a serious tool that teams can rely on. It indexes your entire
           codebase, learns your patterns and architecture, and reviews every
@@ -71,7 +71,7 @@ export default function AboutPage() {
       {/* Source Available */}
       <Section title="Source Available, Always">
         <Paragraph>
-          Octopus is source-available under a Modified MIT License. This isn&apos;t an
+          Mergwell is source-available under a Modified MIT License. This isn&apos;t an
           afterthought. It&apos;s a core principle.
         </Paragraph>
         <div className="mb-4 grid gap-3 sm:grid-cols-2">
@@ -83,7 +83,7 @@ export default function AboutPage() {
           <ValueCard
             icon={<IconCode className="size-4" />}
             title="No Vendor Lock-in"
-            description="Self-host Octopus and choose your AI services. Local services can keep code processing on your infrastructure; external providers receive the code needed for their work."
+            description="Self-host Mergwell and choose your AI services. Local services can keep code processing on your infrastructure; external providers receive the code needed for their work."
           />
           <ValueCard
             icon={<IconHeart className="size-4" />}
@@ -93,15 +93,15 @@ export default function AboutPage() {
           <ValueCard
             icon={<IconRocket className="size-4" />}
             title="Free to self-host"
-            description="Self-host Octopus for free on your own infrastructure — the source is available under a Modified MIT License. The managed cloud is a paid, hosted option, with free credits to start and no card required."
+            description="Self-host Mergwell for free on your own infrastructure — the source is available under a Modified MIT License. The managed cloud is a paid, hosted option, with free credits to start and no card required."
           />
         </div>
       </Section>
 
       {/* Tech Stack */}
-      <Section title="What is Octopus built with?">
+      <Section title="What is Mergwell built with?">
         <Paragraph>
-          Octopus is built on modern, battle-tested technologies:
+          Mergwell is built on modern, battle-tested technologies:
         </Paragraph>
         <div className="mb-4 grid gap-2 sm:grid-cols-3">
           <TechCard name="Next.js" detail="App Router, React 19" />
@@ -121,7 +121,7 @@ export default function AboutPage() {
       {/* Vision */}
       <Section title="Where We&apos;re Going">
         <Paragraph>
-          Octopus is actively developed and evolving. Here&apos;s what&apos;s on the
+          Mergwell is actively developed and evolving. Here&apos;s what&apos;s on the
           horizon:
         </Paragraph>
         <ul className="mb-4 space-y-2">

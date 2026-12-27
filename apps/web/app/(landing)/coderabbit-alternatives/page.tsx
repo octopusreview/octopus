@@ -19,7 +19,7 @@ const TABLE_HEAD = ["Tool", "Git hosts", "Pricing, with published figures", "Sel
 
 const TABLE_ROWS: string[][] = [
   [
-    "Octopus",
+    "Mergwell",
     "GitHub, GitLab, Bitbucket, Forgejo",
     "Usage credits, no seat fee. Cloud bills AI usage at 2x the provider's list price. Free credits on signup",
     "Yes, with Docker Compose",
@@ -89,8 +89,8 @@ const SOURCES: Array<[name: string, href: string]> = [
 
 const TOOLS: Array<[name: string, text: string]> = [
   [
-    "Octopus",
-    `Octopus is ours, so weigh this entry accordingly. It is a source-available AI code reviewer under a Modified MIT licence that indexes the whole repository, and you choose the review model per organisation or per repository. It suits teams that want to pick their model and pay per review. It does not support Azure DevOps, and it has no fixed per-seat price.`,
+    "Mergwell",
+    `Mergwell is ours, so weigh this entry accordingly. It is a source-available AI code reviewer under a Modified MIT licence that indexes the whole repository, and you choose the review model per organisation or per repository. It suits teams that want to pick their model and pay per review. It does not support Azure DevOps, and it has no fixed per-seat price.`,
   ],
   [
     "Greptile",
@@ -123,13 +123,13 @@ const TOOLS: Array<[name: string, text: string]> = [
 ];
 
 const HOW_TO_CHOOSE = [
-  "If you want to self-host or use your own provider key without an enterprise plan, look at Octopus or Kodus.",
+  "If you want to self-host or use your own provider key without an enterprise plan, look at Mergwell or Kodus.",
   "If you need an open-source licence, look at Kodus.",
   "If your code is on Azure DevOps, look at Qodo, Cursor Bugbot or Kodus.",
   "If you already pay for Copilot or Cursor, try the reviewer in your plan first.",
   "If you use stacked pull requests, look at Graphite.",
   "If you want a fixed price per seat, look at Sourcery or Graphite.",
-  "If you want usage pricing with no seat fee, look at Octopus or Greptile.",
+  "If you want usage pricing with no seat fee, look at Mergwell or Greptile.",
   "If none of these applies, CodeRabbit may already be the right tool.",
 ];
 

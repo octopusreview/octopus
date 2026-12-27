@@ -5,13 +5,13 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "Which model should review your code",
   description:
-    "How to pick a review model in Octopus: what each model cost per review over 30 days of real use, when to choose which, and where to switch.",
+    "How to pick a review model in Mergwell: what each model cost per review over 30 days of real use, when to choose which, and where to switch.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/choosing-a-model",
   },
 };
 
-// Median amount charged per review on Octopus Cloud (platform keys, 2x rate
+// Median amount charged per review on Mergwell Cloud (platform keys, 2x rate
 // included) over the 30 days up to 14 November 2026, with the middle half.
 const COSTS: Array<[model: string, median: string, middleHalf: string]> = [
   ["Claude Haiku 4.5", "$0.09", "$0.07 to $0.11"],
@@ -38,7 +38,7 @@ export default function ChoosingAModelPage() {
           Which model should review your code
         </h1>
         <p className="mt-3 text-sm text-[#888]">
-          Octopus lets you choose the model that reviews your pull requests, for
+          Mergwell lets you choose the model that reviews your pull requests, for
           a whole organisation or for a single repository. This guide covers
           what the choice changes and what each model has cost per review. It
           ends with how to switch.
@@ -48,7 +48,7 @@ export default function ChoosingAModelPage() {
       <Section title="What changes when you change the model">
         <UL>
           <li>
-            <strong>Cost per review.</strong> Octopus Cloud bills AI usage at 2x
+            <strong>Cost per review.</strong> Mergwell Cloud bills AI usage at 2x
             the provider&apos;s list price. Among the models below, list prices
             run from $1 to $10 per 1M input tokens.
           </li>
@@ -67,7 +67,7 @@ export default function ChoosingAModelPage() {
 
       <Section title="What each model cost per review">
         <P>
-          These are the median amounts charged per review on Octopus Cloud over
+          These are the median amounts charged per review on Mergwell Cloud over
           the 30 days up to 14 November 2026. They cover reviews on platform
           keys and include the 2x platform rate. The last column is the range
           that holds the middle half of reviews.
@@ -125,7 +125,7 @@ export default function ChoosingAModelPage() {
             the change fits the size, cost and time limits for a single review.
           </li>
           <li>
-            If you already pay a provider, add your own API key. Octopus sends
+            If you already pay a provider, add your own API key. Mergwell sends
             requests through your key and deducts no credits for them, and the
             provider bills you. Other platform operations, such as embeddings,
             still use credits.

@@ -8,7 +8,7 @@ import { DocsJsonLd } from "../../docs-json-ld";
 export const metadata = {
   title: "AI coding agents",
   description:
-    "Use Octopus with Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, or Cursor through the Octopus CLI and a reusable skill.",
+    "Use Mergwell with Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, or Cursor through the Mergwell CLI and a reusable skill.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/cli/ai-agents",
   },
@@ -40,8 +40,8 @@ export default async function AiAgentsPage() {
           AI coding agents
         </h1>
         <p className="mt-3 text-lg leading-relaxed text-[#a0a0a0]">
-          Ask your coding agent to use Octopus for code reviews. Install the
-          Octopus CLI, then add a small skill file that teaches your agent how to
+          Ask your coding agent to use Mergwell for code reviews. Install the
+          Mergwell CLI, then add a small skill file that teaches your agent how to
           use it.
         </p>
       </div>
@@ -65,7 +65,7 @@ export default async function AiAgentsPage() {
         <h2 id="get-started" className="mb-4 scroll-mt-24 text-xl font-semibold text-white">Set up once</h2>
         <ol className="space-y-4">
           <li className="min-w-0 rounded-xl border border-white/10 bg-white/[0.02] p-5">
-            <h3 className="mb-2 font-semibold text-white">1. Install and sign in to Octopus</h3>
+            <h3 className="mb-2 font-semibold text-white">1. Install and sign in to Mergwell</h3>
             <p className="text-sm leading-relaxed text-[#a0a0a0]">
               Follow the <Link href="/docs/cli" className={linkStyle}>CLI installation and login guide</Link> in
               the environment where your agent runs commands. For a remote agent,
@@ -77,16 +77,16 @@ export default async function AiAgentsPage() {
             <h3 className="mb-2 font-semibold text-white">2. Check the agent can use it</h3>
             <p className="mb-3 text-sm leading-relaxed text-[#a0a0a0]">
               Open your project in the agent and ask it to run these commands in
-              its own terminal. Confirm the expected Octopus account before continuing.
+              its own terminal. Confirm the expected Mergwell account before continuing.
             </p>
             <CodeBlock title="Check the CLI and account">{`octp --version\noctp whoami`}</CodeBlock>
             <p className="text-sm leading-relaxed text-[#a0a0a0]">
               These checks do not start a review. Your agent needs permission to
-              execute shell commands and reach your Octopus instance.
+              execute shell commands and reach your Mergwell instance.
             </p>
           </li>
           <li className="min-w-0 rounded-xl border border-white/10 bg-white/[0.02] p-5">
-            <h3 className="mb-2 font-semibold text-white">3. Add the Octopus skill</h3>
+            <h3 className="mb-2 font-semibold text-white">3. Add the Mergwell skill</h3>
             {skill ? (
               <>
                 <p className="text-sm leading-relaxed text-[#a0a0a0]">
@@ -111,8 +111,8 @@ export default async function AiAgentsPage() {
           </li>
         </ol>
         <p className="mt-4 text-sm leading-relaxed text-[#a0a0a0]">
-          Reviews send selected code and context to your Octopus instance and its
-          configured AI provider. They may use Octopus credits or incur provider
+          Reviews send selected code and context to your Mergwell instance and its
+          configured AI provider. They may use Mergwell credits or incur provider
           charges, separately from your coding agent subscription.
         </p>
       </section>
@@ -127,17 +127,17 @@ export default async function AiAgentsPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <AgentCard id="claude-code" title="Claude Code" docs="https://code.claude.com/docs/en/skills">
             <p>Save the file as <Mono>.claude/skills/octopus/SKILL.md</Mono>.</p>
-            <p>Open Claude Code in the project, then enter <Mono>/octopus</Mono> or ask it to use the Octopus skill.</p>
+            <p>Open Claude Code in the project, then enter <Mono>/octopus</Mono> or ask it to use the Mergwell skill.</p>
             <p>For the separately packaged plugin, see the <Link href="/docs/cli/claude-code-integration" className={linkStyle}>Claude Code integration guide</Link>.</p>
           </AgentCard>
           <AgentCard id="codex" title="Codex" docs="https://learn.chatgpt.com/docs/build-skills">
             <p>Save the file as <Mono>.agents/skills/octopus/SKILL.md</Mono>.</p>
-            <p>Open the project in Codex, then invoke <Mono>$octopus</Mono> or ask it to use the Octopus skill.</p>
+            <p>Open the project in Codex, then invoke <Mono>$octopus</Mono> or ask it to use the Mergwell skill.</p>
             <p>The CLI and login must be available in the environment used by that Codex session.</p>
           </AgentCard>
           <AgentCard id="opencode" title="OpenCode" docs="https://opencode.ai/docs/skills/">
             <p>Save the file as <Mono>.agents/skills/octopus/SKILL.md</Mono>. OpenCode also supports <Mono>.opencode/skills/octopus/SKILL.md</Mono>.</p>
-            <p>Start OpenCode in the project and ask: “Use the octopus skill to check my Octopus connection.”</p>
+            <p>Start OpenCode in the project and ask: “Use the octopus skill to check my Mergwell connection.”</p>
             <p>OpenCode loads the skill on demand and uses its shell tool to run the CLI.</p>
           </AgentCard>
           <AgentCard id="hermes" title="Hermes Agent" docs="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills/#project-local-skills">
@@ -162,7 +162,7 @@ export default async function AiAgentsPage() {
         <h2 className="mb-4 text-xl font-semibold text-white">Run your first review</h2>
         <p className="mb-3 text-sm leading-relaxed text-[#a0a0a0]">
           In your repository, stage the changes you want reviewed. Ask your agent
-          to use the Octopus skill to review that staged diff, or run:
+          to use the Mergwell skill to review that staged diff, or run:
         </p>
         <CodeBlock title="Review staged changes">octp review --staged --no-index --format json</CodeBlock>
         <p className="mb-5 text-sm leading-relaxed text-[#a0a0a0]">

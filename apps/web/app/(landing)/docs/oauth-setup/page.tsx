@@ -5,7 +5,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "Google, GitHub & Microsoft login setup",
   description:
-    "Configure Google, GitHub, and Microsoft OAuth sign-in for a self-hosted Octopus instance. Step-by-step: create the OAuth app, copy the client ID/secret, drop them in .env.",
+    "Configure Google, GitHub, and Microsoft OAuth sign-in for a self-hosted Mergwell instance. Step-by-step: create the OAuth app, copy the client ID/secret, drop them in .env.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/oauth-setup",
   },
@@ -24,7 +24,7 @@ export default function OauthSetupPage() {
           Google, GitHub &amp; Microsoft login
         </h1>
         <p className="mt-3 text-sm text-[#888]">
-          Octopus uses Better Auth for sign-in. Magic-link email works out of the box;
+          Mergwell uses Better Auth for sign-in. Magic-link email works out of the box;
           Google, GitHub, and Microsoft need OAuth credentials. This page walks you through each.
         </p>
       </div>
@@ -88,9 +88,9 @@ BETTER_AUTH_URL=http://localhost:3000   # local dev; docker-compose self-host us
           </li>
           <li>
             Navigate to <Mono>APIs &amp; Services → OAuth consent screen</Mono>.
-            Choose <strong>External</strong>, fill in the app name (&quot;Octopus
+            Choose <strong>External</strong>, fill in the app name (&quot;Mergwell
             self-hosted&quot; works), your email, and a support email. Add any
-            scopes you want — Octopus only needs <Mono>email</Mono> and{" "}
+            scopes you want — Mergwell only needs <Mono>email</Mono> and{" "}
             <Mono>profile</Mono>.
           </li>
           <li>
@@ -134,7 +134,7 @@ BETTER_AUTH_URL=http://localhost:3000   # local dev; docker-compose self-host us
             Fill in:
             <UL>
               <li>
-                <strong>Application name</strong>: Octopus self-hosted (or whatever
+                <strong>Application name</strong>: Mergwell self-hosted (or whatever
                 you want users to see on the consent screen)
               </li>
               <li>
@@ -176,7 +176,7 @@ BETTER_AUTH_URL=http://localhost:3000   # local dev; docker-compose self-host us
           <li>The Google and GitHub buttons should be clickable (not greyed out).</li>
           <li>
             Click one — you should be redirected to the provider&apos;s consent
-            screen, approve, then land back on the Octopus dashboard.
+            screen, approve, then land back on the Mergwell dashboard.
           </li>
         </OL>
         <P>

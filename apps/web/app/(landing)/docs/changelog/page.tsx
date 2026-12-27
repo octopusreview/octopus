@@ -16,7 +16,7 @@ import {
 export const metadata = {
   title: "Changelog",
   description:
-    "Every new feature, fix, and improvement in Octopus. Stay up to date with the latest AI code review releases and product updates, shipped weekly.",
+    "Every new feature, fix, and improvement in Mergwell. Stay up to date with the latest AI code review releases and product updates, shipped weekly.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/changelog",
   },

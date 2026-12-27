@@ -7,7 +7,7 @@ import { LandingDesktopNav } from "@/components/landing-desktop-nav";
 export const metadata: Metadata = {
   title: "Brand Guidelines",
   description:
-    "The Octopus green brand kit: mascot downloads, Geist typography, colors, and usage guidelines.",
+    "The Mergwell green brand kit: logo downloads, Geist typography, colors, and usage guidelines.",
   alternates: {
     canonical: "https://octopus-review.ai/brand",
   },
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 /* ------------------------------------------------------------------ */
 
 const brandColors = [
-  { name: "Octopus Green", hex: "#15BA81", rgb: "21, 186, 129", description: "Accent and buttons on dark backgrounds. Pair with Ink text." },
+  { name: "Mergwell Green", hex: "#15BA81", rgb: "21, 186, 129", description: "Accent and buttons on dark backgrounds. Pair with Ink text." },
   { name: "Deep Green", hex: "#087F5B", rgb: "8, 127, 91", description: "Accent and buttons on light backgrounds. Pair with White text." },
   { name: "Ink", hex: "#0C0A09", rgb: "12, 10, 9", description: "Dark background and text on bright green buttons." },
   { name: "Warm White", hex: "#FAFAF9", rgb: "250, 250, 249", description: "Primary text on dark backgrounds." },
@@ -54,7 +54,7 @@ export default async function BrandPage() {
             Brand Guidelines
           </h1>
           <p className="animate-fade-in mt-4 text-lg text-[#666] [animation-delay:100ms]">
-            Resources for presenting the Octopus brand consistently and professionally.
+            Resources for presenting the Mergwell brand consistently and professionally.
           </p>
         </div>
       </section>
@@ -63,29 +63,29 @@ export default async function BrandPage() {
       <Section>
         <SectionHeader
           label="Naming"
-          title="How to write Octopus"
-          description={`The brand name is "Octopus", one word, always capitalized. When additional context is needed, use "Octopus Code Review" as the descriptive form.`}
+          title="How to write Mergwell"
+          description={`The brand name is "Mergwell", one word, always capitalized. When additional context is needed, use "Mergwell" as the descriptive form.`}
         />
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           <GuidelineCard
             title="Brand name"
-            description={`"Octopus" is the primary brand name. Use it standalone whenever the context is clear.`}
-            doText="Octopus"
-            dontText="octopus, OCTOPUS, Octo-pus"
+            description={`"Mergwell" is the primary brand name. Use it standalone whenever the context is clear.`}
+            doText="Mergwell"
+            dontText="mergwell, MERGWELL, Merg-well"
           />
           <GuidelineCard
             title="Descriptive form"
-            description={`When you need to clarify what the product does, in SEO, directory listings, or first mentions, use "Octopus Code Review".`}
-            doText="Octopus Code Review"
-            dontText="Octopus CR, OctopusCR, OCR"
+            description={`When you need to clarify what the product does, in SEO, directory listings, or first mentions, use "Mergwell".`}
+            doText="Mergwell"
+            dontText="Mergwell CR, MergwellCR, MW"
           />
         </div>
         <div className="mt-6">
           <GuidelineCard
             title="In sentences"
-            description={`"Octopus" refers to both the product and the company. Don't prefix it with "the" in product context.`}
-            doText="Octopus reviews your PRs"
-            dontText="The Octopus reviews your PRs"
+            description={`"Mergwell" refers to both the product and the company. Don't prefix it with "the" in product context.`}
+            doText="Mergwell reviews your PRs"
+            dontText="The Mergwell reviews your PRs"
           />
         </div>
       </Section>
@@ -95,40 +95,37 @@ export default async function BrandPage() {
         <SectionHeader
           label="Logo"
           title="Logo assets"
-          description="The approved green mascot is available as PNG artwork. Keep its proportions and leave clear space around it."
+          description="The green mark is available as PNG artwork. Keep its proportions and leave clear space around it."
         />
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           <LogoCard
-            label="Transparent mascot"
+            label="Transparent mark"
             sublabel="For app navigation and flexible layouts"
             bg="bg-background"
-            pngHref="/brand/octopus-mark.png"
+            pngHref="/brand/mergwell-mark.png"
           >
-            <Image src="/brand/octopus-mark.png" alt="Octopus green mascot" width={112} height={112} />
+            <Image src="/brand/mergwell-mark.png" alt="Mergwell green mark" width={112} height={112} />
           </LogoCard>
           <LogoCard
             label="Light artwork"
             sublabel="For light backgrounds"
             bg="bg-white"
-            pngHref="/brand/octopus-light.png"
+            pngHref="/brand/mergwell-light.png"
           >
-            <Image src="/brand/octopus-light.png" alt="Octopus green mascot on white" width={144} height={144} />
+            <Image src="/brand/mergwell-light.png" alt="Mergwell green mark on white" width={144} height={144} />
           </LogoCard>
           <LogoCard
             label="Dark artwork"
             sublabel="For dark backgrounds"
             bg="bg-background"
-            pngHref="/brand/octopus-dark.png"
+            pngHref="/brand/mergwell-dark.png"
           >
-            <Image src="/brand/octopus-dark.png" alt="Octopus green mascot on Ink" width={144} height={144} />
+            <Image src="/brand/mergwell-dark.png" alt="Mergwell green mark on Ink" width={144} height={144} />
           </LogoCard>
         </div>
 
         <p className="mt-6 text-sm text-[#a0a0a0]">
-          <a href="https://ads.weezboo.com/brand-kit/octopus/index.html" className="text-primary underline underline-offset-4">Browse the complete brand kit</a>
-          {" "}or{" "}
-          <a href="https://ads.weezboo.com/brand-kit/octopus/octopus-brand-kit-v1.0.0.zip" className="text-primary underline underline-offset-4">download the ZIP</a>
-          {" "}for social layouts, banners, editable layouts, and licensed font files. The mascot is raster artwork; there is no vector master.
+          The mark is raster artwork; there is no vector master yet.
         </p>
 
         {/* Usage do / don't */}

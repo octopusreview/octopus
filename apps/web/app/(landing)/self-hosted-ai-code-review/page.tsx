@@ -6,7 +6,7 @@ import { LandingDesktopNav } from "@/components/landing-desktop-nav";
 
 const title = "Self-hosted AI code review with Docker";
 const description =
-  "Run Octopus AI code review on your own servers with Docker. See where your code and model calls go, what you need, what it costs and how to start.";
+  "Run Mergwell AI code review on your own servers with Docker. See where your code and model calls go, what you need, what it costs and how to start.";
 const url = "https://octopus-review.ai/self-hosted-ai-code-review";
 
 export const metadata: Metadata = {
@@ -31,11 +31,11 @@ export default function SelfHostedAiCodeReviewPage() {
             Self-hosted AI code review
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-[#888]">
-            Octopus is an AI code review service for pull requests on GitHub,
+            Mergwell is an AI code review service for pull requests on GitHub,
             GitLab, Bitbucket and Forgejo. It indexes your whole repository, so
             each review has context beyond the diff. Findings are posted as
             inline comments with a severity rating. You can run it on your own
-            infrastructure with Docker Compose. Octopus is source-available
+            infrastructure with Docker Compose. Mergwell is source-available
             under a Modified MIT licence.
           </p>
         </div>
@@ -47,12 +47,12 @@ export default function SelfHostedAiCodeReviewPage() {
             <P>
               When you self-host, every stage of a review runs on your
               infrastructure, from the webhook to the posted comments.
-              Self-hosted Octopus stores everything, including the code index,
+              Self-hosted Mergwell stores everything, including the code index,
               in your own PostgreSQL, Qdrant and object storage.
             </P>
             <P>
               The model calls go to the AI services you configure. For each
-              review, Octopus sends the diff and the relevant parts of your
+              review, Mergwell sends the diff and the relevant parts of your
               repository to that provider, using your own API key. The default
               setup also sends code to OpenAI to create the index embeddings.
             </P>
@@ -63,7 +63,7 @@ export default function SelfHostedAiCodeReviewPage() {
               API keys.
             </P>
             <P>
-              Octopus also calls your git host&apos;s API to read code and post
+              Mergwell also calls your git host&apos;s API to read code and post
               comments. The{" "}
               <Link href="/docs/security-overview" className={linkClass}>
                 security overview
@@ -94,20 +94,20 @@ export default function SelfHostedAiCodeReviewPage() {
 
           <Section title="What it costs">
             <P>
-              Octopus charges nothing for self-hosting. There are no credits and
+              Mergwell charges nothing for self-hosting. There are no credits and
               no platform fees. You pay your AI provider directly for the tokens
               you use, and you run the servers yourself.
             </P>
           </Section>
 
-          <Section title="How it differs from Octopus Cloud">
+          <Section title="How it differs from Mergwell Cloud">
             <P>
-              The review stages are the same in both. Octopus Cloud runs them on
+              The review stages are the same in both. Mergwell Cloud runs them on
               managed infrastructure and bills AI usage at 2x the
               provider&apos;s list price, with no other fees. You can also bring
               your own API keys to Cloud and pay the provider instead. When you
               self-host, you run the service and control retention and backups.
-              Self-hosted Octopus can also connect directly to Forgejo on a
+              Self-hosted Mergwell can also connect directly to Forgejo on a
               private LAN or VPN.
             </P>
           </Section>
@@ -138,7 +138,7 @@ export default function SelfHostedAiCodeReviewPage() {
             </P>
           </Section>
 
-          <Section title="When Octopus Cloud is the better choice">
+          <Section title="When Mergwell Cloud is the better choice">
             <P>
               When you self-host, you apply upgrades and migrations, secure
               Qdrant, manage backups and keep HTTPS working.
@@ -151,7 +151,7 @@ export default function SelfHostedAiCodeReviewPage() {
               automatically.
             </P>
             <P>
-              The trade is that Octopus Cloud processes your code on our
+              The trade is that Mergwell Cloud processes your code on our
               infrastructure. Diffs are discarded when the review completes. The
               index is kept while the repository is connected and deleted within
               24 hours of disconnecting.
@@ -179,7 +179,7 @@ export default function SelfHostedAiCodeReviewPage() {
                 href="/login"
                 className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] px-8 py-3 text-sm font-medium text-[#999] transition-all hover:border-white/[0.2] hover:text-white"
               >
-                Sign up for Octopus Cloud
+                Sign up for Mergwell Cloud
               </Link>
             </li>
           </ul>

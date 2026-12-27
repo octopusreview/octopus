@@ -51,7 +51,7 @@ const getBlogTaxonomy = unstable_cache(
 );
 
 export const metadata: Metadata = {
-  title: { absolute: "Octopus Blog: AI Code Review, Engineering and Model Updates" },
+  title: { absolute: "Mergwell Blog: AI Code Review, Engineering and Model Updates" },
   description:
     "Engineering insights, product updates, and lessons learned building AI-powered code review tools.",
   alternates: {
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
       "application/rss+xml": [
         {
           url: "https://octopus-review.ai/blog/feed.xml",
-          title: "Octopus Blog RSS Feed",
+          title: "Mergwell Blog RSS Feed",
         },
       ],
     },
@@ -175,10 +175,10 @@ export default async function BlogPage({
     "@context": "https://schema.org",
     "@type": "Blog",
     "@id": `${SITE_URL}/blog#blog`,
-    name: "Octopus Blog",
+    name: "Mergwell Blog",
     url: `${SITE_URL}/blog`,
     description:
-      "Product news, model launches and engineering notes from the Octopus AI code review team.",
+      "Product news, model launches and engineering notes from the Mergwell AI code review team.",
     publisher: ORGANIZATION_ENTITY,
     mainEntity: blogItemListJsonLd(posts),
   };

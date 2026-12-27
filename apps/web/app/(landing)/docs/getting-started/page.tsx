@@ -40,7 +40,7 @@ export default function GettingStartedPage() {
           Getting Started
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Get Started with Octopus
+          Get Started with Mergwell
         </h1>
         <p className="mt-3 text-lg text-[#888]">
           AI-powered code reviews that understand your codebase. Connect your
@@ -48,10 +48,10 @@ export default function GettingStartedPage() {
         </p>
       </div>
 
-      {/* What is Octopus */}
-      <Section title="What is Octopus?">
+      {/* What is Mergwell */}
+      <Section title="What is Mergwell?">
         <Paragraph>
-          Octopus is an AI-powered code review tool that indexes your entire
+          Mergwell is an AI-powered code review tool that indexes your entire
           codebase, learns your patterns and architecture, and reviews every pull
           request with deep context awareness. It catches real bugs, security
           issues, and code quality problems before they reach production.
@@ -78,7 +78,7 @@ export default function GettingStartedPage() {
       {/* Choose your path */}
       <Section title="Choose Your Path">
         <Paragraph>
-          Octopus comes two ways. Most teams use{" "}
+          Mergwell comes two ways. Most teams use{" "}
           <strong className="text-white">Cloud</strong> — fully hosted and set
           up in minutes. If you&apos;d rather run everything on your own
           infrastructure, the source-available{" "}
@@ -90,7 +90,7 @@ export default function GettingStartedPage() {
             icon={<IconCloud className="size-5" />}
             eyebrow="Cloud · Free to start"
             title="Hosted for you"
-            description="Sign in, connect your code host, and set up pull request reviews. Octopus runs the review service for you."
+            description="Sign in, connect your code host, and set up pull request reviews. Mergwell runs the review service for you."
             links={[
               { href: "/login", label: "Connect your repository" },
               { href: "/docs/pricing", label: "View pricing" },
@@ -100,7 +100,7 @@ export default function GettingStartedPage() {
             icon={<IconServer className="size-5" />}
             eyebrow="Self-Host · Free"
             title="Run it yourself"
-            description="Deploy Octopus with Docker on your own infrastructure. Free and source-available — you keep full control of your data."
+            description="Deploy Mergwell with Docker on your own infrastructure. Free and source-available — you keep full control of your data."
             links={[{ href: "/docs/self-hosting", label: "Self-hosting guide" }]}
           />
         </div>
@@ -131,12 +131,12 @@ export default function GettingStartedPage() {
           <ProviderCard
             icon={<IconBrandBitbucket className="size-5" />}
             name="Bitbucket"
-            description="Connect via OAuth and Octopus automatically manages webhooks."
+            description="Connect via OAuth and Mergwell automatically manages webhooks."
           />
           <ProviderCard
             icon={<IconServer className="size-5" />}
             name="Forgejo"
-            description="Choose Cloud with public HTTPS, Cloud with a local connector for private LAN/VPN access, or self-hosted Octopus with direct access."
+            description="Choose Cloud with public HTTPS, Cloud with a local connector for private LAN/VPN access, or self-hosted Mergwell with direct access."
           />
         </div>
         <Paragraph>
@@ -187,7 +187,7 @@ export default function GettingStartedPage() {
                 2
               </span>
               <span>
-                Octopus fetches the diff and searches your indexed codebase for
+                Mergwell fetches the diff and searches your indexed codebase for
                 relevant context
               </span>
             </li>
@@ -257,7 +257,7 @@ export default function GettingStartedPage() {
       {/* Step 4: CLI */}
       <Section title="4. Use the CLI as an AI-Powered Dev Tool">
         <Paragraph>
-          Coding agents can use the Octopus CLI through their terminal tools.
+          Coding agents can use the Mergwell CLI through their terminal tools.
           Follow the <Link href="/docs/cli/ai-agents" className="text-cyan-400 underline underline-offset-4">AI coding agents guide</Link> for
           Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, and Cursor.
           Install and authenticate the CLI in the environment where your agent
@@ -283,7 +283,7 @@ export default function GettingStartedPage() {
         </div>
         <Paragraph>
           You can also run a <strong className="text-white">local agent</strong> on
-          your machine to supercharge Octopus Chat with real-time code search.
+          your machine to supercharge Mergwell Chat with real-time code search.
           The agent searches your actual source code when someone asks a question
           in chat — giving much more precise answers than embeddings alone.
         </Paragraph>
@@ -294,7 +294,7 @@ export default function GettingStartedPage() {
           />
           <CommandRow
             command="octp agent serve"
-            description="Start the local agent. Listens for search requests from Octopus Chat and responds with real-time code results."
+            description="Start the local agent. Listens for search requests from Mergwell Chat and responds with real-time code results."
           />
         </div>
         <Paragraph>
@@ -308,7 +308,7 @@ export default function GettingStartedPage() {
       {/* Step 5: Customize */}
       <Section title="5. Customize Your Setup">
         <Paragraph>
-          Fine-tune how Octopus works for your team from the organization
+          Fine-tune how Mergwell works for your team from the organization
           settings page.
         </Paragraph>
         <div className="mb-4 space-y-2">
@@ -354,7 +354,7 @@ export default function GettingStartedPage() {
             href="/docs/self-hosting"
             icon={<IconServer className="size-4" />}
             title="Self-Hosting"
-            description="Deploy Octopus on your own infrastructure"
+            description="Deploy Mergwell on your own infrastructure"
           />
           <NextStepCard
             href="/docs/skills"

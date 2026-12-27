@@ -9,7 +9,7 @@ import { ORGANIZATION_ID, SITE_URL, WEBSITE_ID, jsonLd } from "@/lib/structured-
 import { DiffSwitch } from "./diff-switch";
 
 const PAGE_URL = `${SITE_URL}/not-a-rabbit`;
-const TITLE = "Diff-only vs full-codebase AI code review | Octopus";
+const TITLE = "Diff-only vs full-codebase AI code review | Mergwell";
 const DESCRIPTION =
   "Diff-only review misses bugs outside the changed lines. See what full-codebase review catches, with examples, and the trade-offs.";
 
@@ -63,7 +63,7 @@ const misses = [
 const steps = [
   {
     name: "Index",
-    text: "Octopus splits the repository into chunks and stores an embedding of each one, so related code can be found by meaning.",
+    text: "Mergwell splits the repository into chunks and stores an embedding of each one, so related code can be found by meaning.",
   },
   {
     name: "Find",
@@ -83,7 +83,7 @@ const glance = [
 ];
 
 const compare = [
-  { href: "/vs-coderabbit", title: "Octopus vs CodeRabbit", text: "The two tools side by side." },
+  { href: "/vs-coderabbit", title: "Mergwell vs CodeRabbit", text: "The two tools side by side." },
   { href: "/coderabbit-alternatives", title: "CodeRabbit alternatives", text: "Other reviewers worth a look." },
   { href: "/self-hosted-ai-code-review", title: "Self-hosted AI code review", text: "Run it on your own infrastructure." },
 ];
@@ -94,16 +94,16 @@ const faqs = [
     a: "No. If the diff shows everything you need to check a small change, a diff-only review is faster and cheaper. More context helps when you need to check an unchanged caller or even an earlier line in the same function.",
   },
   {
-    q: "Does Octopus send my whole repository to a model?",
-    a: "During indexing, Octopus sends your code to the embedding service in chunks. During a review, the diff and the chunks found for it go to the AI service you configured. Self-hosted Octopus with local AI services keeps that processing on your infrastructure.",
+    q: "Does Mergwell send my whole repository to a model?",
+    a: "During indexing, Mergwell sends your code to the embedding service in chunks. During a review, the diff and the chunks found for it go to the AI service you configured. Self-hosted Mergwell with local AI services keeps that processing on your infrastructure.",
   },
   {
-    q: "What does Octopus index?",
-    a: "Octopus indexes supported code files and skips folders such as node_modules, dist and build. Each chunk has a target size of 1,500 characters. For multiline code, the next chunk carries over up to three lines. When Octopus splits a single long line, the pieces overlap by 200 characters.",
+    q: "What does Mergwell index?",
+    a: "Mergwell indexes supported code files and skips folders such as node_modules, dist and build. Each chunk has a target size of 1,500 characters. For multiline code, the next chunk carries over up to three lines. When Mergwell splits a single long line, the pieces overlap by 200 characters.",
   },
   {
     q: "Does full-codebase review cost more?",
-    a: "Somewhat. Indexing uses embedding calls, and each review sends more context to the model than the diff alone. On Octopus Cloud these use credits. If you bring your own provider key, the review-model call is billed by your provider instead; platform embeddings still use credits.",
+    a: "Somewhat. Indexing uses embedding calls, and each review sends more context to the model than the diff alone. On Mergwell Cloud these use credits. If you bring your own provider key, the review-model call is billed by your provider instead; platform embeddings still use credits.",
   },
 ];
 
@@ -283,7 +283,7 @@ export default async function NotARabbitPage() {
               </text>
             </svg>
             <div className="absolute inset-0 flex items-center justify-center">
-              <Image src="/brand/octopus-mark.png" alt="Octopus" width={62} height={66} />
+              <Image src="/brand/mergwell-mark.png" alt="Mergwell" width={62} height={62} />
             </div>
           </div>
           <div>
@@ -292,8 +292,8 @@ export default async function NotARabbitPage() {
             <p className="mt-4 text-[#999]">
               &ldquo;Not a Rabbit. Don&rsquo;t follow trails.&rdquo; started as
               an internal joke and ended up on a sticker we handed out at AWS
-              Summit. A rabbit picks one trail and runs. An octopus wraps
-              around the whole thing.{" "}
+              Summit. A rabbit picks one trail and runs. A good review looks
+              at the whole thing.{" "}
               <Link
                 href="/blog/not-a-rabbit-don-t-follow-trails-the-story-behind-our-aws-summit-sticker"
                 className="text-primary underline underline-offset-4"
@@ -348,12 +348,12 @@ export default async function NotARabbitPage() {
             Start seeing everything.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[#666]">
-            Octopus is source-available, free to self-host, and ready to review your
+            Mergwell is source-available, free to self-host, and ready to review your
             next pull request.
           </p>
           <div className="mt-8">
             <SessionLink
-              signedOutLabel="Try Octopus Free"
+              signedOutLabel="Try Mergwell Free"
               className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3 text-sm font-semibold text-black transition-all hover:bg-[#e0e0e0]"
             />
           </div>

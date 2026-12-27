@@ -4,7 +4,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "Data Retention",
   description:
-    "What Octopus stores, for how long, and how to request deletion. Reviews, embeddings, audit logs, and integration tokens have explicit retention windows.",
+    "What Mergwell stores, for how long, and how to request deletion. Reviews, embeddings, audit logs, and integration tokens have explicit retention windows.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/data-retention",
   },
@@ -52,7 +52,7 @@ const RETENTION: RetentionRow[] = [
     category: "Integration tokens",
     what: "OAuth refresh tokens for Slack / Linear / Jira / GitLab and direct-connection Forgejo personal access tokens",
     retention: "Until the user disconnects the integration",
-    notes: "Stored encrypted at rest. For the private Forgejo connector, the Forgejo token stays on the connector machine; Octopus stores a hash of its separate connector credential. Disconnecting revokes connector access. Remove the local credentials and revoke the Forgejo token too.",
+    notes: "Stored encrypted at rest. For the private Forgejo connector, the Forgejo token stays on the connector machine; Mergwell stores a hash of its separate connector credential. Disconnecting revokes connector access. Remove the local credentials and revoke the Forgejo token too.",
   },
   {
     category: "Forgejo connector transport",
@@ -115,8 +115,8 @@ export default function DataRetentionPage() {
       </div>
 
       <P>
-        This page lists what Octopus stores, for how long, and how to request
-        deletion. Numbers apply to <strong>hosted</strong> Octopus by default;
+        This page lists what Mergwell stores, for how long, and how to request
+        deletion. Numbers apply to <strong>hosted</strong> Mergwell by default;
         self-hosters control their own retention.
       </P>
 
@@ -195,7 +195,7 @@ export default function DataRetentionPage() {
 
       <Section title="Self-hosters">
         <P>
-          Self-hosted Octopus stores everything in your PostgreSQL + Qdrant +
+          Self-hosted Mergwell stores everything in your PostgreSQL + Qdrant +
           object-storage. There is no automatic retention beyond the built-in
           pruning jobs above (review findings, audit logs, activity events, and
           webhook delivery metadata — the latter three have configurable

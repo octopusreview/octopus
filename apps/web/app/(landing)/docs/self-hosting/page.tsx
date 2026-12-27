@@ -8,7 +8,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "Self-Hosting",
   description:
-    "Deploy Octopus on your own infrastructure with Docker. Setup instructions, environment variables, AI services, and private Forgejo network requirements.",
+    "Deploy Mergwell on your own infrastructure with Docker. Setup instructions, environment variables, AI services, and private Forgejo network requirements.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/self-hosting",
   },
@@ -138,7 +138,7 @@ docker compose -f docker-compose.selfhost.yml up -d`}</CodeBlock>
               .)
             </Paragraph>
             <Paragraph>
-              Octopus is then available at{" "}
+              Mergwell is then available at{" "}
               <Mono>http://localhost:43300</Mono>. To publish on a different
               port, set <Mono>OCTOPUS_PORT</Mono> (defaults to{" "}
               <Mono>43300</Mono>):
@@ -155,10 +155,10 @@ docker compose -f docker-compose.selfhost.yml up -d`}</CodeBlock>
 DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma migrate deploy`}</CodeBlock>
           </Step>
 
-          <Step number={6} title="Open Octopus">
+          <Step number={6} title="Open Mergwell">
             <Paragraph>
               Visit <Mono>http://localhost:43300</Mono> to access your
-              self-hosted Octopus instance. Create your first account and
+              self-hosted Mergwell instance. Create your first account and
               connect a GitHub, GitLab, Bitbucket or Forgejo repository to get started.
             </Paragraph>
           </Step>
@@ -171,7 +171,7 @@ DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma mi
       content: (
         <>
           <Paragraph>
-            If you prefer to run Octopus directly, you&apos;ll need PostgreSQL,
+            If you prefer to run Mergwell directly, you&apos;ll need PostgreSQL,
             Qdrant, and Bun installed on your machine. Create your{" "}
             <Mono>.env</Mono> file first using the generator below.
           </Paragraph>
@@ -204,7 +204,7 @@ bun run start`}</CodeBlock>
           Self-Hosting
         </h1>
         <p className="mt-3 text-lg text-[#888]">
-          Deploy Octopus on your own infrastructure and choose the AI services
+          Deploy Mergwell on your own infrastructure and choose the AI services
           that process your code. External AI services receive code when configured.
         </p>
       </div>
@@ -226,7 +226,7 @@ bun run start`}</CodeBlock>
       {/* Quick start */}
       <Section title="Quick Start">
         <Paragraph>
-          The fastest way to run Octopus is the prebuilt Docker image — it needs
+          The fastest way to run Mergwell is the prebuilt Docker image — it needs
           no build step and brings up the app, PostgreSQL, and Qdrant together.
           Prefer to run against your own services instead? Switch to{" "}
           <em>Without Docker</em>.
@@ -236,7 +236,7 @@ bun run start`}</CodeBlock>
 
       <Section title="All-local with Ollama (optional)">
         <Paragraph>
-          To run Octopus with no cloud API keys — both the review LLM and code
+          To run Mergwell with no cloud API keys — both the review LLM and code
           embeddings served on your own hardware — start the optional Ollama
           overlay alongside the base compose file. It adds an{" "}
           <Mono>ollama</Mono> service and points the app at it.
@@ -343,23 +343,23 @@ DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma mi
         </ol>
       </Section>
 
-      <Section id="forgejo" title="Self-hosted Octopus + private Forgejo: direct connection">
+      <Section id="forgejo" title="Self-hosted Mergwell + private Forgejo: direct connection">
         <Paragraph>
-          These steps apply when you run Octopus yourself. For Octopus Cloud
+          These steps apply when you run Mergwell yourself. For Mergwell Cloud
           with a private LAN/VPN instance, use the{" "}
           <Link href="/docs/integrations#forgejo-cloud-private" className="text-cyan-400 underline">
             local connector setup
           </Link>{" "}
-          instead. In your own Octopus Settings → Integrations, connect your
+          instead. In your own Mergwell Settings → Integrations, connect your
           HTTPS Forgejo instance with a personal access token. Configure a signed pull request webhook
-          for each repository using the URL and secret shown in Octopus. See{" "}
+          for each repository using the URL and secret shown in Mergwell. See{" "}
           <Link href="/docs/integrations#forgejo" className="text-cyan-400 underline">
             the Forgejo setup guide
           </Link>{" "}
           for token permissions and webhook setup.
         </Paragraph>
         <Paragraph>
-          To connect a private LAN or VPN-only instance, run self-hosted Octopus
+          To connect a private LAN or VPN-only instance, run self-hosted Mergwell
           within that network. The official self-host image has{" "}
           <Mono>NEXT_PUBLIC_OCTOPUS_SELF_HOSTED=true</Mono> baked in at build time.
           For a custom or other prebuilt image, enable server-side self-hosting
@@ -368,12 +368,12 @@ DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma mi
           <Mono>FORGEJO_ALLOWED_PRIVATE_ORIGINS</Mono> to a comma-separated
           list of the exact HTTPS origins you operate, including a port if it is
           not 443. An origin contains the scheme and host, with no path or wildcard.
-          The allowlist is ignored on Octopus Cloud.
+          The allowlist is ignored on Mergwell Cloud.
         </Paragraph>
         <Paragraph>
           Configure the same allowlist on the web application and review workers.
           Both need routes and DNS access to Forgejo; Forgejo must also be able to
-          deliver webhooks to Octopus. If the webhook target is private, add its
+          deliver webhooks to Mergwell. If the webhook target is private, add its
           exact hostname or IP to Forgejo&apos;s <Mono>[webhook] ALLOWED_HOST_LIST</Mono>,
           preserving existing entries. Forgejo&apos;s default <Mono>external</Mono>{" "}
           setting blocks private destinations. Restart those processes after changing the
@@ -388,7 +388,7 @@ DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma mi
           for an allowed origin.
         </Paragraph>
         <Paragraph>
-          Self-hosting Forgejo controls where repositories live. Your Octopus
+          Self-hosting Forgejo controls where repositories live. Your Mergwell
           deployment and configured AI services determine where code is processed
           for reviews. Use local AI services if processing must stay on your network.
         </Paragraph>
@@ -428,7 +428,7 @@ DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma mi
         <Step number={1} title="Upgrade">
           <Paragraph>
             Check out the new tag (for the compose file + migration files), pull
-            the new image, apply migrations, then roll. Octopus migrations are{" "}
+            the new image, apply migrations, then roll. Mergwell migrations are{" "}
             <strong>additive (expand-only)</strong> and therefore
             backward-compatible — the previous image keeps working against the new
             schema, which is exactly what makes the rollback below safe.
@@ -481,7 +481,7 @@ docker compose -f docker-compose.selfhost.yml up -d`}</CodeBlock>
           cloud VM) with a Cloudflare Load Balancer. Both legs are{" "}
           <strong>stateless app containers</strong> pulling the same image and
           pointing at <strong>one shared database</strong> (and Qdrant/Redis) —
-          Octopus is safe to run as multiple app instances on one DB, since
+          Mergwell is safe to run as multiple app instances on one DB, since
           pg-boss coordinates workers and dedupes the scheduled jobs across them.
         </Paragraph>
         <ul className="mb-3 list-inside list-disc space-y-1.5 text-sm text-[#888]">

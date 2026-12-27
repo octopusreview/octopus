@@ -5,7 +5,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: "Cookie Policy",
   description:
-    "Read the Octopus cookie policy. Learn which cookies we set, which third-party providers use them, and how you can control or disable cookies.",
+    "Read the Mergwell cookie policy. Learn which cookies we set, which third-party providers use them, and how you can control or disable cookies.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/cookies",
   },
@@ -35,7 +35,7 @@ export default function CookiePolicyPage() {
       </Section>
 
       <Section title="2. How We Use Cookies">
-        <P>Octopus uses cookies for the following purposes:</P>
+        <P>Mergwell uses cookies for the following purposes:</P>
 
         <H3>Essential Cookies</H3>
         <P>
@@ -81,7 +81,7 @@ export default function CookiePolicyPage() {
 
       <Section title="First-party measurement and preferences">
         <P>
-          With usage analytics enabled, Octopus can record visits using random
+          With usage analytics enabled, Mergwell can record visits using random
           browser and tab identifiers. With advertising measurement also enabled,
           we can connect a tagged visit to a signup or successful purchase in
           Unified Ads. These identifiers are not derived from your email or IP address.
@@ -132,7 +132,7 @@ export default function CookiePolicyPage() {
 
       <Section title="5. Self-Hosted Instances">
         <P>
-          If you self-host Octopus, only essential session cookies are set by
+          If you self-host Mergwell, only essential session cookies are set by
           default. The hosted analytics and advertising tags and Unified Ads visitor
           collection are disabled on self-hosted instances.
         </P>

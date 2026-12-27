@@ -6,7 +6,7 @@ import { CodeBlock } from "../self-hosting/code-block";
 export const metadata = {
   title: "CLI",
   description:
-    "Install the Octopus CLI and review pull requests, index repositories, or chat with your codebase from the terminal. Works with GitHub, GitLab, and Bitbucket today.",
+    "Install the Mergwell CLI and review pull requests, index repositories, or chat with your codebase from the terminal. Works with GitHub, GitLab, and Bitbucket today.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/cli",
   },
@@ -34,7 +34,7 @@ export default function CLIPage() {
           CLI
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Octopus CLI
+          Mergwell CLI
         </h1>
         <p className="mt-3 text-lg text-[#888]">
           Review PRs, index repos, and chat with your codebase — all from the
@@ -76,7 +76,7 @@ export default function CLIPage() {
       {/* Auth */}
       <Section title="Authentication">
         <Paragraph>
-          Log in to connect the CLI with your Octopus account. This opens a
+          Log in to connect the CLI with your Mergwell account. This opens a
           browser window for authentication.
         </Paragraph>
         <CodeBlock>octp login</CodeBlock>
@@ -166,7 +166,7 @@ octp setup-token --no-open`}</CodeBlock>
         <CodeBlock>{`octp review --no-index --format json
 octp review --staged --no-index --format json`}</CodeBlock>
         <Paragraph>
-          Reviews send the selected diff to your configured Octopus server and use
+          Reviews send the selected diff to your configured Mergwell server and use
           your organisation&apos;s review budget. <Mono>--no-index</Mono> skips new
           working-tree indexing; existing repository context can still be used.
           If the output reports <Mono>truncated: true</Mono>, split the changes
@@ -211,7 +211,7 @@ octp review --pr https://github.com/owner/repo/pull/42`}</CodeBlock>
       <Section title="Knowledge Base">
         <Paragraph>
           Add custom documents to your organization&apos;s knowledge base.
-          Octopus uses these during reviews for deeper context.
+          Mergwell uses these during reviews for deeper context.
         </Paragraph>
 
         <CommandCard
@@ -231,7 +231,7 @@ octp review --pr https://github.com/owner/repo/pull/42`}</CodeBlock>
       {/* Local Agent */}
       <Section title="Local Agent">
         <Paragraph>
-          Run a local agent on your machine to supercharge Octopus Chat with
+          Run a local agent on your machine to supercharge Mergwell Chat with
           real-time code search. When someone asks a question in chat, the agent
           searches your actual source code (via ripgrep, with a pure-Node
           fallback) and returns precise results — much more accurate than
@@ -256,7 +256,7 @@ octp agent watch --remove`}</CodeBlock>
 
         <CommandCard
           command="octp agent serve"
-          description="Start the local agent daemon. Registers with Octopus and listens for search requests from chat."
+          description="Start the local agent daemon. Registers with Mergwell and listens for search requests from chat."
         />
         <CodeBlock>{`# Start the agent (ripgrep-backed code search)
 octp agent serve
@@ -294,8 +294,8 @@ octp agent serve --verbose`}</CodeBlock>
       <Section title="Use with Your AI Agent">
         <Paragraph>
           Claude Code, Codex, OpenCode, Hermes, OpenClaw, and Cursor can use the
-          native Octopus CLI through their shell tools. Follow the setup guide
-          for your agent, including an optional Octopus skill and a connection check.
+          native Mergwell CLI through their shell tools. Follow the setup guide
+          for your agent, including an optional Mergwell skill and a connection check.
         </Paragraph>
         <Link
           href="/docs/cli/ai-agents"
@@ -322,7 +322,7 @@ octp agent serve --verbose`}</CodeBlock>
 
         <CommandCard
           command="octp skills list"
-          description="List available Octopus skills."
+          description="List available Mergwell skills."
         />
         <CodeBlock>{`$ octp skills list
 
@@ -381,7 +381,7 @@ octp config set activeProfile work`}</CodeBlock>
       {/* .octopusignore */}
       <Section title=".octopusignore">
         <Paragraph>
-          Control which files Octopus reviews and indexes by creating a{" "}
+          Control which files Mergwell reviews and indexes by creating a{" "}
           <Mono>.octopusignore</Mono> file at the root of your repository. It
           uses the same syntax as <Mono>.gitignore</Mono>.
         </Paragraph>

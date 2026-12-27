@@ -6,7 +6,7 @@ import { DocsJsonLd } from "../docs-json-ld";
 export const metadata = {
   title: ".octopusignore",
   description:
-    "Control what Octopus reviews. Exclude generated files, vendor folders, and secrets from AI code review and indexing with a simple .octopusignore file.",
+    "Control what Mergwell reviews. Exclude generated files, vendor folders, and secrets from AI code review and indexing with a simple .octopusignore file.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/octopusignore",
   },
@@ -25,7 +25,7 @@ export default function OctopusIgnorePage() {
           .octopusignore
         </h1>
         <p className="mt-3 text-lg text-[#888]">
-          Control which files Octopus reviews and indexes. Same syntax as{" "}
+          Control which files Mergwell reviews and indexes. Same syntax as{" "}
           <Mono>.gitignore</Mono>.
         </p>
       </div>
@@ -122,16 +122,16 @@ vendor/**
           During Indexing
         </h3>
         <Paragraph>
-          When Octopus indexes your repository, it checks for a{" "}
+          When Mergwell indexes your repository, it checks for a{" "}
           <Mono>.octopusignore</Mono> file. Matched files are never chunked or
           embedded — they won&apos;t appear in code search results or be used as
           review context.
         </Paragraph>
         <Paragraph>
-          After a GitHub pull request merges, Octopus reads the rules from the
+          After a GitHub pull request merges, Mergwell reads the rules from the
           default branch before indexing changed files. If GitHub returns 404 for{" "}
           <Mono>.octopusignore</Mono>, the update proceeds without custom rules.
-          If the read fails for any other reason, Octopus stops the update and
+          If the read fails for any other reason, Mergwell stops the update and
           marks the existing index stale for a full re-index.
         </Paragraph>
         <FlowDiagram
@@ -147,7 +147,7 @@ vendor/**
           During Review
         </h3>
         <Paragraph>
-          When reviewing a PR, Octopus filters out diff sections for ignored
+          When reviewing a PR, Mergwell filters out diff sections for ignored
           files. The AI reviewer never sees changes to those files, so it
           won&apos;t comment on them.
         </Paragraph>
@@ -164,7 +164,7 @@ vendor/**
       {/* Build artifact detection */}
       <Section title="Build Artifact Detection">
         <Paragraph>
-          Octopus automatically detects committed build artifacts and dependency
+          Mergwell automatically detects committed build artifacts and dependency
           folders — even without a <Mono>.octopusignore</Mono> file. If your PR
           includes files from these directories, a critical finding is created:
         </Paragraph>
@@ -267,8 +267,8 @@ models/**/*.bin`}
         <Paragraph>
           If <Mono>.octopusignore</Mono> is absent from the base branch or
           reads as an empty file, the review proceeds without custom rules.
-          If the repository tree lists the file and Octopus can&apos;t read it,
-          Octopus stops the review before sending the diff to the model.
+          If the repository tree lists the file and Mergwell can&apos;t read it,
+          Mergwell stops the review before sending the diff to the model.
           You&apos;ll see &ldquo;Review failed during preparation&rdquo; and
           can request the review again.
         </Paragraph>

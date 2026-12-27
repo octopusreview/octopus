@@ -5,7 +5,7 @@ import { DocsJsonLd } from "../../docs-json-ld";
 export const metadata = {
   title: "Security Hall of Fame",
   description:
-    "Recognition for security researchers who responsibly disclosed vulnerabilities to Octopus.",
+    "Recognition for security researchers who responsibly disclosed vulnerabilities to Mergwell.",
   alternates: {
     canonical: "https://octopus-review.ai/docs/security/hall-of-fame",
   },
@@ -35,7 +35,7 @@ export default function HallOfFamePage() {
           Security Hall of Fame
         </h1>
         <p className="mt-3 text-sm text-[#555]">
-          Researchers who helped keep Octopus safe through responsible disclosure.
+          Researchers who helped keep Mergwell safe through responsible disclosure.
         </p>
       </div>
 

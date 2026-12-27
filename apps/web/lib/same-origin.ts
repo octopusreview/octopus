@@ -1,22 +1,3 @@
-// Hosted Cloud answers on both hosts while it moves to mergwell.ai.
-const CLOUD_HOSTS = ["mergwell.ai", "octopus-review.ai"];
-
-/**
- * Origins the app trusts for its configured canonical URL. A hosted Cloud URL
- * trusts both Cloud hosts; any other (self-hosted) URL trusts only itself.
- */
-export function appOrigins(canonical: string | undefined): string[] {
-  if (!canonical) return [];
-  try {
-    const url = new URL(canonical);
-    return CLOUD_HOSTS.includes(url.host.toLowerCase())
-      ? CLOUD_HOSTS.map((h) => `https://${h}`)
-      : [url.origin];
-  } catch {
-    return [];
-  }
-}
-
 /**
  * Same-origin check for state-changing browser requests (CSRF defence-in-depth).
  * Better Auth session cookies are SameSite=Lax (so a cross-site POST already
@@ -40,8 +21,13 @@ export function isSameOrigin(
   const allowed = new Set<string>();
   const canonical =
     process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL;
-  // A malformed configured URL yields nothing; fall back to the request host below.
-  for (const o of appOrigins(canonical)) allowed.add(new URL(o).host);
+  if (canonical) {
+    try {
+      allowed.add(new URL(canonical).host.toLowerCase());
+    } catch {
+      // Ignore a malformed configured URL; fall back to the request host below.
+    }
+  }
   // Only trust the request Host when we couldn't derive a canonical host —
   // never widen the accepted set beyond our own domain in configured deploys.
   if (allowed.size === 0 && host) allowed.add(host.toLowerCase());

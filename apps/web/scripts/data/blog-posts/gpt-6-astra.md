@@ -1,13 +1,13 @@
 ---
-title: OpenAI GPT-6 Astra is now available in Octopus
+title: OpenAI GPT-6 Astra is now available in Mergwell
 slug: gpt-6-astra-now-available
 excerpt: OpenAI released GPT-6 Astra on September 3, and it can now review your pull requests. What it is, what it costs, and when to pick it over your default.
 category: Product
 tags: [GPT-6 Astra, OpenAI, Models, Code Review, Pricing]
-authorName: Octopus Team
+authorName: Mergwell Team
 ---
 
-OpenAI released GPT-6 Astra on September 3, and it is already in Octopus. You can pick it as the review model for an organization or a single repository, on our cloud or with your own OpenAI key.
+OpenAI released GPT-6 Astra on September 3, and it is already in Mergwell. You can pick it as the review model for an organization or a single repository, on our cloud or with your own OpenAI key.
 
 ## What it is
 
@@ -21,11 +21,11 @@ OpenAI's announcement is at [openai.com/index/gpt-6-astra](https://openai.com/in
 
 ## Your default does not change
 
-Nothing changes unless you ask it to. Reviews keep running on the same model at the same cost. GPT-6 Astra is an option you switch on per organization or per repository in Settings, and you can switch back any time. Your review history, and everything Octopus has learned about your codebase, carry over.
+Nothing changes unless you ask it to. Reviews keep running on the same model at the same cost. GPT-6 Astra is an option you switch on per organization or per repository in Settings, and you can switch back any time. Your review history, and everything Mergwell has learned about your codebase, carry over.
 
 ## What GPT-6 Astra costs
 
-OpenAI's list price is $10 per million input tokens and $50 per million output tokens, with cached input at $1. That is 2.5 times GPT-5.6 Sol and exactly the price of Claude Fable 5.1. Octopus Cloud bills usage at twice the provider's list price, which is our platform rate and the only fee, so on our credits that comes to $20 and $100. For comparison, list prices per million tokens:
+OpenAI's list price is $10 per million input tokens and $50 per million output tokens, with cached input at $1. That is 2.5 times GPT-5.6 Sol and exactly the price of Claude Fable 5.1. Mergwell Cloud bills usage at twice the provider's list price, which is our platform rate and the only fee, so on our credits that comes to $20 and $100. For comparison, list prices per million tokens:
 
 | Model | Input | Output |
 |---|---|---|
@@ -34,9 +34,9 @@ OpenAI's list price is $10 per million input tokens and $50 per million output t
 | Claude Opus 5 (Cloud default) | $5 | $25 |
 | GPT-5.3 Codex | $1.75 | $14 |
 
-Output tokens are where review bills grow, because findings, explanations and suggested patches are all output. Against Opus 5, Astra costs twice as much on both sides. With your own OpenAI key, Octopus charges nothing for the model call and OpenAI bills you at list.
+Output tokens are where review bills grow, because findings, explanations and suggested patches are all output. Against Opus 5, Astra costs twice as much on both sides. With your own OpenAI key, Mergwell charges nothing for the model call and OpenAI bills you at list.
 
-Fast mode is not used for reviews. The diff cap alone does not guarantee that a request stays below long-context pricing thresholds. See the [review coverage reference](https://github.com/octopusreview/octopus/blob/master/docs/review-coverage.md#limits-and-follow-up-work) for input limits and how Octopus reports incomplete coverage.
+Fast mode is not used for reviews. The diff cap alone does not guarantee that a request stays below long-context pricing thresholds. See the [review coverage reference](https://github.com/octopusreview/octopus/blob/master/docs/review-coverage.md#limits-and-follow-up-work) for input limits and how Mergwell reports incomplete coverage.
 
 The full table is on the [pricing page](/docs/pricing).
 
@@ -51,17 +51,17 @@ Keep your current model on routine work, at least until you have compared the tw
 
 ## A few things to know
 
-Octopus calls GPT-6 Astra through OpenAI's Chat Completions API with structured output, the same path as our other OpenAI models, and leaves the reasoning effort at OpenAI's default. The small helper calls around a review, such as classifying your replies to comments, run on a separate internal model and are not affected by which review model you pick.
+Mergwell calls GPT-6 Astra through OpenAI's Chat Completions API with structured output, the same path as our other OpenAI models, and leaves the reasoning effort at OpenAI's default. The small helper calls around a review, such as classifying your replies to comments, run on a separate internal model and are not affected by which review model you pick.
 
 A reasoning model takes longer than one that answers straight away, so expect a longer wait on a big change.
 
-OpenAI is rolling Astra out in phases. Our OpenAI account already lists it, so reviews on Octopus credits work today. If you bring your own key and the model is not in your account yet, the review fails with OpenAI's error until your access arrives; switch back to your default in the meantime.
+OpenAI is rolling Astra out in phases. Our OpenAI account already lists it, so reviews on Mergwell credits work today. If you bring your own key and the model is not in your account yet, the review fails with OpenAI's error until your access arrives; switch back to your default in the meantime.
 
 OpenAI is listed on our [sub-processors page](/docs/sub-processors), and the [security overview](/docs/security-overview) describes what leaves your repository.
 
 ## How to switch it on
 
-1. Open Settings in Octopus and go to Models.
+1. Open Settings in Mergwell and go to Models.
 2. Choose GPT-6 Astra as the review model for your organization, or open a repository and pick it there.
 3. Optionally, paste an OpenAI key under API keys in Settings. Reviews then run on your account instead of our credits.
 4. Open a pull request. The next review runs on Astra.
@@ -70,10 +70,10 @@ Self-hosting? Set `OPENAI_API_KEY` in your environment and add the model to your
 
 ## Questions we expect
 
-**Is Astra the new default?** No. The Octopus Cloud default stays [Claude Opus 5](/blog/claude-opus-5-now-available). GPT-6 Astra is opt-in.
+**Is Astra the new default?** No. The Mergwell Cloud default stays [Claude Opus 5](/blog/claude-opus-5-now-available). GPT-6 Astra is opt-in.
 
 **Which id should I use in the API or CLI?** `gpt-6-astra`. That is OpenAI's official id, and it is what appears in usage reports.
 
 **Is it better than Fable 5.1 for reviews?** Same price, different strengths. Astra leads on OpenAI's terminal and security benchmarks, Fable 5.1 leads on the independent Artificial Analysis index. Run both on a few real pull requests and keep the one that finds what your team misses.
 
-Not sure whether it makes sense for your team? Reply to any Octopus email or ask in the app. It comes straight to us.
+Not sure whether it makes sense for your team? Reply to any Mergwell email or ask in the app. It comes straight to us.

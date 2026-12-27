@@ -46,7 +46,7 @@ export function EmailLayout({
         <Container style={styles.container}>
           <Img
             src={`${ASSET_URL}/logo.png`}
-            alt="Octopus"
+            alt="Mergwell"
             height={36}
             style={styles.logo}
           />
@@ -95,7 +95,7 @@ export function EmailLayout({
 
           {showUnsubscribe && (
             <Text style={styles.footer}>
-              You&apos;re receiving this because you signed up for Octopus.
+              You&apos;re receiving this because you signed up for Mergwell.
               <br />
               <Link
                 href={`${APP_URL}/settings/notifications`}

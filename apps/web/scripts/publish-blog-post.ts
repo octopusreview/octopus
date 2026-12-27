@@ -1,5 +1,5 @@
 /**
- * Publish a markdown blog post to Octopus via the authenticated POST /api/blog
+ * Publish a markdown blog post to Mergwell via the authenticated POST /api/blog
  * endpoint (public API — no DB access needed; prod DB is VPN-only).
  *
  *   Dry run (default, no write — prints the parsed payload):
@@ -82,7 +82,7 @@ async function main() {
     content,
     excerpt: data.excerpt,
     coverImageUrl: data.coverImageUrl ?? null,
-    authorName: data.authorName ?? "Octopus Team",
+    authorName: data.authorName ?? "Mergwell Team",
     tags: data.tags,
     category: data.category,
     generateSeo: true,

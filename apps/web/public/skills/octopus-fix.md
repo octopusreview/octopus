@@ -1,11 +1,12 @@
 ---
+title: Mergwell Fix
 allowed-tools: Bash(git:*), Bash(gh:*), Read, Edit, Write, Glob, Grep
 description: Check open PRs for review comments, apply fixes, and push updates
 ---
 
-# Octopus Fix
+# Mergwell Fix
 
-Review all open PRs for pending reviews and requested changes from Octopus Review bot. Apply the necessary fixes, commit them, and push the updates.
+Review all open PRs for pending reviews and requested changes from Mergwell bot. Apply the necessary fixes, commit them, and push the updates.
 
 Rules:
 - Ignore false-positive feedback.
@@ -14,7 +15,7 @@ Rules:
 - After fixing a valid issue, reply in the relevant review thread with a brief note describing the fix.
 - Resolve the thread/conversation after replying, if resolving is supported.
 - If thread resolution is not supported, leave a reply clearly stating that the issue has been addressed.
-- **Score improvement:** After fixing all findings, check the Octopus Review bot's Score table in the PR summary (categories: Security, Code Quality, Performance, Error Handling, Consistency, Overall). For any category scoring below 4/5, analyze the Notes to understand what is dragging the score down, then make targeted improvements to bring those categories to at least 4/5. Do not touch categories already at 4/5 or 5/5.
+- **Score improvement:** After fixing all findings, check the Mergwell bot's Score table in the PR summary (categories: Security, Code Quality, Performance, Error Handling, Consistency, Overall). For any category scoring below 4/5, analyze the Notes to understand what is dragging the score down, then make targeted improvements to bring those categories to at least 4/5. Do not touch categories already at 4/5 or 5/5.
 
 Once all fixes are applied and pushed, post a final PR comment tagging @octopusreview to notify it that the updates are ready for review.
 
@@ -46,7 +47,7 @@ For each open PR (or a specific PR if the user provided a number as argument `$A
    ```
    gh pr view <number> --comments --json comments
    ```
-3. **Check if the latest Octopus Review bot review has 0 findings:**
+3. **Check if the latest Mergwell bot review has 0 findings:**
    - Look at the most recent review/comment from the bot (user login containing "octopus" or "[bot]")
    - If the latest bot comment contains "0 findings" (e.g., "5 files reviewed, 0 findings"), this means all previous issues have been resolved
    - In this case, **skip this PR entirely** - there is nothing to fix. Inform the user: "PR #X: Latest review shows 0 findings - all issues resolved, skipping."
@@ -68,7 +69,7 @@ For each PR with actionable feedback, show:
   - File path and line number (if inline)
   - The comment text
   - Your proposed fix or action
-- **Score table analysis:** Show the current Octopus Review Score table and highlight any categories below 4/5. For each low-scoring category, explain what the Notes say and propose specific code changes to improve the score.
+- **Score table analysis:** Show the current Mergwell Score table and highlight any categories below 4/5. For each low-scoring category, explain what the Notes say and propose specific code changes to improve the score.
 
 **Ask the user to confirm** which reviews to address before proceeding.
 
@@ -86,7 +87,7 @@ For each confirmed PR:
    - For style/refactor requests: make the minimal change that addresses the feedback
    - For bug reports: fix the bug as described
    - For questions/clarifications: if a code change is needed, make it; otherwise note it for the summary
-4. **Improve low scores:** After addressing all review comments, look at the Octopus Review Score table. For each category below 4/5, make targeted fixes based on the Notes:
+4. **Improve low scores:** After addressing all review comments, look at the Mergwell Score table. For each category below 4/5, make targeted fixes based on the Notes:
    - **Security** (< 4/5): Fix vulnerabilities, add input validation, sanitize data
    - **Code Quality** (< 4/5): Improve naming, reduce duplication, simplify logic
    - **Performance** (< 4/5): Optimize hot paths, fix unnecessary re-renders, reduce allocations

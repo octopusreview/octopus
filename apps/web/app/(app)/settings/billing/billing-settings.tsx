@@ -31,6 +31,7 @@ import {
   IconCreditCard,
   IconChevronLeft,
   IconChevronRight,
+  IconDownload,
 } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { PurchaseDialog } from "./purchase-dialog";
@@ -39,6 +40,7 @@ import {
   getAutoReloadDisplayStatus,
   summarizeMonthlySpend,
 } from "@/lib/billing-period";
+import { parseUsageDateRange } from "@/lib/ai-usage-csv";
 import { SUBSCRIPTION_PLANS, INVOICEABLE_TXN_TYPES } from "@/lib/plans";
 import {
   updateAutoReload,
@@ -51,6 +53,11 @@ import {
 } from "./actions";
 
 type Transaction = TransactionDTO;
+
+/** YYYY-MM-DD (UTC) for `offsetDays` from today. */
+function isoDay(offsetDays: number): string {
+  return new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
+}
 
 type PaymentMethod = {
   brand: string;
@@ -164,6 +171,34 @@ export function BillingSettings({
   const [hasMore, setHasMore] = useState(initialTransactions.length < totalTransactions);
   const [loadingMore, setLoadingMore] = useState(false);
   const [portalLoading, startPortalTransition] = useTransition();
+  const [usageFrom, setUsageFrom] = useState(() => isoDay(-29));
+  const [usageTo, setUsageTo] = useState(() => isoDay(0));
+  const usageRangeValid = parseUsageDateRange(usageFrom, usageTo) !== null;
+  const [usageDownloading, setUsageDownloading] = useState(false);
+  const [usageError, setUsageError] = useState<string | null>(null);
+  const downloadUsageCsv = async () => {
+    setUsageError(null);
+    setUsageDownloading(true);
+    try {
+      const qs = new URLSearchParams({ organizationId: orgId, from: usageFrom, to: usageTo });
+      const res = await fetch(`/api/billing/usage-export?${qs.toString()}`);
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setUsageError(body?.error ?? "Export failed. Please try again.");
+        return;
+      }
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `octopus-usage-${usageFrom}_to_${usageTo}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setUsageError("Export failed. Please try again.");
+    } finally {
+      setUsageDownloading(false);
+    }
+  };
   const [typeFilter, setTypeFilter] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 20;
@@ -770,6 +805,58 @@ export function BillingSettings({
               </div>
             )}
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Usage export */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Usage Export</CardTitle>
+          <CardDescription>
+            Download AI usage for a date range as CSV (UTC dates, inclusive).
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="grid gap-1.5">
+              <Label htmlFor="usage-from">From</Label>
+              <Input
+                id="usage-from"
+                type="date"
+                value={usageFrom}
+                max={usageTo || undefined}
+                onChange={(e) => setUsageFrom(e.target.value)}
+                className="w-auto"
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="usage-to">To</Label>
+              <Input
+                id="usage-to"
+                type="date"
+                value={usageTo}
+                min={usageFrom || undefined}
+                onChange={(e) => setUsageTo(e.target.value)}
+                className="w-auto"
+              />
+            </div>
+            <Button
+              variant="outline"
+              disabled={!usageRangeValid || !orgId || usageDownloading}
+              onClick={downloadUsageCsv}
+            >
+              <IconDownload className="size-4" />
+              Export usage as CSV
+            </Button>
+          </div>
+          {!usageRangeValid && (
+            <p className="text-xs text-destructive mt-2">
+              Choose a valid range where &quot;From&quot; is on or before &quot;To&quot;.
+            </p>
+          )}
+          {usageError && (
+            <p className="text-xs text-destructive mt-2">{usageError}</p>
+          )}
         </CardContent>
       </Card>
 

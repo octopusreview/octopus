@@ -1,4 +1,4 @@
-# AI-driven Octopus onboarding
+# AI-driven Mergwell onboarding
 
 Implementation proposal • 11 September 2026 • source baseline f88fb33
 
@@ -30,7 +30,7 @@ These are source findings at f88fb33, with CLI package version 0.4.0. They are n
 
 Proposed interface: octp onboard --agent --json. It runs without an interactive terminal and emits one versioned JSON result. Existing octp onboard keeps its interactive wizard. The agent command checks server capabilities before starting and reports an unsupported version explicitly.
 
-Identify the target by provider, host and full repository name from the current remote. Reuse the active Octopus account, but make account and organisation identity visible. If multiple remotes or organisations leave the target ambiguous, return a choice instead of silently picking the first one.
+Identify the target by provider, host and full repository name from the current remote. Reuse the active Mergwell account, but make account and organisation identity visible. If multiple remotes or organisations leave the target ambiguous, return a choice instead of silently picking the first one.
 
 Each invocation discovers live state and advances available work until it needs a person or a background job. Return state, target, completed steps, next action, approval URL when applicable, expiry, retry interval and a continuation command. Use exit 0 for ready, 3 for actionable waiting, 2 for invalid input or a required choice, and 1 for a failure. These are new command semantics; existing exit codes remain unchanged.
 
@@ -40,7 +40,7 @@ Store resumable state beneath OCTOPUS_HOME, scoped to server, account, organisat
 
 When sign-in is required, return the existing device approval URL. Split the shared device-flow helper into begin, poll and complete operations so the command can exit and resume without issuing a new login request every time.
 
-When GitHub access is missing, ask the server for the next authorised action. For a new installation, reuse the signed install-start route with the intended Octopus organisation. For an existing installation that excludes the target repo, return its verified repository-access settings URL. Do not force another install when access is already sufficient.
+When GitHub access is missing, ask the server for the next authorised action. For a new installation, reuse the signed install-start route with the intended Mergwell organisation. For an existing installation that excludes the target repo, return its verified repository-access settings URL. Do not force another install when access is already sufficient.
 
 Add a narrow connection-status API that distinguishes installation required, organisation approval pending, repository access required, repository syncing and ready. Scope responses to the caller and exact target. Preserve browser session, membership, signed state and installation-ownership checks. Existing browser authentication may still be required after CLI sign-in.
 
@@ -71,7 +71,7 @@ Cover a new account, existing installation, missing selected repo, owner approva
 
 Interrupt the agent after each phase, rerun the same command, and prove completed work is reused. Test two concurrent agents, an already-running index, server restart during analysis and delayed repository sync. Mock provider boundaries in automated tests; use a dedicated consented test organisation for the complete browser journey.
 
-Before submitting implementation, run repository lint, typecheck, tests and build, plus CLI compile checks. Measure time to first completed analysis, manual navigation steps, repeated prompts and recovery success. The desired result is zero manual Octopus dashboard navigation for the supported GitHub path, with only the approvals required by account state.
+Before submitting implementation, run repository lint, typecheck, tests and build, plus CLI compile checks. Measure time to first completed analysis, manual navigation steps, repeated prompts and recovery success. The desired result is zero manual Mergwell dashboard navigation for the supported GitHub path, with only the approvals required by account state.
 
 ## Source evidence
 

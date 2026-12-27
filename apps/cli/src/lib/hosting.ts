@@ -1,5 +1,5 @@
 /**
- * Where Octopus runs for this user: Cloud (Octopus hosted, octopus-review.ai)
+ * Where Mergwell runs for this user: Cloud (Mergwell hosted, octopus-review.ai)
  * or a self-hosted instance. Cloud is the default and is not stored in prefs.
  */
 export const HOSTED_BASE_URL = "https://octopus-review.ai";

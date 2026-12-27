@@ -372,7 +372,7 @@ work. Use one authoritative producer per outcome. Replays reuse the same ID.
 | `provider_connection_completed` / `provider_connection_failed` | Server authoritative result | provider, attempt ID, bounded failure category |
 | `repository_enabled` | Server after persisted enablement | repository ID, provider |
 | `repository_index_completed` / `repository_index_failed` | Server final result | repository ID, attempt ID, bounded failure category |
-| `review_requested` | Server, when a request reaches Octopus and its organisation is known, before the admission checks; one record per request, accepted or refused | PR/repository IDs, attempt ID when accepted, provider, admission (accepted/refused), bounded refusal reason, entry path (PR event, mention, CLI); user ID only for CLI requests |
+| `review_requested` | Server, when a request reaches Mergwell and its organisation is known, before the admission checks; one record per request, accepted or refused | PR/repository IDs, attempt ID when accepted, provider, admission (accepted/refused), bounded refusal reason, entry path (PR event, mention, CLI); user ID only for CLI requests |
 | `review_published` | Optional, later: server, after the review is published (a published outcome never changes) | PR/repository/attempt IDs, kind |
 | `review_viewed` | Only where an actual view is measurable | PR/repository ID, surface; no claim of views on an external forge |
 | `checkout_started` | Browser explicit checkout attempt | attempt ID; never treated as payment |

@@ -40,7 +40,7 @@ The snapshot and comparison emit no customer-zero label, advertising assignment,
 
 ## Complete-period declaration
 
-Since the owner's decision of 15 November 2026, Octopus may tell the receiver that a period is complete: the purchases and refunds it declares for `[from, to)` are every one it has for that source. Octopus makes this statement from its own billing ledger, without a check against Stripe. The receiver compares both directions and saves a reconciliation only when the two sets agree. It may then read "no sale recorded" in that period as "no sale", so read [what it does not cover](#what-the-declaration-does-not-cover) before enabling it.
+Since the owner's decision of 15 November 2026, Mergwell may tell the receiver that a period is complete: the purchases and refunds it declares for `[from, to)` are every one it has for that source. Mergwell makes this statement from its own billing ledger, without a check against Stripe. The receiver compares both directions and saves a reconciliation only when the two sets agree. It may then read "no sale recorded" in that period as "no sale", so read [what it does not cover](#what-the-declaration-does-not-cover) before enabling it.
 
 The declaration is version 2 of the receipt comparison (`schemaVersion: 2`, `complete: true`), sent to the same fixed destination with the same source key, expected binding and identity check as a version 1 comparison. One identity check and at most one POST are made. Nothing is retried, and billing, the ledger, the outbox and credit balances are only read.
 
@@ -65,7 +65,7 @@ The declared set is each delivered purchase and refund whose event time is insid
 - A refund that completes later. The `refund.updated` subscription is [absent and held](refund-completion.md#isolated-readiness-only), so such a refund may never reach the ledger.
 - Attribution, net revenue and refund accounting, which remain the receiver's.
 
-An agreeing result shows that the receiver holds what Octopus declared. It does not show that the ledger itself is complete.
+An agreeing result shows that the receiver holds what Mergwell declared. It does not show that the ledger itself is complete.
 
 ### Outcomes
 

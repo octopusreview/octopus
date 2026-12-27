@@ -11,13 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The About page and the licence now name SC Technology Limited, the company that builds and runs Octopus.
+- The About page and the licence now name SC Technology Limited, the company that builds and runs Mergwell.
 
 ## [1.4.33] - 2026-11-26
 
 ### Changed
 
-- On the hosted product, a sign-up from an account that is later banned no longer counts in Octopus's own sign-up reporting. Nothing changes for your account or your data.
+- On the hosted product, a sign-up from an account that is later banned no longer counts in Mergwell's own sign-up reporting. Nothing changes for your account or your data.
 
 ## [1.4.32] - 2026-11-23
 
@@ -33,25 +33,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- After a pull request merges, if Octopus cannot read any files it needs to update and GitHub confirms the default branch changed, Octopus preserves the index and marks the repository for a full re-index.
+- After a pull request merges, if Mergwell cannot read any files it needs to update and GitHub confirms the default branch changed, Mergwell preserves the index and marks the repository for a full re-index.
 
 ## [1.4.30] - 2026-11-21
 
 ### Fixed
 
-- When your repository lists a `.octopusignore` file and Octopus can't read it while preparing a review, the review now stops before any diff is sent to the model. You'll see "Review failed during preparation" and can request the review again.
+- When your repository lists a `.octopusignore` file and Mergwell can't read it while preparing a review, the review now stops before any diff is sent to the model. You'll see "Review failed during preparation" and can request the review again.
 
 ## [1.4.29] - 2026-11-21
 
 ### Fixed
 
-- Octopus Cloud could briefly refuse database connections at busy moments or during an update, which failed a few page loads. Each service now keeps fewer connections open, so the limit is no longer reached.
+- Mergwell Cloud could briefly refuse database connections at busy moments or during an update, which failed a few page loads. Each service now keeps fewer connections open, so the limit is no longer reached.
 
 ## [1.4.28] - 2026-11-21
 
 ### Fixed
 
-- If Octopus can't read your `.octopusignore` rules after a GitHub pull request merges, it now stops the update, preserves the existing index and marks it stale for the next full re-index.
+- If Mergwell can't read your `.octopusignore` rules after a GitHub pull request merges, it now stops the update, preserves the existing index and marks it stale for the next full re-index.
 
 ## [1.4.27] - 2026-11-21
 
@@ -81,7 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Octopus Cloud can now report its completed sales for a period to our own advertising tool. Nothing changes for customers.
+- Mergwell Cloud can now report its completed sales for a period to our own advertising tool. Nothing changes for customers.
 
 ## [1.4.22] - 2026-11-15
 
@@ -93,7 +93,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A page on self-hosted AI code review: what stays on your own servers, what you need to run it, what it costs, and when Octopus Cloud is the better choice.
+- A page on self-hosted AI code review: what stays on your own servers, what you need to run it, what it costs, and when Mergwell Cloud is the better choice.
 - A comparison of eight AI code review tools, with prices and features read from each vendor's own site.
 - The pricing page now shows what a review typically costs, by model and by review size.
 
@@ -104,7 +104,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A new docs page, "Which model should review your code", shows what each review model has cost per review on Octopus Cloud over the last 30 days, when to pick which, and where to switch.
+- A new docs page, "Which model should review your code", shows what each review model has cost per review on Mergwell Cloud over the last 30 days, when to pick which, and where to switch.
 
 ## [1.4.19] - 2026-11-14
 
@@ -115,16 +115,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The homepage now opens by saying what Octopus is: AI code review for every pull request. The setup prompt is still on the first screen, with a button to copy it.
+- The homepage now opens by saying what Mergwell is: AI code review for every pull request. The setup prompt is still on the first screen, with a button to copy it.
 
 ### Fixed
 
 - A blog post's "last modified" date in the sitemap and in search data now changes only when the post's text is edited.
-- llms.txt named Claude Opus 5 as the Octopus Cloud default model. The default is Claude Opus 5.5.
+- llms.txt named Claude Opus 5 as the Mergwell Cloud default model. The default is Claude Opus 5.5.
 
 ### Security
 
-- The Octopus Cloud site now tells browsers to keep using HTTPS for a year (HSTS). Self-hosted installs are not changed.
+- The Mergwell Cloud site now tells browsers to keep using HTTPS for a year (HSTS). Self-hosted installs are not changed.
 
 ## [1.4.18] - 2026-11-14
 
@@ -136,21 +136,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- A mistyped or outdated address on the Octopus site now shows a "page not found" page instead of sending you to the sign-in screen. Pages that need you to be signed in still take you to sign-in and bring you back afterwards.
+- A mistyped or outdated address on the Mergwell site now shows a "page not found" page instead of sending you to the sign-in screen. Pages that need you to be signed in still take you to sign-in and bring you back afterwards.
 - The addresses /pricing and /about now take you to the pricing and about pages in the docs.
-- Page titles in the browser tab and in search results no longer show "Octopus" twice.
+- Page titles in the browser tab and in search results no longer show "Mergwell" twice.
 
 ## [1.4.16] - 2026-11-13
 
 ### Security
 
-- Octopus now checks the Elasticsearch server's certificate before sending indexing logs over HTTPS. If you self-host Elasticsearch with a private or self-signed certificate, set NODE_EXTRA_CA_CERTS to its CA file, or indexing logs will stop being written.
+- Mergwell now checks the Elasticsearch server's certificate before sending indexing logs over HTTPS. If you self-host Elasticsearch with a private or self-signed certificate, set NODE_EXTRA_CA_CERTS to its CA file, or indexing logs will stop being written.
 
 ## [1.4.15] - 2026-11-13
 
 ### Fixed
 
-- Connecting GitHub no longer fails with "Install verification unavailable" after a brief internal connection drop. Octopus now retries before giving up.
+- Connecting GitHub no longer fails with "Install verification unavailable" after a brief internal connection drop. Mergwell now retries before giving up.
 
 ## [1.4.14] - 2026-11-13
 
@@ -277,7 +277,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Start the review summary publication timeout after acquiring the pull-request lock, while respecting the transaction deadline.
 - Honor the configured Qdrant API key in application and maintenance clients.
 - Stop fetching later repository file batches when GitHub continues to deny blob requests after a retry.
-- Keep provider error details out of Ask Octopus, CLI, GitHub Action and review failure messages. Authentication guidance now appears only when the organization's own API key is rejected.
+- Keep provider error details out of Ask Mergwell, CLI, GitHub Action and review failure messages. Authentication guidance now appears only when the organization's own API key is rejected.
 - Remove sensitive request data from Sentry error events, breadcrumbs, trace envelopes and spans.
 - Recheck repository state and permissions under a lock before a repository transfer commits.
 - Stop community reviews and local-index uploads from starting on, or saving results to, a repository that has since changed organization or identity.
@@ -419,7 +419,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Improved
 
-- Octopus now uses the green mascot and Geist typography across the website, sign-in pages, docs, and app. Buttons and navigation share the new palette, with separate colours for light and dark themes.
+- Mergwell now uses the green mascot and Geist typography across the website, sign-in pages, docs, and app. Buttons and navigation share the new palette, with separate colours for light and dark themes.
 - Updated browser and home-screen icons, link previews, and the brand page with the approved artwork and downloads.
 
 ### Upgrade notes
@@ -519,8 +519,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.2.3] - 2026-09-20
 
 ### Added
-- Setup guides for Codex, OpenCode, Hermes Agent, OpenClaw, Cursor and Claude Code, with a shared downloadable Octopus skill and checks for the agent's actual execution environment.
-- A footer banner inviting visitors to star Octopus on GitHub and support the project.
+- Setup guides for Codex, OpenCode, Hermes Agent, OpenClaw, Cursor and Claude Code, with a shared downloadable Mergwell skill and checks for the agent's actual execution environment.
+- A footer banner inviting visitors to star Mergwell on GitHub and support the project.
 
 ### Fixed
 - Corrected Claude plugin marketplace, installation and token setup instructions. CLI skill commands now match the published native binary, and review requests are clearly distinguished from completed reviews.
@@ -537,13 +537,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.2.1] - 2026-09-20
 
 ### Fixed
-- Clarified the homepage Cloud card: Octopus is hosted for you, while private LAN/VPN Forgejo instances need a local connector.
+- Clarified the homepage Cloud card: Mergwell is hosted for you, while private LAN/VPN Forgejo instances need a local connector.
 
 ## [1.2.0] - 2026-09-19
 
 ### Added
-- Octopus Cloud can review repositories on private LAN/VPN Forgejo instances through a local outbound connector. Forgejo stays private and its personal access token stays on your machine. Both Forgejo and the connector need outbound HTTPS access to Cloud; code and review context are processed by Octopus Cloud and configured AI services.
-- Choose clearly separated Forgejo setup paths: [Cloud + public HTTPS](https://octopus-review.ai/docs/integrations#forgejo-cloud-public), [Cloud + private LAN/VPN with a connector](https://octopus-review.ai/docs/integrations#forgejo-cloud-private), or [self-hosted Octopus + direct private access](https://octopus-review.ai/docs/integrations#forgejo-self-hosted). The website, onboarding emails and help content use the same distinction.
+- Mergwell Cloud can review repositories on private LAN/VPN Forgejo instances through a local outbound connector. Forgejo stays private and its personal access token stays on your machine. Both Forgejo and the connector need outbound HTTPS access to Cloud; code and review context are processed by Mergwell Cloud and configured AI services.
+- Choose clearly separated Forgejo setup paths: [Cloud + public HTTPS](https://octopus-review.ai/docs/integrations#forgejo-cloud-public), [Cloud + private LAN/VPN with a connector](https://octopus-review.ai/docs/integrations#forgejo-cloud-private), or [self-hosted Mergwell + direct private access](https://octopus-review.ai/docs/integrations#forgejo-self-hosted). The website, onboarding emails and help content use the same distinction.
 - Connector settings show connection status and support token rotation and disconnection. An uncertain Forgejo write pauses the connector until an administrator checks the result and resumes it.
 
 ### Upgrade notes
@@ -558,8 +558,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.1.0] - 2026-09-19
 
 ### Added
-- Connect self-hosted Forgejo repositories with a personal access token and signed webhooks. Octopus can sync repositories, review pull requests, post comments and publish commit statuses.
-- Self-hosted Octopus can reach private LAN or VPN Forgejo instances through an explicit HTTPS-origin allowlist, with verified TLS and support for trusted internal certificate authorities. See the [Forgejo setup guide](https://octopus-review.ai/docs/integrations#forgejo).
+- Connect self-hosted Forgejo repositories with a personal access token and signed webhooks. Mergwell can sync repositories, review pull requests, post comments and publish commit statuses.
+- Self-hosted Mergwell can reach private LAN or VPN Forgejo instances through an explicit HTTPS-origin allowlist, with verified TLS and support for trusted internal certificate authorities. See the [Forgejo setup guide](https://octopus-review.ai/docs/integrations#forgejo).
 - Forgejo setup is included in the dashboard, marketing pages, help content and onboarding emails.
 
 ### Upgrade notes
@@ -711,7 +711,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.138] - 2026-09-05
 
 ### Changed
-- `octp onboard`: the sign-in step opens the approval page in your browser (Enter opens it again, Esc goes back) and the sign-in choice reads "Cloud (Octopus hosted)". On Cloud the review-model step offers "Use org default" first, since Cloud reviews follow the organization's model setting; a provider picked here only overrides local `octp review` runs. Ollama (local) is offered only for self-hosted instances and unreleased providers are no longer listed. The model catalogue matches the current Cloud catalog (default Claude Opus 5; GPT-6 Astra and GPT-5.3 Codex for OpenAI).
+- `octp onboard`: the sign-in step opens the approval page in your browser (Enter opens it again, Esc goes back) and the sign-in choice reads "Cloud (Mergwell hosted)". On Cloud the review-model step offers "Use org default" first, since Cloud reviews follow the organization's model setting; a provider picked here only overrides local `octp review` runs. Ollama (local) is offered only for self-hosted instances and unreleased providers are no longer listed. The model catalogue matches the current Cloud catalog (default Claude Opus 5; GPT-6 Astra and GPT-5.3 Codex for OpenAI).
 
 ### Added
 - `GET /api/cli/models`: the organization's effective review model (provider, model, whether it is the platform default, which providers have an org API key), used by the CLI wizard for display.
@@ -727,8 +727,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.136] - 2026-09-04
 
 ### Added
-- Documentation pages (About, Pricing, Integrations, CLI, GitHub Action) now carry WebPage and breadcrumb structured data linked to the Octopus organization entity. The pricing table lists Grok 4.6 and Kimi K3 (via OpenRouter), and three docs headings are phrased as the questions people ask.
-- AI search readiness: `/llms-full.txt` (full documentation text, generated from the same corpus as Ask Octopus), an Organization schema with our public profiles on every marketing page, a Blog schema on the blog index, and explicit robots rules for ChatGPT search and Bing. `/llms.txt` now lists every supported AI vendor, the GitHub Action, CLI, MCP plugin and blog.
+- Documentation pages (About, Pricing, Integrations, CLI, GitHub Action) now carry WebPage and breadcrumb structured data linked to the Mergwell organization entity. The pricing table lists Grok 4.6 and Kimi K3 (via OpenRouter), and three docs headings are phrased as the questions people ask.
+- AI search readiness: `/llms-full.txt` (full documentation text, generated from the same corpus as Ask Mergwell), an Organization schema with our public profiles on every marketing page, a Blog schema on the blog index, and explicit robots rules for ChatGPT search and Bing. `/llms.txt` now lists every supported AI vendor, the GitHub Action, CLI, MCP plugin and blog.
 
 ### Fixed
 - The About page, FAQ and homepage said reviews run on "Claude and OpenAI" or "Claude, OpenAI, Gemini or Qwen"; they now name all supported vendors, including Grok and OpenRouter.
@@ -736,12 +736,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.135] - 2026-09-04
 
 ### Added
-- GPT-6 Astra (OpenAI, released 3 September) can be chosen as the review model on Octopus Cloud or with your own OpenAI key. Listed on the pricing page at OpenAI's $10 / $50 per million tokens; the Cloud default stays Claude Opus 5.
+- GPT-6 Astra (OpenAI, released 3 September) can be chosen as the review model on Mergwell Cloud or with your own OpenAI key. Listed on the pricing page at OpenAI's $10 / $50 per million tokens; the Cloud default stays Claude Opus 5.
 
 ## [1.0.134] - 2026-09-04
 
 ### Fixed
-- Connecting GitHub on Octopus Cloud failed for every new organization since 1.0.90 (1 August). That release added a verification step to the GitHub install that needs the GitHub App's client credentials, and production never received them. The credentials are in place; the server now refuses to start on Octopus Cloud without them, the message shown to customers no longer contains self-host setup instructions, failed connect attempts are recorded with the user and organization, and an installation held by a deleted organization is released instead of blocking a new one. Affected users can connect by clicking Install GitHub App again.
+- Connecting GitHub on Mergwell Cloud failed for every new organization since 1.0.90 (1 August). That release added a verification step to the GitHub install that needs the GitHub App's client credentials, and production never received them. The credentials are in place; the server now refuses to start on Mergwell Cloud without them, the message shown to customers no longer contains self-host setup instructions, failed connect attempts are recorded with the user and organization, and an installation held by a deleted organization is released instead of blocking a new one. Affected users can connect by clicking Install GitHub App again.
 
 ## [1.0.133] - 2026-09-03
 
@@ -768,7 +768,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.130] - 2026-09-02
 
 ### Added
-- Qwen3.8-Max now shows up everywhere the other review models do: the pricing page ($2 input / $6 output per 1M tokens at Alibaba's list price), the FAQ and getting-started docs, Ask Octopus, the sub-processor list (Alibaba Cloud, Singapore region) and the terms. A launch post explains what it costs and when to pick it over your default.
+- Qwen3.8-Max now shows up everywhere the other review models do: the pricing page ($2 input / $6 output per 1M tokens at Alibaba's list price), the FAQ and getting-started docs, Ask Mergwell, the sub-processor list (Alibaba Cloud, Singapore region) and the terms. A launch post explains what it costs and when to pick it over your default.
 
 ## [1.0.129] - 2026-09-02
 
@@ -796,7 +796,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Triggering a review from the CLI or the editor plugin (`octopus_review_pr`) on a pull request whose author is blocked, whose organization has reviews paused, or which is already being reviewed now returns that reason (HTTP 422 / 409) instead of "Review started".
-- Pricing docs said a 20% platform fee is applied on top of provider costs. Octopus Cloud bills usage at 2x the provider's list price; the docs and the pricing page now say so.
+- Pricing docs said a 20% platform fee is applied on top of provider costs. Mergwell Cloud bills usage at 2x the provider's list price; the docs and the pricing page now say so.
 
 ### Changed
 - Internal helper calls (finding validation, feedback classification, blog SEO metadata) and the self-host default review model now use Claude Sonnet 5 ($2/$10) instead of Sonnet 4.6 ($3/$15). These short JSON calls run with thinking off, so Sonnet 5's adaptive-thinking default can't eat their small token budgets. Sonnet 5 and Fable 5.1 are also in the self-host catalog seed, the pricing page and the docs.
@@ -804,14 +804,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.125] - 2026-09-01
 
 ### Fixed
-- Merge-time indexing now applies the same rules as a full reindex: files over 100 KB and paths listed in `.octopusignore` no longer slip into the index when a merged pull request touches them. Until now, what Octopus knew about such files depended on which indexing path had run last.
+- Merge-time indexing now applies the same rules as a full reindex: files over 100 KB and paths listed in `.octopusignore` no longer slip into the index when a merged pull request touches them. Until now, what Mergwell knew about such files depended on which indexing path had run last.
 - CLI chat (`octopus repo chat` and the `octopus_ask` MCP tool) now gives the model the relevant past review comments alongside code and knowledge. Those results were already being retrieved but never reached the answer.
 - Repository file counts ("Files: indexed / total") no longer include directories, so the total matches the number of files actually in the repository.
 
 ## [1.0.124] - 2026-09-01
 
 ### Changed
-- The Octopus Cloud default review model is now Claude Opus 5 (same $5/$25 price as Opus 4.8, which stays available). Organizations and repositories with an explicit model pin are unaffected. Claude Sonnet 4.6 is retired from the catalog; anything that pointed at it now uses Claude Sonnet 5 ($2/$10).
+- The Mergwell Cloud default review model is now Claude Opus 5 (same $5/$25 price as Opus 4.8, which stays available). Organizations and repositories with an explicit model pin are unaffected. Claude Sonnet 4.6 is retired from the catalog; anything that pointed at it now uses Claude Sonnet 5 ($2/$10).
 
 ## [1.0.123] - 2026-09-01
 
@@ -828,14 +828,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.120] - 2026-08-21
 
 ### Added
-- A new page at octopus-review.ai/editor introduces the Octopus editor plugin for Cursor and Claude Code, with a plain-language walkthrough of how it reviews your code without leaving your editor.
+- A new page at octopus-review.ai/editor introduces the Mergwell editor plugin for Cursor and Claude Code, with a plain-language walkthrough of how it reviews your code without leaving your editor.
 
 ## [1.0.119] - 2026-08-20
 
 ### Changed
 - When a review is blocked because an organization is out of credits, the pull request comment now links straight to billing, so you can top up and resume reviews in one click.
 - New workspaces open on a single "connect your code" step instead of an empty dashboard, and the repositories page now has a connect button when it's empty.
-- If Octopus loses access to your GitHub repositories (for example when the app is uninstalled), the dashboard now shows a clear prompt to reconnect and resume reviews.
+- If Mergwell loses access to your GitHub repositories (for example when the app is uninstalled), the dashboard now shows a clear prompt to reconnect and resume reviews.
 
 ## [1.0.118] - 2026-08-14
 
@@ -916,7 +916,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.99] - 2026-08-06
 
 ### Fixed
-- Mentioning the reviewer now points to `@octopus-review`, which links to the Octopus bot on GitHub — a bare `@octopus` linked to an unrelated account. Existing `@octopus` mentions still trigger a review.
+- Mentioning the reviewer now points to `@octopus-review`, which links to the Mergwell bot on GitHub — a bare `@octopus` linked to an unrelated account. Existing `@octopus` mentions still trigger a review.
 
 ## [1.0.98] - 2026-08-05
 
@@ -990,7 +990,7 @@ _Self-hosting: create your GitHub App in one click._
 _Review public open-source PRs without granting write access._
 
 ### Added
-- New OSS bot-account review mode: a zero-permission GitHub Action notifies Octopus, which reviews the pull request server-side and posts as a shared bot account. Because that bot is a non-collaborator, GitHub's own permissions make it comment-only — the guarantee security-conscious maintainers ask for, with no write token running in CI. Opt in per repository with a consent file.
+- New OSS bot-account review mode: a zero-permission GitHub Action notifies Mergwell, which reviews the pull request server-side and posts as a shared bot account. Because that bot is a non-collaborator, GitHub's own permissions make it comment-only — the guarantee security-conscious maintainers ask for, with no write token running in CI. Opt in per repository with a consent file.
 
 ## [1.0.80] - 2026-07-29
 
@@ -1102,7 +1102,7 @@ _Versions 1.0.20–1.0.22 were tagged but not published (release-pipeline repair
 - Homepage title and meta reworked for AI code review positioning
 
 ### Security
-- Public Ask Octopus widget hardened against abuse and model disclosure (#405)
+- Public Ask Mergwell widget hardened against abuse and model disclosure (#405)
 
 ## [1.0.17] - 2026-06-03
 
@@ -1144,7 +1144,7 @@ _Versions 1.0.20–1.0.22 were tagged but not published (release-pipeline repair
 
 ### Fixed
 - GitLab clone failing with "could not read Username" because git smart-http rejects Bearer (#366)
-- Ask Octopus chat: cap response length and abort stream on connection close (#355)
+- Ask Mergwell chat: cap response length and abort stream on connection close (#355)
 - Skip credit check for community orgs to prevent cost errors (#343)
 - GitHub Action now rejects an invalid API token instead of silently falling back to community (#344)
 - Qdrant: retry transient network errors on upsert
@@ -1169,7 +1169,7 @@ _Versions 1.0.20–1.0.22 were tagged but not published (release-pipeline repair
 - Sanitize mermaid blocks in review body before posting to GitHub (#310)
 - Gate internal-cli routing behind `ENABLE_INTERNAL_CLI` flag
 - Match `.octopus-ignore` artifact directories by path segment instead of substring (#328)
-- Tighten Ask Octopus scope guards and stop message overflow (#332)
+- Tighten Ask Mergwell scope guards and stop message overflow (#332)
 - Compute resolved-finding count from outdated prior comments rather than the live set (#338)
 
 ### Changed
@@ -1255,7 +1255,7 @@ _Versions 1.0.20–1.0.22 were tagged but not published (release-pipeline repair
 - Improved re-review scoring and resolved findings tracking (#197)
 - Sanitize semicolons in Mermaid and skip diagrams for docs PRs (#196)
 - Reduce false positives in review engine prompt and validation (#188)
-- Correct domain and page URLs in Ask Octopus system prompt
+- Correct domain and page URLs in Ask Mergwell system prompt
 - Fallback to /files endpoint when GitHub returns 406 on large diffs
 
 ## [1.0.10] - 2026-04-06
@@ -1292,7 +1292,7 @@ _Versions 1.0.20–1.0.22 were tagged but not published (release-pipeline repair
 - Reduce false positives and improve review validation (#152)
 - Migrate confidence scoring from string to numeric 0-100 scale (#131)
 - Use Cloudflare geolocation headers instead of async IP lookup (#130)
-- Improve Ask Octopus chat mobile UX (#159)
+- Improve Ask Mergwell chat mobile UX (#159)
 
 ## [1.0.8] - 2026-04-02
 
@@ -1336,7 +1336,7 @@ _Versions 1.0.20–1.0.22 were tagged but not published (release-pipeline repair
 ### Added
 - Changelog docs page with timeline UI, colored section cards, and PR links (#93)
 - CODEOWNERS for automated review assignment (#94)
-- Octopus Changelog skill for automated CHANGELOG.md updates (#95)
+- Mergwell Changelog skill for automated CHANGELOG.md updates (#95)
 
 ### Fixed
 - Mobile navbar logo now navigates to home page (#96)
@@ -1349,7 +1349,7 @@ _Versions 1.0.20–1.0.22 were tagged but not published (release-pipeline repair
 - Audit logging system with admin UI and event observers (#82)
 - Organization types (Standard/Community/Friendly) and community program management (#83)
 - Review pipeline: cancel stuck reviews, local review API, GitHub Action endpoint, review simulator (#84)
-- Chat repo context, multi-language translation, sidebar rename to "Ask Octopus" (#85)
+- Chat repo context, multi-language translation, sidebar rename to "Ask Mergwell" (#85)
 - Billing: credit-low alerts, GitHub Marketplace webhook, usage page credit banner (#86)
 - Linear auth error handling with reconnect UX
 - CLI auto-org creation for new users
@@ -1376,7 +1376,7 @@ _Versions 1.0.20–1.0.22 were tagged but not published (release-pipeline repair
 ## [1.0.3] - 2026-03-26
 
 ### Added
-- Local agent infrastructure and Ask Octopus public AI chat (#60)
+- Local agent infrastructure and Ask Mergwell public AI chat (#60)
 - Email notification settings (#54)
 - Blog system with admin CRUD, public pages, and search (#59)
 - Brand guidelines page and Resources nav dropdown (#53)

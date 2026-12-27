@@ -8,7 +8,7 @@ import { PROVIDERS, buildProviderItems, defaultProvider } from "../lib/providers
 
 export type ProviderStepProps = {
   onNext: (patch: { provider: string; model?: string }) => void;
-  /** Cloud (Octopus hosted) vs a self-hosted instance; decided in the sign-in step. */
+  /** Cloud (Mergwell hosted) vs a self-hosted instance; decided in the sign-in step. */
   isCloud: boolean;
 };
 
@@ -22,7 +22,7 @@ type OrgModel = { provider: string; model: string; displayName: string | null; i
  * screen offers the org default (Enter) and a local override as the second
  * choice. Self-hosted users get the recommended provider/model pair first.
  * The full picker lists ready providers only; Ollama (local) is hidden on
- * Cloud because Cloud reviews run on Octopus servers.
+ * Cloud because Cloud reviews run on Mergwell servers.
  */
 export function ProviderStep({ onNext, isCloud }: ProviderStepProps) {
   const [showAll, setShowAll] = useState(false);

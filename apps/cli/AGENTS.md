@@ -2,7 +2,7 @@
 
 Scoped rules for this package. The root [AGENTS.md](../../AGENTS.md) still applies.
 
-This package is **the Octopus CLI** (`octp` binary). It replaces the previous npm-published `@octp/cli` — distributed natively via curl/irm, includes onboarding as a built-in TUI wizard.
+This package is **the Mergwell CLI** (`octp` binary). It replaces the previous npm-published `@octp/cli` — distributed natively via curl/irm, includes onboarding as a built-in TUI wizard.
 
 ## Stack constraints
 

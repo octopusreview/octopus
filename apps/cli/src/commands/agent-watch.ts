@@ -62,6 +62,6 @@ Usage:
 
 The watch-list maps a local directory to its git \`origin\` repo. \`octp agent
 serve\` registers those repos and answers code-search questions about them
-(from cloud "Ask Octopus") against your live local files.
+(from cloud "Ask Mergwell") against your live local files.
 `);
 }

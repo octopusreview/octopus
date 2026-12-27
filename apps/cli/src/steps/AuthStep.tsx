@@ -35,7 +35,7 @@ const buildPatch = buildHostingPatch;
 /**
  * Step 2 of the onboarding wizard.
  *
- *   choose-mode      → "Cloud (Octopus hosted)" vs "Self-hosted (enter URL)"
+ *   choose-mode      → "Cloud (Mergwell hosted)" vs "Self-hosted (enter URL)"
  *     ↓
  *   self-hosted-url  → text input for base URL (skipped on Cloud)
  *     ↓
@@ -197,11 +197,11 @@ export function AuthStep({ onNext }: AuthStepProps) {
   if (mode === "choose-mode") {
     return (
       <Box flexDirection="column">
-        <Text bold>Sign in to Octopus</Text>
+        <Text bold>Sign in to Mergwell</Text>
         <Text> </Text>
         <SelectInput
           items={[
-            { label: "Cloud (Octopus hosted) - octopus-review.ai", value: "hosted" },
+            { label: "Cloud (Mergwell hosted) - octopus-review.ai", value: "hosted" },
             { label: "Self-hosted - I run my own instance", value: "self-hosted" },
             { label: "Skip - I'll sign in later", value: "skip" },
           ]}
@@ -226,7 +226,7 @@ export function AuthStep({ onNext }: AuthStepProps) {
   if (mode === "self-hosted-url") {
     return (
       <Box flexDirection="column">
-        <Text bold>Self-hosted Octopus base URL</Text>
+        <Text bold>Self-hosted Mergwell base URL</Text>
         <Text dimColor>Example: https://octopus.internal.acme.com</Text>
         <Text> </Text>
         <Text>URL: </Text>

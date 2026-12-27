@@ -82,7 +82,7 @@ export async function loginCommand(argv: string[]): Promise<number> {
 }
 
 function printHelp(): void {
-  console.log(`octp login — authenticate with Octopus
+  console.log(`octp login — authenticate with Mergwell
 
 Usage:
   octp login                     Browser device-flow sign-in
@@ -91,7 +91,7 @@ Usage:
 Flags:
   --token <oct_...>              API token; skips the browser
                                  (exposes the token via process args (ps) and shell history; for CI prefer 'octp setup-token')
-  --api-url <url>                Server base URL (default: Cloud (Octopus hosted), or your saved server)
+  --api-url <url>                Server base URL (default: Cloud (Mergwell hosted), or your saved server)
   --insecure                     Allow sending the token over cleartext HTTP (not recommended)
   --no-open                      Print the approval URL without opening a browser
   --help, -h                     This help

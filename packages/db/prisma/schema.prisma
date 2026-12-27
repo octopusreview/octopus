@@ -134,7 +134,7 @@ model Organization {
   openrouterApiKey     String?
   alibabaApiKey        String?
   // Custom Ollama base URL — overrides OLLAMA_SERVER_URL env when set. Used
-  // for self-hosted Octopus instances pointing at a non-default Ollama host
+  // for self-hosted Mergwell instances pointing at a non-default Ollama host
   // (a different container, a different machine on the LAN, etc.).
   ollamaBaseUrl        String?
   // ACPX gateway — base URL + bearer token. SSRF-validated via
@@ -167,7 +167,7 @@ model Organization {
   // Live telemetry (real-time presence + activity). Opt-in, paid-only.
   // liveTelemetryEnabled: org owner surfaces members'/agents' live presence +
   // activity to the org's own admins. allowVendorMemberVisibility: a SEPARATE
-  // opt-in letting Octopus staff see member-level detail in the vendor console
+  // opt-in letting Mergwell staff see member-level detail in the vendor console
   // (otherwise that console sees org-level aggregates only).
   liveTelemetryEnabled        Boolean  @default(false)
   allowVendorMemberVisibility Boolean  @default(false)
@@ -1619,9 +1619,9 @@ model EmailTemplate {
   slug        String   @unique // e.g. "welcome", "credit-low", "review-completed"
   name        String   // Display name: "Welcome Email"
   category    String   @default("transactional") // "transactional" or "marketing"
-  fromName    String   @default("Octopus") // Sender display name
+  fromName    String   @default("Mergwell") // Sender display name
   fromEmail   String   @default("notifications@rs.octopus-review.ai") // Sender email
-  subject     String   // Subject with variables: "Welcome to Octopus, {{firstName}}!"
+  subject     String   // Subject with variables: "Welcome to Mergwell, {{firstName}}!"
   body        String   // Body text with variables and markdown-like formatting
   buttonText     String?  // Optional CTA button text
   buttonUrl      String?  // Optional CTA button URL (supports variables)

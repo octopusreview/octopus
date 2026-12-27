@@ -1,4 +1,4 @@
-# Octopus CLI installer (Windows / PowerShell).
+# Mergwell CLI installer (Windows / PowerShell).
 #
 # Usage:
 #   irm https://raw.githubusercontent.com/octopusreview/octopus/master/apps/cli/install/install.ps1 | iex

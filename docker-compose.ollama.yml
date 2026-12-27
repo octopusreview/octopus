@@ -1,4 +1,4 @@
-# Optional Ollama overlay — run Octopus fully local (review LLM + embeddings)
+# Optional Ollama overlay — run Mergwell fully local (review LLM + embeddings)
 # with no cloud API keys. Compose it ON TOP of the base file:
 #
 #   docker compose -f docker-compose.yml -f docker-compose.ollama.yml up -d

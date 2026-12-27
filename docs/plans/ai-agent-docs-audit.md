@@ -10,14 +10,14 @@ Checked 20 September 2026. Scope: the Claude install instructions, native CLI sk
 | Two different public plugins were conflated | Legacy `octopusreview/claude-plugin` installs as `octopus@octopus` but calls the old `octopus` executable; current `octopusreview/octopus-plugin` supplies an MCP server | Link the current source, explain the legacy command, separate MCP setup from native CLI prerequisites |
 | Token configuration and connection verification were missing | Current plugin install reports an unset `api_token` and instructs `/plugin configure octopus-review@octopus-review` | Add sensitive configuration, restart, `/mcp`, and `octopus_status` steps; installation is not a completed review |
 | `octp skills install --claude/--codex` and default both-agent installation were false | Published native octp 0.6.0 rejects those flags; named installation writes `.claude/commands/<name>.md` | Correct CLI and indexed-help instructions; add a separate reusable `SKILL.md` for agent skill directories |
-| Existing workflow downloads were not portable Codex skills | They use Claude command metadata and lack a skill `name` | Preserve their existing behavior and clearly distinguish the new shared Octopus skill |
+| Existing workflow downloads were not portable Codex skills | They use Claude command metadata and lack a skill `name` | Preserve their existing behavior and clearly distinguish the new shared Mergwell skill |
 | Other agents had no discoverable setup path | Official tool docs support skill files and command execution | Add Codex, OpenCode, Hermes Agent, OpenClaw and Cursor, with paths, activation, trust requirements and official links |
 | Forgejo full PR URLs were implicitly included in generic CLI URL advice | Native CLI 0.6.0 accepts GitHub, GitLab, and Bitbucket URL patterns, not Forgejo `/pulls/` URLs | Use the PR number from the connected checkout for Forgejo |
 | Review request success could be mistaken for completion | CLI and MCP PR commands queue server work | Direct users to Review Logs and final PR comments; distinguish local JSON results |
 | Marketing claimed an unverified Cursor marketplace installation | A repository manifest does not establish marketplace publication | Offer verified CLI/skill setup and link the separately checked Claude plugin guide |
 | Footer attributed the product to Claude alone | Shared landing footer contained the badge | Remove it and add the requested GitHub star/support banner |
 
-Changed content surfaces: Claude docs, AI coding agents guide, native CLI docs, skills overview, getting started, desktop/mobile docs navigation, breadcrumb, sitemap, editor landing page, landing navigation, shared footer, Ask Octopus prompt and indexed documentation, `llms.txt`, and the shared downloadable skill. `llms-full.txt` derives from indexed documentation automatically.
+Changed content surfaces: Claude docs, AI coding agents guide, native CLI docs, skills overview, getting started, desktop/mobile docs navigation, breadcrumb, sitemap, editor landing page, landing navigation, shared footer, Ask Mergwell prompt and indexed documentation, `llms.txt`, and the shared downloadable skill. `llms-full.txt` derives from indexed documentation automatically.
 
 ## Verification and limits
 
@@ -32,7 +32,7 @@ Changed content surfaces: Claude docs, AI coding agents guide, native CLI docs, 
 ## Primary sources
 
 - [Claude plugin discovery and marketplaces](https://code.claude.com/docs/en/discover-plugins)
-- [Current Octopus plugin](https://github.com/octopusreview/octopus-plugin), inspected at `75ff863`
+- [Current Mergwell plugin](https://github.com/octopusreview/octopus-plugin), inspected at `75ff863`
 - [Legacy plugin](https://github.com/octopusreview/claude-plugin)
 - [Native CLI release](https://github.com/octopusreview/octopus/releases/tag/octp-v0.6.0)
 - [Codex skills](https://learn.chatgpt.com/docs/build-skills) and [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)

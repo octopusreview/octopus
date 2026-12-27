@@ -5,7 +5,7 @@
 **Initial draft:** June 2026
 **Review cadence:** Quarterly by the maintainers listed in [MAINTAINERS.md](../../MAINTAINERS.md)
 
-Octopus is not SOC 2 certified. This document is an honest self-assessment against the SOC 2 Type II Common Criteria, intended to help enterprise prospects evaluate which controls are in place today versus on the roadmap.
+Mergwell is not SOC 2 certified. This document is an honest self-assessment against the SOC 2 Type II Common Criteria, intended to help enterprise prospects evaluate which controls are in place today versus on the roadmap.
 
 We will not claim "SOC 2 compliant" or "SOC 2 in progress" externally until we have engaged an auditor and started gap remediation. This document is the raw internal view.
 
@@ -16,7 +16,7 @@ Each control is rated:
 - ✅ **In place** — implemented and demonstrably operating
 - 🟡 **Partial** — implemented but missing audit trail, evidence, or coverage
 - ❌ **Not yet** — not implemented; on the roadmap
-- N/A — not applicable to Octopus's scope
+- N/A — not applicable to Mergwell's scope
 
 Evidence column points to the code, doc, or operational artefact that backs the claim.
 
@@ -60,7 +60,7 @@ Evidence column points to the code, doc, or operational artefact that backs the 
 |---|---|---|---|
 | CC5.1 | Control activities for technology | ✅ | CI (lint, typecheck, build, security review) gates every PR |
 | CC5.2 | Policies and procedures | 🟡 | Most processes are documented but not formal "policies" |
-| CC5.3 | Policies enforced | ✅ | Octopus reviewer + CI block non-compliant PRs |
+| CC5.3 | Policies enforced | ✅ | Mergwell reviewer + CI block non-compliant PRs |
 
 ## CC6 — Logical and Physical Access Controls
 
@@ -73,7 +73,7 @@ Evidence column points to the code, doc, or operational artefact that backs the 
 | CC6.5 | Secure data transmission | ✅ | TLS 1.2+ everywhere |
 | CC6.6 | Vulnerability management | 🟡 | Dependabot + CodeQL + automated security review on PRs; no scheduled pen tests |
 | CC6.7 | Restrict data transmission to trusted parties | ✅ | Sub-processor list enumerates all egress points |
-| CC6.8 | Prevent unauthorised software | ✅ | Self-hosters control their own; hosted Octopus runs only the published image |
+| CC6.8 | Prevent unauthorised software | ✅ | Self-hosters control their own; hosted Mergwell runs only the published image |
 
 ## CC7 — System Operations
 
@@ -89,7 +89,7 @@ Evidence column points to the code, doc, or operational artefact that backs the 
 
 | # | Control | Status | Evidence |
 |---|---|---|---|
-| CC8.1 | Changes follow defined process | ✅ | All changes via PR with required CI and Octopus 4+/5 gates; see [PR review policy](../../GOVERNANCE.md#pr-review) |
+| CC8.1 | Changes follow defined process | ✅ | All changes via PR with required CI and Mergwell 4+/5 gates; see [PR review policy](../../GOVERNANCE.md#pr-review) |
 | CC8.2 | Changes tested before deployment | ✅ | CI (lint + typecheck + build + tests + security review) blocks merge on failure |
 | CC8.3 | Emergency change process | 🟡 | Hot-fix path exists but undocumented |
 
@@ -116,7 +116,7 @@ Expected duration: 12-18 months from prioritised execution.
 
 ## How customers should use this document
 
-This is an **internal honest assessment**, not a marketing artefact. If you are evaluating Octopus for an enterprise deployment:
+This is an **internal honest assessment**, not a marketing artefact. If you are evaluating Mergwell for an enterprise deployment:
 
 - Use this as the input to your vendor risk assessment
 - Specific controls you need certified can be added to a paid engagement scope

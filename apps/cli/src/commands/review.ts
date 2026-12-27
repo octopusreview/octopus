@@ -12,7 +12,7 @@ import { sanitizeTerminal } from "../lib/output.js";
  * `octp review` — pre-PR review of local changes.
  *
  * Computes a diff of your working tree (or staged-only, or since-ref),
- * resolves the current git remote to a registered Octopus repository,
+ * resolves the current git remote to a registered Mergwell repository,
  * and posts the diff to the existing /api/cli/repos/<id>/local-review
  * endpoint — the same one the canonical review pipeline uses. The
  * server runs the diff through `generateLocalReview` which includes
@@ -133,7 +133,7 @@ export async function reviewCommand(argv: string[]): Promise<number> {
     return 0;
   }
 
-  // Try to resolve the git remote → Octopus repo id. If the repo is
+  // Try to resolve the git remote → Mergwell repo id. If the repo is
   // registered, we use the context-aware path. If not, offer to index
   // the working tree locally (CLI uploads files; server embeds + stores
   // in qdrant) so the next review — and this one — gets codebase context
@@ -203,7 +203,7 @@ export async function reviewCommand(argv: string[]): Promise<number> {
       // surfaces the caveat in the output banner).
     } else {
       console.error(
-        `Could not check whether this repo is connected to Octopus ` +
+        `Could not check whether this repo is connected to Mergwell ` +
           `(HTTP ${resolveRes.status}: ${resolveRes.error}). ` +
           `Falling back to bare mode — review quality will be lower than usual.`,
       );
@@ -367,8 +367,8 @@ async function decideIndex(opts: {
   const hostHint = local ? ` (local server — ${opts.baseUrl})` : "";
 
   process.stderr.write(
-    "\nThis repo isn't indexed in Octopus yet.\n" +
-      `Index it now for context-aware reviews? Files are uploaded to your Octopus server${hostHint}.\n` +
+    "\nThis repo isn't indexed in Mergwell yet.\n" +
+      `Index it now for context-aware reviews? Files are uploaded to your Mergwell server${hostHint}.\n` +
       `  ${yesLabel} yes   ${noLabel} no, just review the diff in bare mode   (default: ${def})\n> `,
   );
   const rl = createInterface({ input: process.stdin, output: process.stderr });
@@ -577,7 +577,7 @@ type RenderedData = ReviewResponse & { truncated?: boolean };
 function renderHuman(data: RenderedData, repoFullName: string): void {
   const { findings, model, usage } = data;
   console.log(
-    `${COLOR.bold}🐙 octp review${COLOR.reset}  ${COLOR.dim}${sanitizeTerminal(repoFullName)} · ${sanitizeTerminal(model)} · ${usage.inputTokens}→${usage.outputTokens} tokens${COLOR.reset}`,
+    `${COLOR.bold}octp review${COLOR.reset}  ${COLOR.dim}${sanitizeTerminal(repoFullName)} · ${sanitizeTerminal(model)} · ${usage.inputTokens}→${usage.outputTokens} tokens${COLOR.reset}`,
   );
   if (data.bareMode) {
     console.log(
@@ -677,11 +677,11 @@ Flags:
   --help, -h                         This help
 
 Notes:
-  • If the repo is connected to Octopus (Settings → Integrations), reviews
+  • If the repo is connected to Mergwell (Settings → Integrations), reviews
     use the canonical pipeline with codebase context, finding capping, and
     your repo's reviewConfig — same as cloud PR reviews.
   • If the repo isn't connected, you'll be prompted to index the working
-    tree (files are uploaded to your Octopus server). The bare-Enter
+    tree (files are uploaded to your Mergwell server). The bare-Enter
     default is "yes" for local servers (localhost / private LAN) and
     "no" for public hosts. Once indexed, subsequent reviews use the
     same context-aware path as cloud reviews.

@@ -46,7 +46,7 @@ export async function resolveOrganization(creds: Credentials, explicit?: string,
   const choice = chooseOrganization(response.organizations, explicit, repo, requireRepositoryMatch);
   if (!choice) return {
     ok: false, state: "organization_required", organizations: response.organizations.map(({ id, slug, name }) => ({ id, slug, name })),
-    message: explicit ? "The requested organisation is not available to this user. Select an available --org slug." : response.organizations.length ? "Select an organisation with --org <slug>, then retry. No work has started." : "No organisations are available. Create or join one in Octopus, then retry.",
+    message: explicit ? "The requested organisation is not available to this user. Select an available --org slug." : response.organizations.length ? "Select an organisation with --org <slug>, then retry. No work has started." : "No organisations are available. Create or join one in Mergwell, then retry.",
   };
   const scoped = await postJson<{ token: string; organization: { id: string; slug: string; name: string } }>(`${creds.baseUrl}/api/cli/organizations`, { organization: choice.id }, creds.token, { timeoutMs: 15_000 });
   if (!scoped.ok) return { ok: false, state: scoped.status === 401 ? "authentication_required" : "failed", message: `Could not select organisation: ${scoped.error}` };

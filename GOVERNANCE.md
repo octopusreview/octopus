@@ -1,6 +1,6 @@
 # Governance
 
-Octopus is an open-source project with a small group of maintainers and a wider contributor community. This document describes how decisions get made, who has authority over what, and how anyone can earn more influence over the project's direction.
+Mergwell is an open-source project with a small group of maintainers and a wider contributor community. This document describes how decisions get made, who has authority over what, and how anyone can earn more influence over the project's direction.
 
 ## Roles
 
@@ -32,7 +32,7 @@ The lead maintainer (currently [@cemoso](https://github.com/cemoso)) has final s
 
 The [CODEOWNERS](.github/CODEOWNERS) identify maintainers for review routing. Human or administrator approval is not a prerequisite for merging. Maintainers can still request review or open an RFC for architectural or breaking changes (see below).
 
-The Octopus reviewer bot reviews every PR. Its **4+/5 quality rating** and all required CI checks must pass before merging. Findings tagged 🔴 Critical must be addressed before merge.
+The Mergwell reviewer bot reviews every PR. Its **4+/5 quality rating** and all required CI checks must pass before merging. Findings tagged 🔴 Critical must be addressed before merge.
 
 ### Roadmap changes
 

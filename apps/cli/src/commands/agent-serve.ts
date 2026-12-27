@@ -9,11 +9,11 @@ import { runCodeSearch } from "../lib/code-search.js";
 /**
  * `octp agent serve` — register this machine as a local agent for the
  * authenticated organisation and run a polling loop that claims LLM
- * tasks dispatched by cloud Octopus, runs them against local Ollama,
+ * tasks dispatched by cloud Mergwell, runs them against local Ollama,
  * and posts the results back.
  *
  * Why: lets a developer host their org's review-LLM workload on their
- * own laptop. Cloud Octopus can use models the user has Ollama-pulled
+ * own laptop. Cloud Mergwell can use models the user has Ollama-pulled
  * locally without paying any API cost.
  *
  * Lifecycle:

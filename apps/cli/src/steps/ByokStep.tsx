@@ -56,7 +56,7 @@ export function ByokStep({ provider, onNext }: ByokStepProps) {
         <SelectInput
           items={[
             { label: "I want to enter an API key", value: "enter" },
-            { label: "Skip - review with Octopus credits", value: "skip" },
+            { label: "Skip - review with Mergwell credits", value: "skip" },
           ]}
           onSelect={(item) => {
             if (item.value === "enter") setMode("entering");
@@ -108,7 +108,7 @@ export function ByokStep({ provider, onNext }: ByokStepProps) {
         />
         {error ? <Text color="red">{error}</Text> : null}
         <Text> </Text>
-        <Text dimColor>Enter to save · Esc to skip (review with Octopus credits)</Text>
+        <Text dimColor>Enter to save · Esc to skip (review with Mergwell credits)</Text>
       </Box>
     );
   }

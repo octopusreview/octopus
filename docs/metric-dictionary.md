@@ -11,7 +11,7 @@ One entry per metric for the organisation-level onboarding and payment funnel (#
 
 These apply to every entry, so the entries don't repeat them. Examples use invented organisations (Kestrel Labs, Fernhill Software) and made-up numbers.
 
-1. **Unit:** the organisation, not the user, repository or review. *Example: Lena signs up and Octopus creates Kestrel Labs for her; her colleague Tom later joins Kestrel Labs by invitation. That's one organisation in the cohort, not two.*
+1. **Unit:** the organisation, not the user, repository or review. *Example: Lena signs up and Mergwell creates Kestrel Labs for her; her colleague Tom later joins Kestrel Labs by invitation. That's one organisation in the cohort, not two.*
 2. **Cohort start:** organisation creation (`created_at`).
 3. **Time:** UTC throughout. Weeks start on Monday.
 4. **Cutoff:** every result names its cutoff, and the cutoff is exclusive. Documented results use a fixed cutoff; weekly saved queries use the most recent Monday 00:00 UTC. *Example: with a cutoff of 26 Oct 00:00 UTC, Kestrel Labs, created 25 Oct 23:59, counts; Fernhill Software, created 26 Oct 00:00, doesn't.*
@@ -95,7 +95,7 @@ The number of new customer organisations each week; used as a guardrail, and as 
 
 ## Repository connected, and within 7 days
 
-The first setup step: whether, and how fast, a new organisation brings a repository into Octopus.
+The first setup step: whether, and how fast, a new organisation brings a repository into Mergwell.
 
 | Field | Content |
 | --- | --- |
@@ -107,7 +107,7 @@ The first setup step: whether, and how fast, a new organisation brings a reposit
 | Also reported | Repository connected at any time before the cutoff (a count, no window) |
 | Time fields | `organizations_v1.created_at`; `repositories_v1.connected_at` (earliest at or after creation) |
 | Exclusions | As in "Eligible organisation" |
-| Unknown and limits | `connected_at` is when the repository was imported into Octopus, not when the provider (GitHub, GitLab) was connected. A repository removed from the database takes its connection time with it. Repositories can be imported in bulk when a provider is connected, and automatic discovery can add more later. So this means the organisation has a repository in Octopus, not that a person chose that repository. No field tells these apart. |
+| Unknown and limits | `connected_at` is when the repository was imported into Mergwell, not when the provider (GitHub, GitLab) was connected. A repository removed from the database takes its connection time with it. Repositories can be imported in bulk when a provider is connected, and automatic discovery can add more later. So this means the organisation has a repository in Mergwell, not that a person chose that repository. No field tells these apart. |
 | Coverage | All retained history |
 | Reference | `scripts/analytics/posthog/repo_connected_7d.sql`; `repositories` step in `funnel.sql` |
 
@@ -155,7 +155,7 @@ The closest thing to activation we can measure today: an organisation's first re
 | Numerator | Of those, organisations whose earliest recorded publication is before creation + 14 days |
 | Time fields | `organizations_v1.created_at`; `review_milestones_v1.first_publication_recorded_at` (earliest across the organisation's PRs, at or after creation) |
 | Exclusions | As in "Eligible organisation" |
-| Why it's a proxy | The marker is set only after the review is posted successfully. It also covers pull requests with nothing to review (Octopus posts a short coverage report, with no review by the model); skipped reviews don't set it. A posted review can occasionally lack it, if a later step in the same run fails. Publishing doesn't prove anyone read the review. |
+| Why it's a proxy | The marker is set only after the review is posted successfully. It also covers pull requests with nothing to review (Mergwell posts a short coverage report, with no review by the model); skipped reviews don't set it. A posted review can occasionally lack it, if a later step in the same run fails. Publishing doesn't prove anyone read the review. |
 | Unknown and limits | The marker exists only from 21 Sep 2026, so earlier cohorts can't be measured. A deleted PR takes its marker with it. |
 | Coverage | Cohorts from 21 Sep 2026 |
 | Window | 14 days (decided 23 Oct). The provisional dashboard uses 7 days, so its number differs; there's no reference query for 7 days. |
@@ -163,7 +163,7 @@ The closest thing to activation we can measure today: an organisation's first re
 
 **Awkward cases**
 
-- **Empty review.** Counts as a publication observed, though it wouldn't count as activation. *Example (invented organisation): Kestrel Labs opens a PR with no changes to review. Octopus posts a coverage report saying there was nothing to review: publication observed yes, activation no.*
+- **Empty review.** Counts as a publication observed, though it wouldn't count as activation. *Example (invented organisation): Kestrel Labs opens a PR with no changes to review. Mergwell posts a coverage report saying there was nothing to review: publication observed yes, activation no.*
 - **Posting failed.** Doesn't count until a later try posts successfully, because the marker is set only after posting. *Example: posting Kestrel Labs's first review to GitHub fails at 10:01, and a retry posts it at 10:20. Publication observed at 10:20.*
 - **Created before 21 Sep.** Left out of the rate, because its early reviews weren't recorded. *Example (invented organisation): Fernhill Software is created 15 Sep and gets its first review on 18 Sep. That review left no marker, so whether it published is unknown, not "no".*
 - **Published in week 3.** Not within 14 days, but published overall. *Example: Kestrel Labs, created 1 Oct, gets its first review on 17 Oct: day 16.*
@@ -242,7 +242,7 @@ A breakdown, not a rate: which code host an organisation connects first. Used to
 
 ## Activation
 
-The first time Octopus successfully publishes a real review on one of an organisation's pull requests. It can't be measured yet. Until then, "Publication observed" is the closest proxy and is never reported as activation.
+The first time Mergwell successfully publishes a real review on one of an organisation's pull requests. It can't be measured yet. Until then, "Publication observed" is the closest proxy and is never reported as activation.
 
 | Field | Content |
 | --- | --- |
@@ -263,7 +263,7 @@ The first time Octopus successfully publishes a real review on one of an organis
 
 - **No findings.** Counts, because the review was complete. *Example: Kestrel Labs gets a full review that finds no problems: activated.*
 - **Empty, skipped, failed or cancelled.** Doesn't count. *Example: Kestrel Labs opens a PR with no changes to review: not activated.*
-- **Partial review.** Doesn't count; reported separately. *Example: Octopus reviews only part of a large PR: not activated, and counted in the partial share.*
+- **Partial review.** Doesn't count; reported separately. *Example: Mergwell reviews only part of a large PR: not activated, and counted in the partial share.*
 - **Retry.** The date is when a review is first published. *Example: Kestrel Labs's first try fails on 2 Oct and the retry publishes on 3 Oct: activated on 3 Oct.*
 - **Re-review.** Later reviews are activity, not a new activation. *Example: Kestrel Labs is reviewed on 2 Oct and again on 5 Oct: the activation date stays 2 Oct.*
 - **Admin retry.** Can activate an organisation, because the review really was published. *Example: an admin retries Kestrel Labs's failed review, and it publishes on 4 Oct: activated on 4 Oct.*
@@ -279,21 +279,21 @@ Listed so the dictionary shows what's coming and what each one waits for. Each g
 | --- | --- | --- |
 | Provider connected (GitHub, GitLab, Bitbucket or Forgejo) | Waiting | A tracking event (#925). Not recorded today. Repository connected is close, because connecting a provider usually imports repositories straight away, but it's not the same. |
 | Repository enabled for automatic reviews | Waiting | A tracking event (#925). Only the current setting is visible today, with no date. New repositories are usually switched on when imported, so today this is close to repository connected. |
-| Review requested (first pull request received) | Waiting | Agreement to use a stand-in, or a tracking event (#925). Stand-in available now: when Octopus first stored a pull request for the organisation (`first_pr_recorded_at`). |
+| Review requested (first pull request received) | Waiting | Agreement to use a stand-in, or a tracking event (#925). Stand-in available now: when Mergwell first stored a pull request for the organisation (`first_pr_recorded_at`). |
 | First successful index | Waiting | #939's script on production, which adds the first index date to the repositories view. Recorded from 15 Oct; empty means "not recorded", never "never indexed". |
 | Sign-up method | Waiting | #948's review and merge, its script on production, then the view added in PostHog |
 | Creation provenance, including a creator's first organisation | Waiting | The creation provenance view PR. Recorded from #938's release (merged 16 Oct, live by 20 Oct; exact date to confirm). |
 | Activation v1 (first substantive published review), with the shares of partial, uncertain and unresolved | Waiting | Confirmation that #940's table exists on production, then the review outcome view PR. Definition in the entry above. |
 | Cancellations | Waiting | The cancellation PR, its release and migration, then the review outcome view |
 | External review activity by source | Waiting | #952's release and migration, then its view PR |
-| Review viewed | Target | A tracking event (#925), only where a view can really be measured, such as a page in the Octopus app. Reviews read on GitHub, GitLab or Bitbucket can't be seen, so they count as "unknown", never as "not viewed". *Example: a Kestrel Labs developer reads its review on GitHub. Octopus can't see this, so the view is unknown.* |
+| Review viewed | Target | A tracking event (#925), only where a view can really be measured, such as a page in the Mergwell app. Reviews read on GitHub, GitLab or Bitbucket can't be seen, so they count as "unknown", never as "not viewed". *Example: a Kestrel Labs developer reads its review on GitHub. Mergwell can't see this, so the view is unknown.* |
 | Activated to paid within 30 days | Target | Activation v1, plus 30 days of observation after it. **Definition:** of the organisations activated, the share whose first payment comes within 30 days after activation. Only organisations with no earlier payment and a full 30 days observed; organisations that paid first are a separate group. *Example: Kestrel Labs is activated on 3 Oct and pays on 20 Oct, 17 days later: paid within 30 days. Example: an organisation activated on 25 Oct has had only 15 days by 9 Nov, so it's left out until its 30 days are over.* |
 | Paid retention | Target | Activation v1 and enough paying organisations to measure. **Definition:** for each complete 7-day period after the first payment, the paying organisations with a substantive published review in that period, divided by the paying organisations old enough to reach it. Week 1 is the first 7 days after the first payment. Re-reviews count as activity, not as new activations. *Example: Kestrel Labs first pays on 1 Oct, so its week 2 is 8 to 14 Oct; a real review on 9 Oct makes it active in week 2. Example: if 10 paying organisations have reached week 2 and 6 are active, week 2 retention is 6 / 10 = 60%.* |
 | Acquisition channel | Target | A product decision: map campaign links to channels, or record where visitors come from. Until then, "unknown". |
 
 ## Tracking plan (draft)
 
-The events Octopus will send to PostHog once #925 is built. Nothing is sent yet. The rules below apply to every event; the event list is the one in `docs/product-analytics.md`, unchanged.
+The events Mergwell will send to PostHog once #925 is built. Nothing is sent yet. The rules below apply to every event; the event list is the one in `docs/product-analytics.md`, unchanged.
 
 | Rule | Applies to every event |
 | --- | --- |
@@ -316,7 +316,7 @@ Every event also carries `product` (octopus), `environment`, `schema_version`, `
 | `provider_connection_completed` / `provider_connection_failed` | Server, with the final result | Provider, attempt ID, failure category |
 | `repository_enabled` | Server, after the enablement is saved | Repository ID, provider |
 | `repository_index_completed` / `repository_index_failed` | Server, with the final result | Repository ID, attempt ID, failure category |
-| `review_requested` | Server, when a request reaches Octopus and its organisation is known, before the admission checks; one record per request, accepted or refused | PR and repository IDs, attempt ID when accepted, provider, admission (accepted or refused), refusal reason, entry path (PR event, mention or CLI); user ID only for CLI requests |
+| `review_requested` | Server, when a request reaches Mergwell and its organisation is known, before the admission checks; one record per request, accepted or refused | PR and repository IDs, attempt ID when accepted, provider, admission (accepted or refused), refusal reason, entry path (PR event, mention or CLI); user ID only for CLI requests |
 | `review_published` | Optional, later: server, after the review is published; a published outcome never changes | PR, repository and attempt IDs, kind |
 | `review_viewed` | Only where a view can really be measured | PR or repository ID, surface; never claims views on GitHub, GitLab or Bitbucket |
 | `checkout_started` | Browser, when a user explicitly starts checkout | Attempt ID; never counted as a payment |

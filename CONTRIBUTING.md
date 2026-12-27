@@ -1,6 +1,6 @@
-# Contributing to Octopus
+# Contributing to Mergwell
 
-Thank you for your interest in contributing to Octopus! We welcome contributions from the community.
+Thank you for your interest in contributing to Mergwell! We welcome contributions from the community.
 
 ## Getting Started
 
@@ -23,7 +23,7 @@ Thank you for your interest in contributing to Octopus! We welcome contributions
 
 ## Picking up roadmap work
 
-The [ROADMAP.md](ROADMAP.md) **Up Next** section and the [Octopus Roadmap Project board](https://github.com/orgs/octopusreview/projects) list work that's committed but unclaimed.
+The [ROADMAP.md](ROADMAP.md) **Up Next** section and the [Mergwell Roadmap Project board](https://github.com/orgs/octopusreview/projects) list work that's committed but unclaimed.
 
 1. Find an **Up Next** item you'd like to take
 2. Comment on its tracking issue to claim it, so nobody duplicates effort

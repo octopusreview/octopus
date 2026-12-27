@@ -145,7 +145,7 @@ export async function POST(request: NextRequest) {
     }
 
     const commentBody = (objectAttrs?.note as string) ?? "";
-    const mentionsOctopus = /@octopus(?:review|-review)?\b/i.test(commentBody);
+    const mentionsOctopus = /@(?:octopus(?:review|-review)?|mergwell)\b/i.test(commentBody);
     if (!mentionsOctopus) {
       return NextResponse.json({ ok: true });
     }

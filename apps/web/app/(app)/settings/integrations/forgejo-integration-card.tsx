@@ -152,7 +152,7 @@ export function ForgejoIntegrationCard({ data, canManage, selfHosted, appUrl }: 
               {connector && <p className="text-muted-foreground text-sm">Forgejo sends this webhook outward to Mergwell. The connector has no webhook port.</p>}
               <div className="space-y-1.5"><Label htmlFor="forgejo-webhook-url">Target URL</Label><Input id="forgejo-webhook-url" value={webhookUrl} readOnly onFocus={(event) => event.target.select()} /></div>
               <div className="space-y-1.5"><Label htmlFor="forgejo-webhook-secret">Webhook secret</Label><Input id="forgejo-webhook-secret" value={data.webhookSecret} readOnly onFocus={(event) => event.target.select()} /></div>
-              <p className="text-muted-foreground text-xs">Open or update a pull request, or comment <code>@octopus</code> or <code>/octopus</code> to request a review.</p>
+              <p className="text-muted-foreground text-xs">Open or update a pull request, or comment <code>@mergwell</code> or <code>/mergwell</code> to request a review.</p>
             </div>}
             {data && <div className="flex flex-wrap gap-2">
               <Button variant="outline" disabled={pending || !ready} onClick={() => run(syncForgejo, "Repositories synced.")}>Sync repositories</Button>

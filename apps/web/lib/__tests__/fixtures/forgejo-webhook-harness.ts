@@ -165,11 +165,11 @@ deliveries.clear(); reviewedHead = sha;
 await deliver({ ...ready, changes: { title: { from: "ordinary title" } } });
 assert.equal(reviews.length, 1, "title edits must not repeat a reviewed head");
 reviewedHead = null;
-for (const body of ["@octopusreview", "@octopus-review", "email@octopus", "@octopus-other", "/octopus-other", "/octopus_extra", "/octopus/path", "@octopus.example"]) {
+for (const body of ["@octopusreview", "@octopus-review", "email@octopus", "@octopus-other", "/octopus-other", "/octopus_extra", "/octopus/path", "@octopus.example", "@mergwell-other", "/mergwell/path"]) {
   deliveries.clear(); reviews = []; comment.comment.body = body;
   await deliver(comment, { event: "issue_comment" }); assert.equal(reviews.length, 0, body);
 }
-for (const body of ["@octopus", "please @octopus review", "/octopus review", "@octopus, please review"]) {
+for (const body of ["@octopus", "please @octopus review", "/octopus review", "@octopus, please review", "@mergwell", "please @mergwell review", "/mergwell review"]) {
   deliveries.clear(); reviews = []; comment.comment.body = body;
   await deliver(comment, { event: "issue_comment" }); assert.equal(reviews.length, 1, body);
 }

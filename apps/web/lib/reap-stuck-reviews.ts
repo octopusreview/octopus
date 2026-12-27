@@ -19,7 +19,7 @@ const REQUEUE_MAX_AGE_MS =
   (Number(process.env.OCTOPUS_REAP_REQUEUE_MAX_AGE_HOURS) || 6) * 60 * 60 * 1000;
 
 export const REAP_FAILED_MESSAGE =
-  "Review interrupted by a server restart or timeout. Push a new commit or comment @octopus to retry.";
+  "Review interrupted by a server restart or timeout. Push a new commit or comment @mergwell to retry.";
 
 export async function reapStuckReviews(
   now: Date = new Date(),

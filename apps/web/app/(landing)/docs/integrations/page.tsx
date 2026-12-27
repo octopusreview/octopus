@@ -309,7 +309,7 @@ docker run -d --name octopus-forgejo-connector \
                 <li>Use <strong className="text-white">POST</strong> and <code>application/json</code>.</li>
                 <li>Under <strong className="text-white">Trigger on</strong>, choose <strong className="text-white">Custom events…</strong>.</li>
                 <li>Under <strong className="text-white">Pull request events</strong>, select <strong className="text-white">Modification</strong> and <strong className="text-white">Synchronized</strong> to review new pull requests and pushed commits.</li>
-                <li>In that same group, select <strong className="text-white">Comments</strong> for <code>@octopus</code> or <code>/octopus</code> PR commands. Keep <strong className="text-white">Active</strong> checked and save the webhook.</li>
+                <li>In that same group, select <strong className="text-white">Comments</strong> for <code>@mergwell</code> or <code>/mergwell</code> PR commands. Keep <strong className="text-white">Active</strong> checked and save the webhook.</li>
               </ul>
               <p>The webhook goes directly from Forgejo to Mergwell Cloud. <a href="#forgejo-webhooks" className="text-cyan-400 underline underline-offset-4">Webhook and review-event details</a>.</p>
             </ForgejoSetupStep>
@@ -362,7 +362,7 @@ docker run -d --name octopus-forgejo-connector \
             Webhook → Forgejo. Use POST, <code>application/json</code>, and the
             target URL and secret shown in Mergwell. Under Trigger on, choose
             Custom events… → Pull request events, then select Modification and
-            Synchronized. Select Comments in that same group for <code>@octopus</code> or <code>/octopus</code>{" "}
+            Synchronized. Select Comments in that same group for <code>@mergwell</code> or <code>/mergwell</code>{" "}
             PR commands. Keep Active checked and save the webhook. A successful Test Delivery checks transport; a real
             pull request checks the complete review flow.
           </P>
@@ -378,8 +378,8 @@ docker run -d --name octopus-forgejo-connector \
           </P>
           <P>
             For an explicit re-review of a completed head, post a new comment
-            with the complete @octopus or /octopus command, or request it from
-            Mergwell. Longer aliases such as @octopus-review are not accepted.
+            with the complete @mergwell or /mergwell command, or request it from
+            Mergwell. Longer aliases such as @mergwell-review are not accepted.
             Replaying the same signed webhook payload does not create another
             review request.
           </P>

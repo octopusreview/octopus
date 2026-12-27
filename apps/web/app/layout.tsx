@@ -25,11 +25,11 @@ const SITE_URL = "https://octopus-review.ai";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "AI Code Review | Octopus | Every PR, Reviewed in Minutes",
-    template: "%s | Octopus",
+    default: "AI Code Review | Mergwell | Every PR, Reviewed in Minutes",
+    template: "%s | Mergwell",
   },
   description:
-    "Octopus reviews every pull request in minutes with AI. Works with GitHub, GitLab, Bitbucket, and Forgejo. Indexes your codebase, analyzes diffs, and posts severity-rated findings to catch bugs before they merge.",
+    "Mergwell reviews every pull request in minutes with AI. Works with GitHub, GitLab, Bitbucket, and Forgejo. Indexes your codebase, analyzes diffs, and posts severity-rated findings to catch bugs before they merge.",
   keywords: [
     "code review",
     "AI code review",
@@ -45,30 +45,30 @@ export const metadata: Metadata = {
     "OpenAI",
     "code quality",
   ],
-  authors: [{ name: "Octopus" }],
-  creator: "Octopus",
+  authors: [{ name: "Mergwell" }],
+  creator: "Mergwell",
   openGraph: {
     type: "website",
     locale: "en_US",
     url: SITE_URL,
-    siteName: "Octopus",
-    title: "AI Code Review | Octopus | Every PR, Reviewed in Minutes",
+    siteName: "Mergwell",
+    title: "AI Code Review | Mergwell | Every PR, Reviewed in Minutes",
     description:
-      "Octopus reviews every pull request in minutes with AI. Works with GitHub, GitLab, Bitbucket, and Forgejo. Indexes your codebase, analyzes diffs, and posts severity-rated findings to catch bugs before they merge.",
+      "Mergwell reviews every pull request in minutes with AI. Works with GitHub, GitLab, Bitbucket, and Forgejo. Indexes your codebase, analyzes diffs, and posts severity-rated findings to catch bugs before they merge.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 628,
-        alt: "Octopus Code Review — Review with context.",
+        alt: "Mergwell — Review with context.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI Code Review | Octopus | Every PR, Reviewed in Minutes",
+    title: "AI Code Review | Mergwell | Every PR, Reviewed in Minutes",
     description:
-      "Octopus reviews every pull request in minutes with AI. Works with GitHub, GitLab, Bitbucket, and Forgejo. Catch bugs before they merge.",
+      "Mergwell reviews every pull request in minutes with AI. Works with GitHub, GitLab, Bitbucket, and Forgejo. Catch bugs before they merge.",
     images: ["/og-image.png"],
   },
   robots: {
@@ -95,7 +95,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
-        <meta name="apple-mobile-web-app-title" content="Octopus" />
+        <meta name="apple-mobile-web-app-title" content="Mergwell" />
       </head>
       <body
         className="font-sans antialiased"

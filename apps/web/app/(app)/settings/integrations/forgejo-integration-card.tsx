@@ -85,7 +85,7 @@ export function ForgejoIntegrationCard({ data, canManage, selfHosted, appUrl }: 
       <CardContent className="min-w-0 space-y-4">
         <p className="text-muted-foreground text-sm">
           {selfHosted
-            ? "Self-hosted Octopus can connect directly over HTTPS to public instances or operator-approved LAN/VPN instances."
+            ? "Self-hosted Mergwell can connect directly over HTTPS to public instances or operator-approved LAN/VPN instances."
             : "Connect a public HTTPS instance directly, or run a local connector for a private LAN/VPN instance."}
         </p>
         <a className="text-primary text-sm underline underline-offset-4" href="/docs/integrations#forgejo">Compare the three Forgejo connection options</a>
@@ -94,10 +94,10 @@ export function ForgejoIntegrationCard({ data, canManage, selfHosted, appUrl }: 
         {!canManage ? <p className="text-muted-foreground text-sm">An organization owner or admin can manage this connection.</p> : (
           <>
             {!data && !selfHosted && <fieldset className="space-y-2" disabled={pending}>
-              <legend className="mb-2 text-sm font-medium">How should Octopus connect?</legend>
+              <legend className="mb-2 text-sm font-medium">How should Mergwell connect?</legend>
               <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm">
                 <input type="radio" name="forgejo-mode" value="direct" checked={mode === "direct"} onChange={() => setMode("direct")} className="mt-1" />
-                <span><span className="block font-medium">{selfHosted ? "Direct HTTPS from self-hosted Octopus" : "Public HTTPS instance"}</span><span className="text-muted-foreground">{selfHosted ? "Your Octopus server reaches Forgejo. Private addresses require an operator allowlist." : "Octopus Cloud reaches Forgejo over the internet."}</span></span>
+                <span><span className="block font-medium">{selfHosted ? "Direct HTTPS from self-hosted Mergwell" : "Public HTTPS instance"}</span><span className="text-muted-foreground">{selfHosted ? "Your Mergwell server reaches Forgejo. Private addresses require an operator allowlist." : "Mergwell Cloud reaches Forgejo over the internet."}</span></span>
               </label>
               <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm">
                 <input type="radio" name="forgejo-mode" value="connector" checked={mode === "connector"} onChange={() => setMode("connector")} className="mt-1" />
@@ -121,7 +121,7 @@ export function ForgejoIntegrationCard({ data, canManage, selfHosted, appUrl }: 
                     <Input id="forgejo-token" name="token" type="password" autoComplete="new-password" value={token} onChange={(event) => setToken(event.target.value)} readOnly={pending} maxLength={4096} required />
                   </div>
                   <p className="text-muted-foreground text-xs">Use a dedicated Forgejo account with admin access only to the intended repositories. Choose All repositories for the token and the read:user, write:repository and write:issue scopes.</p>
-                </> : <p className="text-muted-foreground text-sm">The Forgejo token stays on the connector. Repository content and diffs travel to Octopus and its configured AI providers for indexing and reviews. Both Forgejo and the connector need outbound HTTPS access to Octopus.</p>}
+                </> : <p className="text-muted-foreground text-sm">The Forgejo token stays on the connector. Repository content and diffs travel to Mergwell and its configured AI providers for indexing and reviews. Both Forgejo and the connector need outbound HTTPS access to Mergwell.</p>}
                 <p className="text-muted-foreground text-xs">One instance per organization. Only repositories the Forgejo account administers are synced.</p>
                 <Button type="submit" disabled={pending}>{pending ? "Working…" : data ? "Replace token and sync" : mode === "connector" ? "Create connector" : "Connect Forgejo"}</Button>
               </form>
@@ -135,7 +135,7 @@ export function ForgejoIntegrationCard({ data, canManage, selfHosted, appUrl }: 
             </div>}
             {connector && <div className="space-y-2 rounded-md border p-4">
               <p className="text-sm font-medium">Run the connector on your private network</p>
-              <p className="text-muted-foreground text-sm">Set OCTOPUS_URL to {origin.startsWith("https://") ? origin : "your Octopus HTTPS origin"}, FORGEJO_URL to {data.forgejoHost}, and add the connector token and your Forgejo token locally.</p>
+              <p className="text-muted-foreground text-sm">Set OCTOPUS_URL to {origin.startsWith("https://") ? origin : "your Mergwell HTTPS origin"}, FORGEJO_URL to {data.forgejoHost}, and add the connector token and your Forgejo token locally.</p>
               <a className="text-primary text-sm underline underline-offset-4" href="/docs/integrations#forgejo-cloud-private">Docker setup, certificates and troubleshooting</a>
               <p className="text-muted-foreground text-xs">{data.connectorLastSeenAt ? `Last contact: ${new Date(data.connectorLastSeenAt).toLocaleString()}` : "Waiting for the connector’s first authenticated connection."}</p>
               <Button variant="outline" disabled={pending} onClick={() => { router.refresh(); setNow(Date.now()); }}>Refresh status</Button>
@@ -149,7 +149,7 @@ export function ForgejoIntegrationCard({ data, canManage, selfHosted, appUrl }: 
             {data?.webhookSecret && <div className="space-y-3 rounded-md border p-4">
               <p className="text-sm font-medium">Set up automatic reviews</p>
               <p className="text-muted-foreground text-sm">After syncing repositories, open each repository’s Settings → Webhooks → Add Webhook → Forgejo. Use POST, application/json, and the URL and secret below. Under Trigger on, choose Custom events… and select Modification, Synchronized, and Comments in the Pull request events section. Keep Active checked.</p>
-              {connector && <p className="text-muted-foreground text-sm">Forgejo sends this webhook outward to Octopus. The connector has no webhook port.</p>}
+              {connector && <p className="text-muted-foreground text-sm">Forgejo sends this webhook outward to Mergwell. The connector has no webhook port.</p>}
               <div className="space-y-1.5"><Label htmlFor="forgejo-webhook-url">Target URL</Label><Input id="forgejo-webhook-url" value={webhookUrl} readOnly onFocus={(event) => event.target.select()} /></div>
               <div className="space-y-1.5"><Label htmlFor="forgejo-webhook-secret">Webhook secret</Label><Input id="forgejo-webhook-secret" value={data.webhookSecret} readOnly onFocus={(event) => event.target.select()} /></div>
               <p className="text-muted-foreground text-xs">Open or update a pull request, or comment <code>@octopus</code> or <code>/octopus</code> to request a review.</p>
@@ -160,7 +160,7 @@ export function ForgejoIntegrationCard({ data, canManage, selfHosted, appUrl }: 
                 if (window.confirm("Rotate this connector’s token? Update the local environment file and recreate the Docker container afterward. The old token will stop working.")) run(() => rotateForgejoConnector(data.id), "Token rotated. Update the environment file and recreate the Docker container, or restart the local connector process.");
               }}>Rotate connector token</Button>}
               <Button variant="outline" disabled={pending} onClick={() => {
-                if (window.confirm("Disconnect Forgejo and deactivate its repositories? Review history is kept. Stop any connector, remove Octopus webhooks and revoke its Forgejo token afterward.")) run(disconnectForgejo, "Forgejo disconnected. Stop the connector, remove the webhooks and revoke its Forgejo token.", () => { setConnectorToken(""); setToken(""); });
+                if (window.confirm("Disconnect Forgejo and deactivate its repositories? Review history is kept. Stop any connector, remove Mergwell webhooks and revoke its Forgejo token afterward.")) run(disconnectForgejo, "Forgejo disconnected. Stop the connector, remove the webhooks and revoke its Forgejo token.", () => { setConnectorToken(""); setToken(""); });
               }}>Disconnect</Button>
             </div>}
           </>

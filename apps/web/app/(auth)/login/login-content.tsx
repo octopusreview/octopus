@@ -191,7 +191,7 @@ export function LoginContent({
   ) : (
     <div className="w-full max-w-sm">
       <h2 className="text-2xl font-bold tracking-tight text-white">
-        Sign in to Octopus
+        Sign in to Mergwell
       </h2>
       <p className="mt-2 text-sm text-[#666]">
         Choose your preferred sign-in method
@@ -394,13 +394,13 @@ export function LoginContent({
             onClick={() => trackEvent("login_logo_click", { location: "login" })}
           >
             <Image
-              src="/brand/octopus-mark.png"
-              alt="Octopus"
+              src="/brand/mergwell-mark.png"
+              alt="Mergwell"
               width={36}
               height={36}
               priority
             />
-            <span className="text-xl font-bold tracking-tight text-white">Octopus</span>
+            <span className="text-xl font-bold tracking-tight text-white">Mergwell</span>
           </Link>
 
           {formContent}
@@ -437,7 +437,7 @@ export function LoginContent({
           </ul>
 
           <p className="mt-10 text-xs leading-relaxed text-[#555]">
-            Octopus and your configured AI services process code for reviews.{" "}
+            Mergwell and your configured AI services process code for reviews.{" "}
             <Link href="/docs/data-retention" className="underline underline-offset-4">
               Read about data retention
             </Link>.
@@ -446,7 +446,7 @@ export function LoginContent({
             href="/docs/self-hosting"
             className="mt-3 inline-flex items-center gap-1.5 text-xs text-primary/70 transition-colors hover:text-primary"
           >
-            Prefer to run it yourself? Self-host Octopus
+            Prefer to run it yourself? Self-host Mergwell
             <IconArrowRight className="size-3.5" />
           </Link>
         </div>

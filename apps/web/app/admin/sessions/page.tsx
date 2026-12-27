@@ -7,7 +7,7 @@ import { SessionsClient } from "./sessions-client";
 export const dynamic = "force-dynamic";
 
 /**
- * /admin/sessions — vendor (Octopus staff) session-revocation console.
+ * /admin/sessions — vendor (Mergwell staff) session-revocation console.
  * Super-admin only (env allowlist); 404 for everyone else so the route isn't
  * disclosed. Hidden on self-host.
  */

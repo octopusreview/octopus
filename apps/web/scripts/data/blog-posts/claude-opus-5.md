@@ -1,17 +1,17 @@
 ---
-title: Claude Opus 5 is now available in Octopus
+title: Claude Opus 5 is now available in Mergwell
 slug: claude-opus-5-now-available
-excerpt: Anthropic's new top coding model is now a review option in Octopus. It's an opt-in premium tier, not the new default, and here's why.
+excerpt: Anthropic's new top coding model is now a review option in Mergwell. It's an opt-in premium tier, not the new default, and here's why.
 category: Product
 tags: [Claude, Models, Code Review]
-authorName: Octopus Team
+authorName: Mergwell Team
 ---
 
-Anthropic released Claude Opus 5 today, and it's already available as a review model in Octopus.
+Anthropic released Claude Opus 5 today, and it's already available as a review model in Mergwell.
 
 The short version: Opus 5 is Anthropic's new top model for coding. On their published numbers it lands close to Fable 5, their frontier model, at half the price, and it's a step up from Opus 4.8 on software engineering. For something whose entire job is reading your code and finding what's wrong with it, that's the number worth caring about.
 
-Octopus has let you choose your review model since day one, and you can run it on your own key. Opus 5 fits straight into that. You can select it for a single repository or your whole org.
+Mergwell has let you choose your review model since day one, and you can run it on your own key. Opus 5 fits straight into that. You can select it for a single repository or your whole org.
 
 ## Why it's a premium option and not the new default
 

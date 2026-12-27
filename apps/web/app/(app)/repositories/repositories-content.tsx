@@ -1145,7 +1145,7 @@ function RepoDetail({
                 : "Automatically review new pull requests with AI."
               : isIndexing || analysisStatus === "analyzing" ? "Automatic reviews are enabled. Repository preparation is in progress."
               : repo.indexStatus === "failed" || analysisStatus === "failed" ? "Automatic reviews are enabled, but preparation failed. Check the logs and connection, then retry."
-              : "Automatic reviews are enabled. Octopus indexes and analyzes this repository when its first eligible pull request arrives. Index now is optional."}
+              : "Automatic reviews are enabled. Mergwell indexes and analyzes this repository when its first eligible pull request arrives. Index now is optional."}
           </div>
         </div>
         <Switch
@@ -1334,7 +1334,7 @@ function RepoDetail({
           <DialogHeader>
             <DialogTitle>Review Configuration</DialogTitle>
             <DialogDescription>
-              Customize how Octopus reviews PRs for <span className="font-semibold">{repo.fullName}</span>.
+              Customize how Mergwell reviews PRs for <span className="font-semibold">{repo.fullName}</span>.
             </DialogDescription>
           </DialogHeader>
 

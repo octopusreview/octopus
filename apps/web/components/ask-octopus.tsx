@@ -48,9 +48,9 @@ const MarkdownContent = memo(function MarkdownContent({ content }: { content: st
 });
 
 const SUGGESTED_QUESTIONS = [
-  "What is Octopus?",
+  "What is Mergwell?",
   "How does code review work?",
-  "Can I self-host Octopus?",
+  "Can I self-host Mergwell?",
   "What languages are supported?",
 ];
 
@@ -241,7 +241,7 @@ export function AskOctopus() {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-white">Ask anything</h3>
-                <p className="text-[10px] text-[#666]">AI-powered answers about Octopus</p>
+                <p className="text-[10px] text-[#666]">AI-powered answers about Mergwell</p>
               </div>
             </div>
             <button
@@ -260,7 +260,7 @@ export function AskOctopus() {
                   <IconMessageCircle className="size-6 text-primary" />
                 </div>
                 <p className="mb-1 text-sm font-medium text-white">
-                  Ask me anything about Octopus
+                  Ask me anything about Mergwell
                 </p>
                 <p className="mb-6 text-center text-xs text-[#666]">
                   I can help with setup, features, pricing, integrations, and more.
@@ -321,7 +321,7 @@ export function AskOctopus() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Ask about Octopus..."
+                placeholder="Ask about Mergwell..."
                 rows={1}
                 disabled={isStreaming}
                 className="max-h-20 flex-1 resize-none bg-transparent text-base text-white placeholder-[#555] outline-none disabled:opacity-50 sm:text-sm"
@@ -348,7 +348,7 @@ export function AskOctopus() {
               </button>
             </div>
             <p className="mt-1.5 text-center text-[10px] text-[#444]">
-              Powered by Octopus docs. Answers may not always be accurate.
+              Powered by Mergwell docs. Answers may not always be accurate.
             </p>
           </div>
         </div>

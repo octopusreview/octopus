@@ -89,7 +89,7 @@ export function ReviewConfigForm({
       <CardHeader>
         <CardTitle>Review Configuration</CardTitle>
         <CardDescription>
-          Customize how Octopus reviews PRs for this repository. These settings override the default behavior.
+          Customize how Mergwell reviews PRs for this repository. These settings override the default behavior.
         </CardDescription>
       </CardHeader>
       <CardContent>

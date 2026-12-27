@@ -15,8 +15,8 @@ export function LandingMobileNav() {
     <nav className="fixed left-0 right-0 top-9 z-40 border-b border-white/[0.06] bg-background/80 backdrop-blur-xl lg:hidden">
       <div className="flex items-center justify-between px-4 py-3">
         <Link href="/" className="relative flex items-center gap-2 after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']">
-          <Image src="/brand/octopus-mark.png" alt="Octopus" width={22} height={22} priority />
-          <span className="text-sm font-semibold text-white">Octopus</span>
+          <Image src="/brand/mergwell-mark.png" alt="Mergwell" width={22} height={22} priority />
+          <span className="text-sm font-semibold text-white">Mergwell</span>
         </Link>
         <div className="flex items-center gap-2">
           <button
@@ -111,7 +111,7 @@ export function LandingMobileNav() {
                     onClick={() => setOpen(false)}
                     className="flex items-start gap-2.5 rounded-lg px-3 py-2.5 transition-colors hover:bg-white/[0.06]"
                   >
-                    <Image src="/brand/octopus-mark.png" alt="" width={16} height={16} className="mt-0.5 shrink-0 opacity-40 grayscale" />
+                    <Image src="/brand/mergwell-mark.png" alt="" width={16} height={16} className="mt-0.5 shrink-0 opacity-40 grayscale" />
                     <div>
                       <div className="text-sm font-medium text-[#ccc]">Brand Guidelines</div>
                       <div className="mt-0.5 text-[11px] text-[#555]">Logos, colors & assets</div>
@@ -166,7 +166,7 @@ export function LandingMobileNav() {
                     <IconNews className="mt-0.5 size-4 shrink-0 text-[#555]" />
                     <div>
                       <div className="text-sm font-medium text-[#ccc]">Changelog</div>
-                      <div className="mt-0.5 text-[11px] text-[#555]">What&apos;s new in Octopus</div>
+                      <div className="mt-0.5 text-[11px] text-[#555]">What&apos;s new in Mergwell</div>
                     </div>
                   </TrackedLink>
                   <TrackedLink

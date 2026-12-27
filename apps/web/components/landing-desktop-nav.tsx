@@ -15,8 +15,8 @@ export function LandingDesktopNav() {
     <nav className="fixed left-1/2 top-12 z-40 hidden -translate-x-1/2 lg:block">
       <div className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.05] px-3 py-1.5 shadow-lg shadow-black/20 backdrop-blur-xl">
         <Link href="/" className="flex items-center gap-2 px-2">
-          <Image src="/brand/octopus-mark.png" alt="Octopus" width={24} height={24} priority />
-          <span className="text-sm font-semibold tracking-tight text-white">Octopus</span>
+          <Image src="/brand/mergwell-mark.png" alt="Mergwell" width={24} height={24} priority />
+          <span className="text-sm font-semibold tracking-tight text-white">Mergwell</span>
         </Link>
         <div className="flex items-center gap-1 whitespace-nowrap pl-4 text-sm text-[#777]">
           <Link href="/#how-it-works" className="rounded-full px-3 py-1.5 transition-colors hover:bg-white/[0.06] hover:text-white">How It Works</Link>
@@ -64,7 +64,7 @@ export function LandingDesktopNav() {
                   <IconPlugConnected className="mt-0.5 size-5 shrink-0 text-teal-400" />
                   <div>
                     <div className="text-sm font-medium text-[#ccc]">AI Coding Agents</div>
-                    <div className="mt-0.5 text-xs text-[#555]">Octopus reviews for AI coding agents</div>
+                    <div className="mt-0.5 text-xs text-[#555]">Mergwell reviews for AI coding agents</div>
                   </div>
                 </TrackedLink>
                 <TrackedLink
@@ -85,7 +85,7 @@ export function LandingDesktopNav() {
                   eventParams={{ label: "brand" }}
                   className="flex items-start gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-white/[0.06]"
                 >
-                  <Image src="/brand/octopus-mark.png" alt="" width={20} height={20} className="mt-0.5 shrink-0 opacity-40 grayscale" />
+                  <Image src="/brand/mergwell-mark.png" alt="" width={20} height={20} className="mt-0.5 shrink-0 opacity-40 grayscale" />
                   <div>
                     <div className="text-sm font-medium text-[#ccc]">Brand Guidelines</div>
                     <div className="mt-0.5 text-xs text-[#555]">Logos, colors & assets</div>
@@ -136,7 +136,7 @@ export function LandingDesktopNav() {
                   <IconNews className="mt-0.5 size-5 shrink-0 text-[#555]" />
                   <div>
                     <div className="text-sm font-medium text-[#ccc]">Changelog</div>
-                    <div className="mt-0.5 text-xs text-[#555]">What&apos;s new in Octopus</div>
+                    <div className="mt-0.5 text-xs text-[#555]">What&apos;s new in Mergwell</div>
                   </div>
                 </TrackedLink>
                 <TrackedLink

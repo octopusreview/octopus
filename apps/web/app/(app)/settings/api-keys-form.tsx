@@ -61,7 +61,7 @@ export function ApiKeysForm({
       <CardContent>
         <div className="mb-5 rounded-md border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs text-blue-800 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300">
 
-          Optional. Leave blank to use Octopus default keys. Adding your own
+          Optional. Leave blank to use Mergwell default keys. Adding your own
           keys removes rate limits and lowers your usage costs.
         </div>
         <form action={formAction} className="space-y-5">

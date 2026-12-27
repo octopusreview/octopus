@@ -28,7 +28,7 @@ export function AutoDiscoverSwitch({
         <CardTitle>Automatically add new repositories</CardTitle>
         <CardDescription>
           New repositories in your connected GitHub, GitLab and Bitbucket
-          accounts are added to Octopus on their own: instantly for GitHub, and
+          accounts are added to Mergwell on their own: instantly for GitHub, and
           within an hour for every provider. Turn this off to add them yourself
           with the Sync button.
         </CardDescription>

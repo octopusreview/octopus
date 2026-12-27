@@ -87,7 +87,7 @@ export function GitlabIntegrationCard({
             <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside mb-5">
               <li>Enter your GitLab host and group/user namespace</li>
               <li>Self-hosted instances: register an OAuth application on your GitLab and paste its credentials below</li>
-              <li>Authorize Octopus on GitLab, then check repository sync and webhook setup here</li>
+              <li>Authorize Mergwell on GitLab, then check repository sync and webhook setup here</li>
             </ol>
 
             <form action={startGitlabOAuth} className="space-y-3">
@@ -183,7 +183,7 @@ export function GitlabIntegrationCard({
               </Button>
 
               <p className="text-muted-foreground text-center text-xs">
-                Octopus accesses repository content for indexing and posts review comments.
+                Mergwell accesses repository content for indexing and posts review comments.
               </p>
               </fieldset>
             </form>

@@ -94,7 +94,7 @@ export default async function LocalAgentSettingsPage() {
           <li>Create an API token at <a href="/settings/api-tokens" className="text-cyan-400 underline">Settings → Auth Tokens</a> ({tokenCount} active).</li>
           <li>Start the agent: <code className="rounded bg-[#0a0a0a] px-1.5 py-0.5">octp agent serve</code></li>
           <li>Set a repo&apos;s review model to <code>local:&lt;model-id&gt;</code> at <a href="/settings/models" className="text-cyan-400 underline">Models</a>.</li>
-          <li>Open a PR — Octopus routes the review through your machine.</li>
+          <li>Open a PR — Mergwell routes the review through your machine.</li>
         </ol>
       </section>
 

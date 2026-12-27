@@ -269,7 +269,7 @@ export function ProvidersBanner({
               <IconGitFork className="size-5 shrink-0 text-orange-500" />
               <span className="text-sm font-medium">Forgejo</span>
             </div>
-            <p className="text-muted-foreground mt-2 text-xs leading-relaxed">Use Cloud with public HTTPS or a local connector for private LAN/VPN access. Self-hosted Octopus can connect directly.</p>
+            <p className="text-muted-foreground mt-2 text-xs leading-relaxed">Use Cloud with public HTTPS or a local connector for private LAN/VPN access. Self-hosted Mergwell can connect directly.</p>
             <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-2 text-[10px]">
               <span className="flex items-center gap-1"><IconGitPullRequest className="size-3" />Auto-review PRs</span>
               <span className="flex items-center gap-1"><IconShieldCheck className="size-3" />Self-hosted</span>
@@ -312,7 +312,7 @@ export function ProvidersBanner({
             <p className="text-sm font-medium mb-3">How it works</p>
             <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside mb-5">
               <li>Enter your workspace slug below</li>
-              <li>Authorize Octopus on Bitbucket</li>
+              <li>Authorize Mergwell on Bitbucket</li>
               <li>Your repositories will be synced automatically</li>
             </ol>
 
@@ -343,7 +343,7 @@ export function ProvidersBanner({
               </Button>
 
               <p className="text-muted-foreground text-center text-xs">
-                Octopus accesses repository content for indexing and posts review comments.
+                Mergwell accesses repository content for indexing and posts review comments.
               </p>
             </div>
           </div>
@@ -453,7 +453,7 @@ export function ProvidersBanner({
             </Button>
 
             <p className="text-muted-foreground text-center text-xs">
-              Octopus accesses repository content for indexing and posts review comments.
+              Mergwell accesses repository content for indexing and posts review comments.
             </p>
           </form>
         </DialogContent>

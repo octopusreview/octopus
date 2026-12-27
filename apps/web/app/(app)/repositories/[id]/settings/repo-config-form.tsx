@@ -99,7 +99,7 @@ export function RepoConfigForm({
               <div className="space-y-1">
                 <p className="font-medium">Treated as untrusted input</p>
                 <p className="text-muted-foreground">
-                  Anyone with write access to this repo can change these files. Octopus
+                  Anyone with write access to this repo can change these files. Mergwell
                   runs them through a sandboxed extraction pass that ignores meta-instructions
                   before applying any rules — but you should still only enable this for
                   repos with branch protection or trusted contributors.
@@ -159,7 +159,7 @@ export function RepoConfigForm({
               </Button>
             </div>
             <p className="text-[10px] text-muted-foreground">
-              Octopus tries each filename in order and uses the first one that exists. Max {MAX_FILES} entries.
+              Mergwell tries each filename in order and uses the first one that exists. Max {MAX_FILES} entries.
             </p>
           </div>
 

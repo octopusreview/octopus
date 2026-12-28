@@ -85,8 +85,11 @@ export async function gatherCrossFileContext(
 
 // ─── Existence Evidence ─────────────────────────────────────────────────────
 
-/** Cap the full-file scan for existence checks so a pathological file can't blow up the prompt. */
-const MAX_VERIFY_FILE_CHARS = 200_000;
+/** Cap the full-file scan for existence checks so a pathological file can't blow up the prompt. Env-tunable. */
+export const MAX_VERIFY_FILE_CHARS = (() => {
+  const n = Number(process.env.MAX_VERIFY_FILE_CHARS);
+  return Number.isFinite(n) && n > 0 ? n : 200_000;
+})();
 
 /**
  * Search the FULL file for a symbol a finding claims is "missing" and return a

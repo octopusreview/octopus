@@ -83,6 +83,7 @@ SELECT 'one','live','delivered','purchase',payload FROM (VALUES
   (json_build_object('schemaVersion',1,'eventId','payment_'||repeat('c',64),'eventType','purchase','currency','USD','amountMinor','1000','occurredAt','not a date')::text)
 ) AS invalid(payload);
 SQL
+psql_fixture < ../../packages/db/prisma/migrations/20261203120000_reminder_emails/migration.sql
 # The application gives an organisation and its owner membership one createdAt by
 # inserting both in a single nested create (asserted in the creation-provenance test).
 # This probe only checks that this fixture's own defaults agree within a transaction.
@@ -976,3 +977,177 @@ psql_fixture <<'SQL'
 REVOKE SELECT ON outcome_cases FROM octopus_analytics_reader;
 DROP TABLE outcome_cases,outcomes_fresh,outcomes_previous,outcomes_baseline,outcomes_source_baseline;
 SQL
+# Reminder fixtures are synthetic and use the actual migration above.
+psql_fixture <<'SQL'
+CREATE TABLE reminder_cases (id text PRIMARY KEY, expected text NOT NULL);
+INSERT INTO reminder_cases VALUES
+ ('not-triggered','not_triggered'), ('held-out','held_out'), ('sent','sent'),
+ ('mixed','mixed'), ('claimed','claimed'), ('failed','failed'), ('cancelled','cancelled'),
+ ('opted-out','skipped_opted_out'), ('unavailable','skipped_template_unavailable'),
+ ('expired','expired');
+INSERT INTO organizations (id) SELECT 'reminder-' || id FROM reminder_cases;
+INSERT INTO reminder_assignments ("organizationId",arm,"assignedAt")
+SELECT 'reminder-' || id, CASE WHEN id='held-out' THEN 'holdout' ELSE 'reminded' END,
+  timestamp '2026-12-01' FROM reminder_cases;
+INSERT INTO reminder_sends (id,"organizationId","userId",reminder,status,"triggeredAt","claimedAt","sentAt","unsubscribedAt")
+SELECT 'reminder-send-' || id, 'reminder-' || id,
+  CASE WHEN id='held-out' THEN NULL ELSE 'synthetic-user-' || id END,
+  'connect_repository', CASE WHEN id='mixed' THEN 'failed' ELSE expected END,
+  timestamp '2026-12-03', timestamp '2026-12-03 01:00',
+  CASE WHEN id='sent' THEN timestamp '2026-12-03 02:00' END,
+  CASE WHEN id='sent' THEN timestamp '2026-12-04' END
+FROM reminder_cases WHERE id<>'not-triggered';
+INSERT INTO reminder_sends (id,"organizationId","userId",reminder,status,"triggeredAt","sentAt","unsubscribedAt")
+VALUES
+ ('reminder-mixed-second','reminder-mixed','synthetic-mixed-second','connect_repository','expired','2026-12-03',NULL,NULL),
+ ('reminder-sent-second','reminder-sent','synthetic-sent-second','connect_repository','sent','2026-12-02','2026-12-03 01:00','2026-12-05'),
+ ('reminder-sent-failed','reminder-sent','synthetic-sent-failed','connect_repository','failed','2026-12-03',NULL,NULL),
+ ('reminder-sent-cancelled','reminder-sent','synthetic-sent-cancelled','connect_repository','cancelled','2026-12-03',NULL,NULL),
+ ('reminder-cancelled-second','reminder-cancelled','synthetic-cancelled-second','connect_repository','cancelled','2026-12-03',NULL,NULL);
+CREATE TABLE reminder_fresh AS
+SELECT c.relowner,c.relacl,c.reloptions,pg_get_viewdef(c.oid) AS definition,
+  (SELECT jsonb_agg(jsonb_build_array(a.attname,a.atttypid,a.atttypmod,a.attcollation) ORDER BY a.attnum)
+   FROM pg_attribute a WHERE a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped) AS columns
+FROM pg_class c WHERE c.oid='octopus_analytics.reminder_emails_v1'::regclass;
+GRANT SELECT ON reminder_cases TO octopus_analytics_reader;
+SQL
+check_reminders() {
+  psql_fixture <<'SQL'
+SET ROLE octopus_analytics_reader;
+DO $$ BEGIN
+  IF (SELECT array_agg(column_name::text ORDER BY ordinal_position) FROM information_schema.columns
+      WHERE table_schema='octopus_analytics' AND table_name='reminder_emails_v1') IS DISTINCT FROM
+    ARRAY['organization_id','arm','assigned_at','reminder','status','triggered_at','sent_at','unsubscribed_at'] THEN
+    RAISE EXCEPTION 'reminder projection contract'; END IF;
+  IF EXISTS (
+    SELECT FROM public.reminder_cases c LEFT JOIN octopus_analytics.reminder_emails_v1 v
+      ON v.organization_id='octopus:org:reminder-' || c.id AND v.reminder='connect_repository'
+    WHERE v.status IS DISTINCT FROM c.expected OR v.arm IS DISTINCT FROM
+      CASE WHEN c.id='held-out' THEN 'holdout' ELSE 'reminded' END
+      OR v.assigned_at IS DISTINCT FROM timestamp '2026-12-01'
+  ) THEN RAISE EXCEPTION 'reminder status or assignment'; END IF;
+  IF EXISTS (SELECT FROM octopus_analytics.reminder_emails_v1 v JOIN public.reminder_cases c
+    ON v.organization_id='octopus:org:reminder-' || c.id WHERE reminder='first_review'
+    AND (status<>'not_triggered' OR triggered_at IS NOT NULL OR sent_at IS NOT NULL OR unsubscribed_at IS NOT NULL))
+    THEN RAISE EXCEPTION 'reminder absent send semantics'; END IF;
+  IF NOT EXISTS (SELECT FROM octopus_analytics.reminder_emails_v1
+    WHERE organization_id='octopus:org:reminder-sent' AND reminder='connect_repository'
+      AND triggered_at=timestamp '2026-12-02' AND sent_at=timestamp '2026-12-03 01:00'
+      AND unsubscribed_at=timestamp '2026-12-04') THEN RAISE EXCEPTION 'reminder earliest observations'; END IF;
+  IF EXISTS (SELECT FROM octopus_analytics.reminder_emails_v1 WHERE status IS NULL)
+    THEN RAISE EXCEPTION 'reminder null status'; END IF;
+  BEGIN PERFORM id FROM public.reminder_sends; RAISE EXCEPTION 'reminder source readable';
+    EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM arm FROM public.reminder_assignments; RAISE EXCEPTION 'assignment source readable';
+    EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN UPDATE public.reminder_sends SET status='failed'; RAISE EXCEPTION 'reminder source writable';
+    EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  IF has_table_privilege(current_user,'octopus_analytics.reminder_emails_v1','INSERT')
+    OR has_table_privilege(current_user,'octopus_analytics.reminder_emails_v1','UPDATE')
+    OR has_table_privilege(current_user,'octopus_analytics.reminder_emails_v1','DELETE')
+    THEN RAISE EXCEPTION 'reminder view has write privileges'; END IF;
+  BEGIN UPDATE octopus_analytics.reminder_emails_v1 SET status='failed'; RAISE EXCEPTION 'reminder view writable';
+    EXCEPTION WHEN insufficient_privilege OR object_not_in_prerequisite_state THEN NULL; END;
+END $$;
+RESET ROLE;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM octopus_analytics.reminder_emails_v1) <>
+       2 * (SELECT count(*) FROM public.reminder_assignments)
+    OR EXISTS (SELECT FROM octopus_analytics.reminder_emails_v1 GROUP BY organization_id,reminder HAVING count(*)<>1)
+    THEN RAISE EXCEPTION 'reminder cardinality'; END IF;
+  IF EXISTS (SELECT FROM pg_class c CROSS JOIN LATERAL aclexplode(c.relacl) a
+    WHERE c.oid IN ('octopus_analytics.reminder_emails_v1'::regclass,
+      'public.reminder_sends'::regclass,'public.reminder_assignments'::regclass) AND a.grantee=0)
+    THEN RAISE EXCEPTION 'reminder PUBLIC grant'; END IF;
+END $$;
+SQL
+}
+check_reminders
+printf '%s\n' 'PASS: reminder eight-column contract, states including cancelled, cardinality, earliest observations and privileges'
+psql_fixture -c 'DROP VIEW octopus_analytics.reminder_emails_v1'
+for prerequisite in schema role view assignments sends source_kind assigned_org assigned_arm assigned_date send_status send_reminder send_org send_trigger send_sent send_unsubscribed target; do
+  case "$prerequisite" in
+    schema) setup='ALTER SCHEMA octopus_analytics RENAME TO reminder_saved_schema;' ;;
+    role) setup='ALTER ROLE octopus_analytics_reader RENAME TO reminder_saved_role;' ;;
+    view) setup='ALTER VIEW octopus_analytics.organizations_v1 RENAME TO reminder_saved_view;' ;;
+    assignments) setup='ALTER TABLE public.reminder_assignments RENAME TO reminder_saved_table;' ;;
+    sends) setup='ALTER TABLE public.reminder_sends RENAME TO reminder_saved_table;' ;;
+    source_kind) setup='ALTER TABLE public.reminder_sends RENAME TO reminder_saved_table; CREATE VIEW public.reminder_sends AS SELECT * FROM public.reminder_saved_table;' ;;
+    assigned_org) setup='ALTER TABLE public.reminder_assignments RENAME COLUMN "organizationId" TO reminder_saved_column;' ;;
+    assigned_arm) setup='ALTER TABLE public.reminder_assignments RENAME COLUMN arm TO reminder_saved_column;' ;;
+    assigned_date) setup='ALTER TABLE public.reminder_assignments RENAME COLUMN "assignedAt" TO reminder_saved_column;' ;;
+    send_status) setup='ALTER TABLE public.reminder_sends RENAME COLUMN status TO reminder_saved_column;' ;;
+    send_reminder) setup='ALTER TABLE public.reminder_sends RENAME COLUMN reminder TO reminder_saved_column;' ;;
+    send_org) setup='ALTER TABLE public.reminder_sends RENAME COLUMN "organizationId" TO reminder_saved_column;' ;;
+    send_trigger) setup='ALTER TABLE public.reminder_sends RENAME COLUMN "triggeredAt" TO reminder_saved_column;' ;;
+    send_sent) setup='ALTER TABLE public.reminder_sends RENAME COLUMN "sentAt" TO reminder_saved_column;' ;;
+    send_unsubscribed) setup='ALTER TABLE public.reminder_sends RENAME COLUMN "unsubscribedAt" TO reminder_saved_column;' ;;
+    target) setup='CREATE TABLE octopus_analytics.reminder_emails_v1 (id int);' ;;
+  esac
+  if output=$({ printf 'BEGIN;\n%s\n' "$setup"; cat update-reminder-emails.sql; } | psql_fixture 2>&1); then
+    echo 'Reminder update unexpectedly accepted a missing/invalid prerequisite' >&2; exit 1
+  fi
+  [[ "$output" == *'Analytics '* || "$output" == *'Source '* ]] || { echo 'Reminder prerequisite refusal missing' >&2; exit 1; }
+  psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF to_regclass('octopus_analytics.reminder_emails_v1') IS NOT NULL
+    OR to_regclass('public.reminder_assignments') IS NULL OR to_regclass('public.reminder_sends') IS NULL
+    OR to_regclass('octopus_analytics.organizations_v1') IS NULL
+    OR NOT EXISTS (SELECT FROM pg_roles WHERE rolname='octopus_analytics_reader')
+    THEN RAISE EXCEPTION 'reminder prerequisite rollback'; END IF;
+END $$;
+SQL
+  printf 'PASS: reminder missing/invalid %s stops and rolls back\n' "$prerequisite"
+done
+for iteration in 1 2; do
+  if [[ "$iteration" == 2 ]]; then
+    psql_fixture -c "CREATE TABLE reminder_previous AS SELECT oid,relowner,relacl,reloptions FROM pg_class WHERE oid='octopus_analytics.reminder_emails_v1'::regclass"
+    psql_fixture -c 'GRANT SELECT ON octopus_analytics.reminder_emails_v1 TO PUBLIC'
+  fi
+  psql_fixture < update-reminder-emails.sql
+  psql_fixture <<'SQL'
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT FROM pg_class c CROSS JOIN reminder_fresh f
+    WHERE c.oid='octopus_analytics.reminder_emails_v1'::regclass
+      AND c.relowner=f.relowner AND c.relacl IS NOT DISTINCT FROM f.relacl
+      AND c.reloptions IS NOT DISTINCT FROM f.reloptions AND 'security_barrier=true'=ANY(c.reloptions)
+      AND pg_get_viewdef(c.oid)=f.definition
+      AND (SELECT jsonb_agg(jsonb_build_array(a.attname,a.atttypid,a.atttypmod,a.attcollation) ORDER BY a.attnum)
+        FROM pg_attribute a WHERE a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped)=f.columns)
+    THEN RAISE EXCEPTION 'reminder fresh/update definition, types, owner, grants or barrier'; END IF;
+  IF to_regclass('reminder_previous') IS NOT NULL THEN
+    IF NOT EXISTS (SELECT FROM pg_class c CROSS JOIN reminder_previous p
+      WHERE c.oid='octopus_analytics.reminder_emails_v1'::regclass AND c.oid=p.oid
+        AND c.relowner=p.relowner AND c.relacl IS NOT DISTINCT FROM p.relacl
+        AND c.reloptions IS NOT DISTINCT FROM p.reloptions)
+      THEN RAISE EXCEPTION 'reminder repeated update changed identity or privileges'; END IF;
+  END IF;
+END $$;
+SQL
+  check_reminders
+  printf 'PASS: reminder update %s matches fresh install and preserves restricted contract\n' "$iteration"
+done
+# Recipient IDs and claim timestamps are not projection prerequisites.
+psql_fixture -c 'ALTER TABLE reminder_sends RENAME COLUMN "userId" TO reminder_private_user; ALTER TABLE reminder_sends RENAME COLUMN "claimedAt" TO reminder_private_claim'
+psql_fixture < update-reminder-emails.sql
+check_reminders
+psql_fixture -c 'ALTER TABLE reminder_sends RENAME COLUMN reminder_private_user TO "userId"; ALTER TABLE reminder_sends RENAME COLUMN reminder_private_claim TO "claimedAt"'
+printf '%s\n' 'PASS: reminder excluded columns are not prerequisites'
+psql_fixture <<'SQL'
+INSERT INTO organizations (id) SELECT 'reminder-scale-' || i FROM generate_series(1,10000) i;
+INSERT INTO reminder_assignments ("organizationId",arm) SELECT 'reminder-scale-' || i,'reminded' FROM generate_series(1,10000) i;
+INSERT INTO reminder_sends (id,"organizationId","userId",reminder,status,"triggeredAt")
+SELECT 'reminder-scale-send-' || i,'reminder-scale-' || i,'synthetic-scale-' || i,'first_review','sent',timestamp '2026-12-03'
+FROM generate_series(1,10000) i;
+ANALYZE reminder_assignments; ANALYZE reminder_sends;
+SQL
+check_reminders
+reminder_plan=$(psql_fixture -qAt -c "SET ROLE octopus_analytics_reader; SET statement_timeout = '15s'" -c 'EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT * FROM octopus_analytics.reminder_emails_v1')
+ANALYTICS_TEST_PLAN="$reminder_plan" python3 - <<'PYTEST'
+import json, os
+plan = json.loads(os.environ['ANALYTICS_TEST_PLAN'])[0]
+assert plan['Plan']['Actual Rows'] == 20020
+assert plan['Execution Time'] < 15000
+print('PASS: reminder scaled projection completes within the statement timeout')
+PYTEST
+psql_fixture -c 'REVOKE SELECT ON reminder_cases FROM octopus_analytics_reader; DROP TABLE reminder_cases,reminder_fresh,reminder_previous'

@@ -65,6 +65,14 @@ describe("signed-out visitors", () => {
     expect(visit("/api/no-such-endpoint").kind).toBe("login");
   });
 
+  it("allows the exact unsubscribe endpoint without exposing neighbouring API routes", () => {
+    expect(visit("/api/marketing/unsubscribe?token=synthetic").kind).toBe("served");
+    expect(visit("/api/marketing/unsubscribe-extra").kind).toBe("login");
+    expect(visit("/api/marketing/private").kind).toBe("login");
+    const post = middleware(new NextRequest("https://example.com/api/marketing/unsubscribe?token=synthetic", { method: "POST" }));
+    expect(post.headers.get("x-middleware-next")).toBe("1");
+  });
+
   it("are served public pages", () => {
     for (const path of ["/", "/blog", "/blog/some-post", "/docs/pricing", "/compare", "/vs-coderabbit", "/editor", "/login", "/status"]) {
       expect(visit(path), path).toEqual({ kind: "served" });

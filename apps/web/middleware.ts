@@ -45,7 +45,7 @@ const publicPrefixes = [
   "/api/ready",
 ];
 // Let the router render the target of the anonymous 404 rewrite.
-const publicExact = ["/", "/_not-found", "/api/marketing/visit"];
+const publicExact = ["/", "/_not-found", "/api/marketing/visit", "/api/marketing/unsubscribe"];
 
 // Public content/marketing + feed paths. Anonymous visitors and crawlers must
 // never be bounced to /login here; paths that aren't built yet then fall

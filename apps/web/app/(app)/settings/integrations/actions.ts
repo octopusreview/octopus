@@ -12,6 +12,7 @@ import { hasOrgPermission } from "@/lib/org-permissions";
 import { decryptStringMaybeLegacy, encryptString } from "@/lib/crypto";
 import { validateForgejoConnection } from "@/lib/forgejo";
 import { normalizeForgejoHost as normalizeConnectorHost } from "@octopus/forgejo-connector/http";
+import { isAllowedDestination } from "@/lib/public-fetch";
 import { createConnectorToken, hashConnectorToken } from "@/lib/forgejo-connector";
 import { normalizeForgejoHost } from "@/lib/forgejo-http";
 import { syncForgejoRepos } from "@/lib/repo-sync";
@@ -369,6 +370,9 @@ export async function startGitlabOAuth(formData: FormData): Promise<void> {
 
   const gitlabHost = normalizeGitlabHost(hostInput) ?? "https://gitlab.com";
   const isCloud = gitlabHost === "https://gitlab.com";
+  if (!isCloud && !(await isAllowedDestination(gitlabHost))) {
+    redirect("/settings/integrations?error=host_not_public");
+  }
 
   // Pick OAuth credentials: per-org for self-hosted, env defaults for gitlab.com
   let clientId: string;

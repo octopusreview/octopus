@@ -9,6 +9,10 @@ const OAUTH_ERROR_MESSAGES = {
     title: "GitLab namespace could not be verified",
     description: "Check the group or username and make sure your GitLab account can access it, then start the connection again. If your instance is temporarily unavailable, try again once it is back online. Your existing connection has been kept.",
   },
+  host_not_public: {
+    title: "GitLab address is not reachable",
+    description: "Octopus Cloud can only connect to a GitLab server with a public address. Check the address and its DNS record, then start the connection again. To use a server on a private network, run self-hosted Octopus.",
+  },
   connection_replacement: {
     title: "Current connection kept",
     description: "An owner or admin must disconnect the current provider before connecting a different host, namespace or workspace. Reconnecting after disconnection requires repairing any retained webhooks with the new connection details.",

@@ -8,6 +8,7 @@ import { decryptString, encryptString, decryptStringMaybeLegacy } from "@/lib/cr
 import { withWebhookSetupLock } from "@/lib/integration-setup-lock";
 import { WebhookSetupError } from "@/lib/integration-setup";
 import { safeErrorDetails } from "@/lib/provider-failure";
+import { gitlabFetch } from "@/lib/gitlab-http";
 
 // ── Token Management ──
 
@@ -63,7 +64,7 @@ export async function refreshAccessToken(
   }
   const { clientId, clientSecret } = resolveOAuthCreds(integration);
 
-  const res = await fetch(`${host.replace(/\/+$/, "")}/oauth/token`, {
+  const res = await gitlabFetch(`${host.replace(/\/+$/, "")}/oauth/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -159,14 +160,14 @@ export async function listNamespaceProjects(
 
   let isFirst = true;
   while (url) {
-    const pageRes: Response = await fetch(url, {
+    const pageRes: Response = await gitlabFetch(url, {
       headers: { Authorization: `Bearer ${token}` },
     });
 
     // Fallback to /users on first 404 — namespace might be a personal user, not a group
     if (isFirst && pageRes.status === 404) {
       url = `${apiBase(host)}/users/${encodeURIComponent(namespacePath)}/projects?per_page=100&archived=false`;
-      const userRes: Response = await fetch(url, {
+      const userRes: Response = await gitlabFetch(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!userRes.ok) {
@@ -221,7 +222,7 @@ export async function getPullRequestDetails(
 ): Promise<MergeRequestDetails> {
   const token = await getAccessToken(organizationId);
   const host = await getHost(organizationId);
-  const res = await fetch(
+  const res = await gitlabFetch(
     `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/merge_requests/${mrIid}`,
     { headers: { Authorization: `Bearer ${token}` }, signal },
   );
@@ -250,7 +251,7 @@ export async function getPullRequestDiff(
   const token = await getAccessToken(organizationId);
   const host = await getHost(organizationId);
   // GitLab returns diffs as JSON entries — synthesise a unified diff.
-  const res = await fetch(
+  const res = await gitlabFetch(
     `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/merge_requests/${mrIid}/diffs?per_page=100`,
     { headers: { Authorization: `Bearer ${token}` } },
   );
@@ -294,7 +295,7 @@ export async function createPullRequestComment(
   const token = await getAccessToken(organizationId);
   const host = await getHost(organizationId);
   const signal = reviewPublicationSignal(executionWindow);
-  const res = await fetch(
+  const res = await gitlabFetch(
     `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/merge_requests/${mrIid}/notes`,
     {
       signal,
@@ -336,7 +337,7 @@ export async function setCommitStatus(
   const token = await getAccessToken(organizationId);
   const host = await getHost(organizationId);
   const signal = reviewPublicationSignal(executionWindow);
-  const res = await fetch(
+  const res = await gitlabFetch(
     `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/statuses/${sha}`,
     {
       signal,
@@ -374,7 +375,7 @@ export async function updatePullRequestComment(
   const token = await getAccessToken(organizationId);
   const host = await getHost(organizationId);
   const signal = reviewPublicationSignal(executionWindow);
-  const res = await fetch(
+  const res = await gitlabFetch(
     `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/merge_requests/${mrIid}/notes/${noteId}`,
     {
       signal,
@@ -404,7 +405,7 @@ export async function createInlineComment(
   const host = await getHost(organizationId);
 
   // GitLab inline (positional) discussions need diff_refs from the MR.
-  const mrRes = await fetch(
+  const mrRes = await gitlabFetch(
     `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/merge_requests/${mrIid}`,
     { headers: { Authorization: `Bearer ${token}` } },
   );
@@ -417,7 +418,7 @@ export async function createInlineComment(
     throw new Error("MR has no diff_refs — cannot create inline comment");
   }
 
-  const res = await fetch(
+  const res = await gitlabFetch(
     `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/merge_requests/${mrIid}/discussions`,
     {
       method: "POST",
@@ -463,7 +464,7 @@ export async function getBranchHead(
 ): Promise<string | null> {
   const token = await getAccessToken(organizationId);
   const host = await getHost(organizationId);
-  const res = await fetch(
+  const res = await gitlabFetch(
     `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/repository/branches/${encodeURIComponent(branch)}`,
     { headers: { Authorization: `Bearer ${token}` } },
   );
@@ -491,7 +492,7 @@ export async function getRepositoryTree(
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
       try {
-        const res = await fetch(url, {
+        const res = await gitlabFetch(url, {
           headers: { Authorization: `Bearer ${token}` },
           signal: controller.signal,
         });
@@ -548,7 +549,7 @@ export async function getFileContent(
 ): Promise<string> {
   const token = await getAccessToken(organizationId);
   const host = await getHost(organizationId);
-  const res = await fetch(
+  const res = await gitlabFetch(
     `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/repository/files/${encodeURIComponent(filePath)}/raw?ref=${encodeURIComponent(branch)}`,
     { headers: { Authorization: `Bearer ${token}` } },
   );
@@ -602,7 +603,7 @@ export async function createProjectWebhook(
     const hooks: Hook[] = [];
     for (let page = 1; ; page++) {
       if (page > 20) throw new WebhookSetupError("GitLab has too many project webhooks to check safely. Check the project's webhook settings.");
-      const response = await fetch(`${endpoint}?per_page=100&page=${page}`, { headers, signal: AbortSignal.any([deadline, AbortSignal.timeout(10_000)]) });
+      const response = await gitlabFetch(`${endpoint}?per_page=100&page=${page}`, { headers, signal: AbortSignal.any([deadline, AbortSignal.timeout(10_000)]) });
       if (!response.ok) throw new WebhookSetupError("Could not check GitLab project webhooks. Confirm Maintainer access and the API scope, then retry setup.");
       const data = await response.json() as Hook[];
       if (!Array.isArray(data)) throw new WebhookSetupError("GitLab returned an invalid webhook list. Retry setup.");
@@ -629,7 +630,7 @@ export async function createProjectWebhook(
       throw new WebhookSetupError(`An existing GitLab webhook has no saved ownership evidence. Open “Repair an existing webhook” only after confirming it belongs to this organization. Use the current saved secret token and exact connection-specific callback URL from those details, verify its events, then retry. No duplicate was created.`);
     }
     checkBinding(await tx.gitlabIntegration.findUnique({ where: { organizationId } }));
-    const response = await fetch(endpoint, {
+    const response = await gitlabFetch(endpoint, {
       method: "POST", headers, signal: AbortSignal.any([deadline, AbortSignal.timeout(10_000)]),
       body: JSON.stringify({ url: ownedUrl.toString(), token: secret, merge_requests_events: true, note_events: true, push_events: false, enable_ssl_verification: true }),
     });
@@ -647,7 +648,7 @@ export async function deleteProjectWebhook(
 ): Promise<void> {
   const token = await getAccessToken(organizationId);
   const host = await getHost(organizationId);
-  const res = await fetch(
+  const res = await gitlabFetch(
     `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/hooks/${hookId}`,
     {
       method: "DELETE",
@@ -666,7 +667,7 @@ export async function getPullRequestReviewInput(organizationId: string, projectP
   const host = await getHost(organizationId);
   const base = `${apiBase(host)}/projects/${encodeURIComponent(projectPath)}/merge_requests/${mrIid}`;
   const read = async (suffix: string) => {
-    const response = await fetch(base + suffix, { headers: { Authorization: `Bearer ${token}` } });
+    const response = await gitlabFetch(base + suffix, { headers: { Authorization: `Bearer ${token}` } });
     if (!response.ok) throw new Error(`Failed to get GitLab review input: ${response.status}`);
     return response;
   };

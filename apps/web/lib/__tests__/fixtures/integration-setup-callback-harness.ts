@@ -7,6 +7,9 @@ process.env.BITBUCKET_CLIENT_SECRET = "fixture-secret";
 process.env.BITBUCKET_REDIRECT_URI = "https://octopus.example.test/api/bitbucket/callback";
 process.env.GITLAB_CLIENT_SECRET = "fixture-secret";
 process.env.GITLAB_REDIRECT_URI = "https://octopus.example.test/api/gitlab/callback";
+// These fixtures mock global fetch for a made-up GitLab host. Octopus Cloud would check
+// where that host resolves first (see public-fetch-harness.ts).
+process.env.OCTOPUS_SELF_HOSTED = "true";
 mock.module("server-only", () => ({}));
 mock.module("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => ({ value: "fixture-cookie" }), delete: () => {} }) }));
 mock.module("@/lib/auth", () => ({ auth: { api: { getSession: async () => ({ user: { id: "user" } }) } } }));

@@ -10,6 +10,7 @@ import { githubIndexRateScope } from "@/lib/github-index-rate-scope";
 import { githubIndexFetch, GitHubIndexDeferredError, GitHubIndexUnavailableError } from "@/lib/github-index-fetch";
 import * as bitbucketLib from "@/lib/bitbucket";
 import * as gitlabLib from "@/lib/gitlab";
+import { gitlabCloneConfig } from "@/lib/gitlab-http";
 import * as forgejoLib from "@/lib/forgejo";
 import { ForgejoResponseTooLargeError } from "@/lib/forgejo-http";
 import { ensureCollection, upsertChunks, deleteRepoFileChunks } from "@/lib/qdrant";
@@ -129,9 +130,11 @@ export async function indexRepository(
     // 1. Shallow clone the repo
     const cloneDir = join(tmpdir(), `octopus-${isGl ? "gl" : "bb"}-${repoId}-${Date.now()}`);
     let cloneUrl: string;
+    const gitConfig: Array<[key: string, value: string]> = [];
     if (isGl) {
       const gh = await gitlabLib.getCloneHost(organizationId);
       cloneUrl = `${gh}/${fullName}.git`;
+      gitConfig.push(...await gitlabCloneConfig(gh));
     } else {
       const [workspace, repoSlug] = fullName.split("/");
       cloneUrl = `https://bitbucket.org/${workspace}/${repoSlug}.git`;
@@ -142,6 +145,7 @@ export async function indexRepository(
     const gitAuthHeader = isGl
       ? `Basic ${Buffer.from(`oauth2:${token}`).toString("base64")}`
       : `Bearer ${token}`;
+    gitConfig.push(["http.extraHeader", `Authorization: ${gitAuthHeader}`]);
 
     try {
       onLog(`Cloning ${fullName}@${defaultBranch}...`);
@@ -162,9 +166,10 @@ export async function indexRepository(
           signal: cloneController.signal,
           env: {
             ...process.env,
-            GIT_CONFIG_COUNT: "1",
-            GIT_CONFIG_KEY_0: "http.extraHeader",
-            GIT_CONFIG_VALUE_0: `Authorization: ${gitAuthHeader}`,
+            GIT_CONFIG_COUNT: String(gitConfig.length),
+            ...Object.fromEntries(gitConfig.flatMap(([key, value], i) => [
+              [`GIT_CONFIG_KEY_${i}`, key], [`GIT_CONFIG_VALUE_${i}`, value],
+            ])),
           },
         });
       } catch (err) {

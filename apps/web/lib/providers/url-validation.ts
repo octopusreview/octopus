@@ -1,3 +1,7 @@
+import { isIP } from "node:net";
+import { isPublicForgejoAddress as isPublicAddress } from "@octopus/forgejo-connector/http";
+import { allowsPrivateDestinations } from "@/lib/self-hosted";
+
 /**
  * URL validation for provider base URLs accepted from per-org configuration.
  *
@@ -15,6 +19,10 @@
  * org-supplied URL becomes a `fetch()` baseURL. Throws on any rejection so
  * the provider can surface a clear error rather than performing the request.
  *
+ * This only checks the text of the URL. A name can still resolve to a private
+ * address, so requests to an org-supplied URL must also go through
+ * `customerFetch` (lib/public-fetch.ts), which checks the resolved address.
+ *
  * In self-hosted mode we permit private / loopback / link-local hosts since
  * those are how operators connect to Ollama-on-the-same-machine or
  * acp-on-an-internal-LAN. The `hosted` flag flips the default behavior:
@@ -23,42 +31,26 @@
 
 export type UrlValidationOptions = {
   /**
-   * When true, block private / loopback / link-local hosts. Defaults to
-   * `process.env.SELF_HOSTED !== "true"` so cloud deployments are protected
-   * by default and self-hosted users can point at localhost / 10.x / 192.168.x.
+   * When true, block private / loopback / link-local hosts. Defaults to true
+   * unless a self-hosted flag is set, so cloud deployments are protected by
+   * default and self-hosted users can point at localhost / 10.x / 192.168.x.
    */
   hosted?: boolean;
 };
 
-// Patterns run against the WHATWG-canonicalized hostname (brackets stripped),
-// so we only need to match canonical forms — e.g. `[0:0:0:0:0:0:0:1]` already
-// canonicalizes to `::1` before reaching these patterns.
-const PRIVATE_HOST_PATTERNS: RegExp[] = [
-  /^localhost$/i,
-  /^127\./,                                  // loopback
-  /^0\.0\.0\.0$/,                            // IPv4 wildcard — Linux/macOS route this to loopback
-  /^10\./,                                   // RFC1918
-  /^192\.168\./,                             // RFC1918
-  /^172\.(1[6-9]|2\d|3[01])\./,              // RFC1918
-  /^169\.254\./,                             // link-local (cloud metadata!)
-  /^fe80:/i,                                 // IPv6 link-local
-  /^::1$/i,                                  // IPv6 loopback
-  /^::$/,                                    // IPv6 unspecified
-  /^::ffff:/i,                               // IPv4-mapped IPv6 — kernel routes to embedded v4 (bypasses 169.254. via [::ffff:169.254.169.254])
-  /^2002:/i,                                 // 6to4 (RFC 3056) — embeds a v4 in the next 32 bits; [2002:7f00:1::] reaches 127.0.0.1
-  /^64:ff9b:/i,                              // NAT64 well-known prefix (RFC 6052) — last 32 bits is v4; [64:ff9b::a9fe:a9fe] reaches 169.254.169.254
-  /^::[0-9a-f]{1,4}:[0-9a-f]{1,4}$/i,        // IPv4-compatible IPv6 (RFC 4291 §2.5.5.1, deprecated) — `::a.b.c.d` canonicalizes to `::H:H` and reaches embedded v4
-  /^fc[0-9a-f][0-9a-f]:/i,                   // IPv6 unique local (fc00::/7)
-  /^fd[0-9a-f][0-9a-f]:/i,                   // IPv6 unique local
-];
-
 /**
- * Normalize the hostname returned by `URL` so the patterns above match
- * canonical strings only. `URL.hostname` keeps brackets on IPv6, and we
- * want consistent lowercase comparisons.
+ * Normalize the hostname returned by `URL` for the checks below.
+ * `URL.hostname` keeps brackets on IPv6 and a trailing dot on names.
  */
 function canonicalHost(parsed: URL): string {
-  return parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  return parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+}
+
+// WHATWG URL parsing already turned forms such as 127.1 or 0x7f000001 into a
+// canonical IP address, so an address check covers every spelling.
+function isPrivateHost(host: string): boolean {
+  if (isIP(host)) return !isPublicAddress(host);
+  return host === "localhost" || host.endsWith(".localhost");
 }
 
 /**
@@ -87,9 +79,9 @@ export function validateProviderUrl(
   }
 
   const host = canonicalHost(parsed);
-  const hosted = options.hosted ?? process.env.SELF_HOSTED !== "true";
+  const hosted = options.hosted ?? !allowsPrivateDestinations();
   if (hosted) {
-    if (PRIVATE_HOST_PATTERNS.some((re) => re.test(host))) {
+    if (isPrivateHost(host)) {
       throw new Error(
         `Provider URL host "${host}" is private/loopback/link-local; ` +
           "rejected in hosted mode (set SELF_HOSTED=true on the deployment if intentional).",

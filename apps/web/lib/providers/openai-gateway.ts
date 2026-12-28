@@ -1,6 +1,6 @@
 import "server-only";
 import { observeAiRequest, completionEvidence, sdkRequestOptions } from "./request-evidence";
-import OpenAI from "openai";
+import OpenAI, { type ClientOptions } from "openai";
 import type { AiCreateParams, AiResponse, AiProvider } from "./index";
 import { stripLoneSurrogates } from "./sanitize";
 
@@ -21,6 +21,8 @@ export type GatewayCallOptions = {
   modelPrefix: string;
   baseUrl: string;
   apiKey: string;
+  /** Required for an org-supplied baseUrl: pass a fetch that checks the resolved address. */
+  fetch?: ClientOptions["fetch"];
 };
 
 export async function callOpenAiGateway(
@@ -32,7 +34,7 @@ export async function callOpenAiGateway(
   // to another. opts.baseUrl is already a validated origin (path/query stripped
   // by the resolve path), so the SDK builds `<origin>/v1/chat/completions`.
   const baseURL = `${opts.baseUrl}/v1`;
-  const client = new OpenAI({ apiKey: opts.apiKey, baseURL });
+  const client = new OpenAI({ apiKey: opts.apiKey, baseURL, fetch: opts.fetch });
 
   const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [];
   if (params.system) messages.push({ role: "system", content: stripLoneSurrogates(params.system) });

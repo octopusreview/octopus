@@ -3,6 +3,7 @@ import { observeAiRequest, completionEvidence, sdkRequestOptions } from "./reque
 import OpenAI, { type ClientOptions } from "openai";
 import { prisma } from "@octopus/db";
 import type { Provider, AiCreateParams, AiResponse } from "./index";
+import { customerFetch } from "@/lib/public-fetch";
 import { validateProviderUrl } from "./url-validation";
 import { stripLoneSurrogates } from "./sanitize";
 
@@ -23,9 +24,9 @@ import { stripLoneSurrogates } from "./sanitize";
 const DEFAULT_BASE_URL = "http://localhost:11434";
 
 // The SDK otherwise discards connection-timeout causes when wrapping fetch errors.
-const ollamaFetch: NonNullable<ClientOptions["fetch"]> = async (input, init) => {
+const withConnectTimeoutCause = (send: NonNullable<ClientOptions["fetch"]>): NonNullable<ClientOptions["fetch"]> => async (input, init) => {
   try {
-    return await globalThis.fetch(input, init);
+    return await send(input, init);
   } catch (error) {
     const cause = (error as { cause?: { code?: unknown; syscall?: unknown } })?.cause;
     if (!init?.signal?.aborted && (cause?.code === "UND_ERR_CONNECT_TIMEOUT" || (cause?.code === "ETIMEDOUT" && cause.syscall === "connect"))) {
@@ -34,6 +35,9 @@ const ollamaFetch: NonNullable<ClientOptions["fetch"]> = async (input, init) => 
     throw error;
   }
 };
+const ollamaFetch = withConnectTimeoutCause((input, init) => globalThis.fetch(input, init));
+// The SDK always passes a URL string or object, never a Request.
+const orgOllamaFetch = withConnectTimeoutCause((input, init) => customerFetch(input as string | URL, init));
 
 /**
  * Parse + sanitize the operator-supplied base URL: require http(s) and reduce
@@ -85,8 +89,9 @@ function getClient(): OpenAI {
  * Per-org override: an org admin can set `Organization.ollamaBaseUrl` to point
  * at a non-default Ollama host, overriding the OLLAMA_SERVER_URL env default.
  * The URL is org-admin-supplied, so it becomes the target of a server-side
- * fetch — validate it (SSRF: blocks loopback/RFC1918/link-local in hosted mode)
- * before building a client. Returns null when no per-org URL is set so the
+ * fetch — validate it before building a client and send requests through
+ * `customerFetch`, which also checks the address the name resolves to (SSRF:
+ * blocks loopback/RFC1918/link-local in hosted mode). Returns null when no per-org URL is set so the
  * caller falls back to the env-configured platform client.
  */
 async function resolveOrgClient(orgId: string | null): Promise<OpenAI | null> {
@@ -100,7 +105,7 @@ async function resolveOrgClient(orgId: string | null): Promise<OpenAI | null> {
   // Not cached: per-org base URLs vary, so the platformClient singleton can't
   // serve them. The env-level basic-auth credentials are host-specific and
   // intentionally not applied to a per-org host.
-  return new OpenAI({ apiKey: "ollama", baseURL: `${base}/v1`, fetch: ollamaFetch });
+  return new OpenAI({ apiKey: "ollama", baseURL: `${base}/v1`, fetch: orgOllamaFetch });
 }
 
 export const ollamaProvider: Provider = {

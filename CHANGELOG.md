@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.35] - 2026-12-29
+
+### Changed
+
+- The product has a new name, Mergwell, and a new logo. The app, the docs, the emails, the CLI's messages and the review comments now use it. Your account, repositories, settings and API keys stay as they are.
+- The site's address is now `https://mergwell.ai`. Pages on the previous address redirect there. API calls to the previous address keep working for the next six months, so an existing GitHub Action or CLI setup needs no change today.
+- You can ask for a review by mentioning `@mergwell` in a pull request comment, or `/mergwell` on Forgejo. The earlier mention keeps working.
+- Self-hosted installs need no configuration change. Environment variables, image names and the `octp` command keep their names.
+
 ## [1.4.34] - 2026-12-02
 
 ### Changed

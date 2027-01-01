@@ -2,21 +2,22 @@ import { createInterface } from "node:readline";
 import { loadCredentials } from "../lib/credentials.js";
 import { getJson, isTransportSafe, postJson } from "../lib/api.js";
 import { sanitizeTerminal } from "../lib/output.js";
+import { envVar } from "../lib/paths.js";
 
 /**
- * `octp admin` — operator-only commands against the /api/admin/* endpoints.
+ * `mergwell admin` — operator-only commands against the /api/admin/* endpoints.
  *
  * Auth is deliberately NOT the customer device-flow token (that is org-scoped):
  * these endpoints are gated by the server's ADMIN_API_SECRET, supplied here
- * via OCTOPUS_ADMIN_SECRET (or ADMIN_API_SECRET) in the environment. The base
+ * via MERGWELL_ADMIN_SECRET (or ADMIN_API_SECRET) in the environment. The base
  * URL falls back to the signed-in credentials' baseUrl so self-hosted
  * operators get the right default without extra flags.
  *
  * Subcommands:
- *   octp admin incidents [--since 3h] [--match 429]
- *   octp admin incidents notify --incident-key <key> [--since 3h] [--match 429]
+ *   mergwell admin incidents [--since 3h] [--match 429]
+ *   mergwell admin incidents notify --incident-key <key> [--since 3h] [--match 429]
  *        [--credits 5] [--summary "…"] [--template slug] [--send] [--yes] [--force]
- *   octp admin credits grant --org <slug|id> --amount 10 --reason "…" [--yes] [--force]
+ *   mergwell admin credits grant --org <slug|id> --amount 10 --reason "…" [--yes] [--force]
  *
  * `incidents notify` is dry-run unless --send is passed, and --send asks for
  * an interactive confirmation unless --yes is passed. The server enforces the
@@ -78,13 +79,13 @@ interface GrantResponse {
 }
 
 function printAdminHelp(): void {
-  console.log(`octp admin — operator commands (requires OCTOPUS_ADMIN_SECRET)
+  console.log(`mergwell admin — operator commands (requires MERGWELL_ADMIN_SECRET)
 
 Usage:
-  octp admin incidents [--since 3h] [--match 429]
+  mergwell admin incidents [--since 3h] [--match 429]
       List orgs with failed reviews in the window, with admin recipients.
 
-  octp admin incidents notify --incident-key <key> [options]
+  mergwell admin incidents notify --incident-key <key> [options]
       Email affected orgs' owners/admins + optionally grant free credits.
       Dry-run by default; add --send to execute (asks to confirm).
       --since <3h|45m|2d|ISO>   window (default 3h, max 30d)
@@ -96,12 +97,12 @@ Usage:
       --yes                     skip the interactive confirmation
       --force                   allow credits above the cap
 
-  octp admin credits grant --org <slug|id> --amount <usd> --reason <text> [--yes] [--force]
+  mergwell admin credits grant --org <slug|id> --amount <usd> --reason <text> [--yes] [--force]
       One-off goodwill grant to a single org's free-credit balance.
 
 Common flags:
-  --url <base>                  API base (default: OCTOPUS_ADMIN_URL, then your
-                                signed-in baseUrl from ~/.octopus/credentials)
+  --url <base>                  API base (default: MERGWELL_ADMIN_URL, then your
+                                signed-in baseUrl from ~/.mergwell/credentials)
   --insecure                    Allow sending the admin secret over cleartext
                                 HTTP to a non-local host (not recommended)
 `);
@@ -116,19 +117,19 @@ function getFlag(argv: string[], name: string): string | undefined {
 }
 
 async function resolveContext(argv: string[]): Promise<AdminContext | null> {
-  const secret = process.env.OCTOPUS_ADMIN_SECRET || process.env.ADMIN_API_SECRET;
+  const secret = envVar("ADMIN_SECRET") || process.env.ADMIN_API_SECRET;
   if (!secret) {
-    console.error("No admin secret. Set OCTOPUS_ADMIN_SECRET to the server's ADMIN_API_SECRET.");
+    console.error("No admin secret. Set MERGWELL_ADMIN_SECRET to the server's ADMIN_API_SECRET.");
     return null;
   }
 
-  let baseUrl = getFlag(argv, "--url") || process.env.OCTOPUS_ADMIN_URL;
+  let baseUrl = getFlag(argv, "--url") || envVar("ADMIN_URL");
   if (!baseUrl) {
     const creds = await loadCredentials();
     baseUrl = creds?.baseUrl;
   }
   if (!baseUrl) {
-    console.error("No API base URL. Pass --url, set OCTOPUS_ADMIN_URL, or sign in with `octp` first.");
+    console.error("No API base URL. Pass --url, set MERGWELL_ADMIN_URL, or sign in with `mergwell` first.");
     return null;
   }
 
@@ -290,7 +291,7 @@ async function creditsGrant(argv: string[], ctx: AdminContext): Promise<number> 
   const amountRaw = getFlag(argv, "--amount");
   const reason = getFlag(argv, "--reason");
   if (!org || !amountRaw || !reason) {
-    console.error("Usage: octp admin credits grant --org <slug|id> --amount <usd> --reason <text> [--yes] [--force]");
+    console.error("Usage: mergwell admin credits grant --org <slug|id> --amount <usd> --reason <text> [--yes] [--force]");
     return 2;
   }
   const amountUsd = Number(amountRaw);
@@ -343,7 +344,7 @@ export async function adminCommand(argv: string[]): Promise<number> {
   if (sub === "credits") {
     if (argv[1] === "grant") return await creditsGrant(argv.slice(2), ctx);
     console.error(`Unknown credits subcommand: ${argv[1] ?? "(none)"}`);
-    console.error("Try: octp admin credits grant --help");
+    console.error("Try: mergwell admin credits grant --help");
     return 2;
   }
 

@@ -18,7 +18,7 @@ type OrgModel = { provider: string; model: string; displayName: string | null; i
  * Review model step.
  *
  * On Cloud the org's review model is a server-side setting; the provider and
- * model picked here only override local `octp review` runs. So the first
+ * model picked here only override local `mergwell review` runs. So the first
  * screen offers the org default (Enter) and a local override as the second
  * choice. Self-hosted users get the recommended provider/model pair first.
  * The full picker lists ready providers only; Ollama (local) is hidden on
@@ -62,7 +62,7 @@ export function ProviderStep({ onNext, isCloud }: ProviderStepProps) {
         <Text bold>Review model</Text>
         <Text dimColor>
           Reviews on Cloud use your org's default model{current ? `: ${current}` : ""}. A change here
-          only overrides local "octp review" runs.
+          only overrides local "mergwell review" runs.
         </Text>
         <Text> </Text>
         <SelectInput
@@ -116,7 +116,7 @@ export function ProviderStep({ onNext, isCloud }: ProviderStepProps) {
       <Text bold>Pick an AI provider</Text>
       <Text dimColor>
         {isCloud
-          ? "Overrides the model for local \"octp review\" runs only. Cloud PR reviews keep the org default."
+          ? "Overrides the model for local \"mergwell review\" runs only. Cloud PR reviews keep the org default."
           : "The provider runs your code reviews. You can change this later."}
       </Text>
       <Text> </Text>

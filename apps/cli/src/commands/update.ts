@@ -10,7 +10,7 @@ const CURRENT = pkg.version;
 
 const RELEASES_URL = "https://api.github.com/repos/octopusreview/octopus/releases";
 const TAG_PREFIX = "octp-v";
-const DEFAULT_SERVER = "https://octopus-review.ai";
+const DEFAULT_SERVER = "https://mergwell.ai";
 
 type GithubRelease = { tag_name?: unknown };
 
@@ -30,10 +30,10 @@ function compareSemver(a: string, b: string): number {
 }
 
 function printHelp(): void {
-  console.log(`octp update — check for a newer octp CLI release
+  console.log(`mergwell update — check for a newer mergwell CLI release
 
 Usage:
-  octp update [--check]
+  mergwell update [--check]
 
 This command only CHECKS GitHub for the latest published CLI release and prints
 the upgrade instruction. It does NOT download or replace the binary in-process.
@@ -43,7 +43,7 @@ Flags:
   -h, --help    Show this help`);
 }
 
-/** `octp update` — check GitHub for a newer octp CLI release and instruct how to upgrade. */
+/** `mergwell update` — check GitHub for a newer mergwell CLI release and instruct how to upgrade. */
 export async function updateCommand(argv: string[]): Promise<number> {
   if (hasFlag(argv, "--help", "-h")) {
     printHelp();
@@ -88,12 +88,12 @@ export async function updateCommand(argv: string[]): Promise<number> {
   }
 
   if (compareSemver(latest, CURRENT) > 0) {
-    info(`A new version of octp is available: ${c.green(latest)} (you have ${CURRENT})`);
+    info(`A new version of mergwell is available: ${c.green(latest)} (you have ${CURRENT})`);
     info("Upgrade with:");
     info(`  ${c.cyan(`curl -fsSL ${server}/install.sh | sh`)}`);
     return 0;
   }
 
-  success(`octp is up to date (${CURRENT}).`);
+  success(`mergwell is up to date (${CURRENT}).`);
   return 0;
 }

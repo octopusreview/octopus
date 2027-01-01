@@ -9,7 +9,7 @@ import { resolveRepo } from "../lib/repo-resolver.js";
 import { sanitizeTerminal } from "../lib/output.js";
 
 /**
- * `octp review` — pre-PR review of local changes.
+ * `mergwell review` — pre-PR review of local changes.
  *
  * Computes a diff of your working tree (or staged-only, or since-ref),
  * resolves the current git remote to a registered Mergwell repository,
@@ -75,7 +75,7 @@ export async function reviewCommand(argv: string[]): Promise<number> {
   const creds = await loadCredentials();
   if (!creds) {
     console.error(
-      "No credentials. Run `octp` to sign in first, or `octp onboard` to redo the wizard.",
+      "No credentials. Run `mergwell` to sign in first, or `mergwell onboard` to redo the wizard.",
     );
     return 2;
   }
@@ -85,7 +85,7 @@ export async function reviewCommand(argv: string[]): Promise<number> {
     return 0;
   }
 
-  // PR-review path: `octp review --pr <n>` or `octp review <n|url>` triggers a
+  // PR-review path: `mergwell review --pr <n>` or `mergwell review <n|url>` triggers a
   // server-side review of an existing PR (posted as comments) — distinct from
   // the local working-tree diff review below. A positional arg (one that isn't
   // a flag value) signals PR intent.
@@ -191,7 +191,7 @@ export async function reviewCommand(argv: string[]): Promise<number> {
         } else if (indexResult.reason === "timeout") {
           console.error(
             "Indexing is still running on the server (timed out after 10 min). " +
-              "Continuing in bare mode for this run — re-run `octp review` later for context-aware output.",
+              "Continuing in bare mode for this run — re-run `mergwell review` later for context-aware output.",
           );
         } else {
           console.error(
@@ -212,7 +212,7 @@ export async function reviewCommand(argv: string[]): Promise<number> {
 
   // Honour the wizard's model pick if it set one. The server's
   // `getReviewModel` chain only considers repo/org/platform defaults, not
-  // anything saved to ~/.octopus/config.json. Without this pass-through,
+  // anything saved to ~/.mergwell/config.json. Without this pass-through,
   // a user who picked Ollama in the wizard would still get hit by whatever
   // the org default is (often missing API key → 500).
   const localConfig = await loadConfig();
@@ -482,7 +482,7 @@ function computeDiff(mode: ReviewMode): { ok: true; diff: string } | { ok: false
     return {
       ok: false,
       error:
-        "Not a git repository. Run `octp review` from inside a repo, or `cd` into one first.",
+        "Not a git repository. Run `mergwell review` from inside a repo, or `cd` into one first.",
     };
   }
   if (mode.kind === "staged") {
@@ -577,7 +577,7 @@ type RenderedData = ReviewResponse & { truncated?: boolean };
 function renderHuman(data: RenderedData, repoFullName: string): void {
   const { findings, model, usage } = data;
   console.log(
-    `${COLOR.bold}octp review${COLOR.reset}  ${COLOR.dim}${sanitizeTerminal(repoFullName)} · ${sanitizeTerminal(model)} · ${usage.inputTokens}→${usage.outputTokens} tokens${COLOR.reset}`,
+    `${COLOR.bold}mergwell review${COLOR.reset}  ${COLOR.dim}${sanitizeTerminal(repoFullName)} · ${sanitizeTerminal(model)} · ${usage.inputTokens}→${usage.outputTokens} tokens${COLOR.reset}`,
   );
   if (data.bareMode) {
     console.log(
@@ -623,7 +623,7 @@ function renderHuman(data: RenderedData, repoFullName: string): void {
 
 function renderMarkdown(data: RenderedData): string {
   const lines: string[] = [];
-  lines.push(`# octp review`);
+  lines.push(`# mergwell review`);
   lines.push("");
   lines.push(`Model: \`${sanitizeTerminal(data.model)}\``);
   if (data.truncated) lines.push(`> ⚠ diff was truncated — findings may be incomplete`);
@@ -660,13 +660,13 @@ function renderMarkdown(data: RenderedData): string {
 // ── Help ─────────────────────────────────────────────────────────────────────
 
 function printHelp(): void {
-  console.log(`octp review — pre-PR review of local changes
+  console.log(`mergwell review — pre-PR review of local changes
 
 Usage:
-  octp review                        Review upstream..HEAD plus uncommitted changes
-  octp review --staged               Review only \`git diff --staged\` output
-  octp review --since <ref>          Review since a given ref (eg. HEAD~3, main)
-  octp review --pr <n|url>           Review an existing PR/MR — posts comments (123 or a GH/GL/BB URL)
+  mergwell review                        Review upstream..HEAD plus uncommitted changes
+  mergwell review --staged               Review only \`git diff --staged\` output
+  mergwell review --since <ref>          Review since a given ref (eg. HEAD~3, main)
+  mergwell review --pr <n|url>           Review an existing PR/MR — posts comments (123 or a GH/GL/BB URL)
 
 Flags:
   --strict                           Exit 1 if any critical (🔴) findings — for pre-commit hooks

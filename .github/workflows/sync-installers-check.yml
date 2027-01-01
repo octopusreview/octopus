@@ -61,10 +61,12 @@ jobs:
           $out | Write-Host
           if (-not ($out -match "^Latest release: octp-v")) { throw "install.ps1 did not resolve an octp-v* release" }
       # Full installs: the command must work under its name and both aliases.
+      # The job sets the earlier OCTOPUS_INSTALL_* names; these steps set the
+      # MERGWELL_INSTALL_* ones, which must win.
       - name: install.sh installs mergwell with its aliases
         env:
-          OCTOPUS_INSTALL_RESOLVE_ONLY: "0"
-          OCTOPUS_INSTALL_DIR: /tmp/mergwell-sh
+          MERGWELL_INSTALL_RESOLVE_ONLY: "0"
+          MERGWELL_INSTALL_DIR: /tmp/mergwell-sh
         run: |
           bash apps/cli/install/install.sh
           for name in mergwell mgw octp; do /tmp/mergwell-sh/$name --version; done
@@ -72,8 +74,8 @@ jobs:
       - name: install.ps1 installs mergwell with its aliases
         shell: pwsh
         env:
-          OCTOPUS_INSTALL_RESOLVE_ONLY: "0"
-          OCTOPUS_INSTALL_DIR: /tmp/mergwell-ps
+          MERGWELL_INSTALL_RESOLVE_ONLY: "0"
+          MERGWELL_INSTALL_DIR: /tmp/mergwell-ps
         run: |
           & pwsh -NoProfile -File apps/cli/install/install.ps1
           if ($LASTEXITCODE -ne 0) { throw "install.ps1 failed" }

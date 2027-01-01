@@ -11,7 +11,7 @@ import { positionals, hasFlag } from "../lib/args.js";
 import { success, error, info, heading, table, c, sanitizeTerminal } from "../lib/output.js";
 
 /**
- * `octp account` — manage signed-in profiles (Azure-CLI `az account` style).
+ * `mergwell account` — manage signed-in profiles (Azure-CLI `az account` style).
  *   list           Table of all accounts (* marks active)
  *   set [name]     Switch active; no name → list, then pick interactively
  *   show           Show the active account
@@ -35,7 +35,7 @@ export async function accountCommand(argv: string[]): Promise<number> {
 async function listAccounts(): Promise<number> {
   const profiles = await listProfiles();
   if (profiles.length === 0) {
-    info("No accounts yet. Run `octp login` to add one.");
+    info("No accounts yet. Run `mergwell login` to add one.");
     return 0;
   }
   heading("Accounts");
@@ -66,7 +66,7 @@ async function showAccount(): Promise<number> {
     }
     info(`server: ${sanitizeTerminal(creds.baseUrl)}`);
   } else {
-    info(c.dim("(active account has no saved credentials — run `octp login`)"));
+    info(c.dim("(active account has no saved credentials — run `mergwell login`)"));
   }
   return 0;
 }
@@ -74,7 +74,7 @@ async function showAccount(): Promise<number> {
 async function setAccount(name?: string): Promise<number> {
   const profiles = await listProfiles();
   if (profiles.length === 0) {
-    error("No accounts yet. Run `octp login` to add one.");
+    error("No accounts yet. Run `mergwell login` to add one.");
     return 2;
   }
 
@@ -82,7 +82,7 @@ async function setAccount(name?: string): Promise<number> {
   if (!target) {
     // "List before you switch": show the numbered list, then prompt.
     if (!process.stdin.isTTY) {
-      error("Specify an account name (no TTY for interactive selection). `octp account list` to see them.");
+      error("Specify an account name (no TTY for interactive selection). `mergwell account list` to see them.");
       return 2;
     }
     printNumbered(profiles);
@@ -106,14 +106,14 @@ async function setAccount(name?: string): Promise<number> {
 
 async function removeAccount(name?: string): Promise<number> {
   if (!name) {
-    error("Usage: octp account remove <name>");
+    error("Usage: mergwell account remove <name>");
     return 2;
   }
   try {
     const { newActive } = await removeProfile(name);
     success(`Removed account ${sanitizeTerminal(name)}.`);
     if (newActive) info(`Active account → ${sanitizeTerminal(newActive)}`);
-    else info("No accounts remain. Run `octp login` to add one.");
+    else info("No accounts remain. Run `mergwell login` to add one.");
     return 0;
   } catch (e) {
     error(e instanceof Error ? e.message : String(e));
@@ -146,18 +146,18 @@ function promptSelect(names: string[]): Promise<string | null> {
 }
 
 function printHelp(): void {
-  console.log(`octp account — manage signed-in profiles
+  console.log(`mergwell account — manage signed-in profiles
 
 Usage:
-  octp account list              List all accounts (* = active)
-  octp account set [name]        Switch active account (no name → pick from a list)
-  octp account show              Show the active account
-  octp account remove <name>     Delete an account
+  mergwell account list              List all accounts (* = active)
+  mergwell account set [name]        Switch active account (no name → pick from a list)
+  mergwell account show              Show the active account
+  mergwell account remove <name>     Delete an account
 
 Global:
   --account <name>               Use a specific account for one command
-                                 (e.g. octp whoami --account work)
+                                 (e.g. mergwell whoami --account work)
 
-Add an account with: octp login --account <name>
+Add an account with: mergwell login --account <name>
 `);
 }

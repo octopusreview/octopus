@@ -19,7 +19,7 @@ export type OctopusConfig = {
   selfHostedBaseUrl?: string;
   /**
    * Custom Ollama base URL. Only set when the user picked Ollama in the wizard
-   * AND overrode the default. `octp agent serve` reads this — env var
+   * AND overrode the default. `mergwell agent serve` reads this — env var
    * OLLAMA_BASE_URL still wins, then this, then the built-in default
    * `http://localhost:11434`.
    */
@@ -31,7 +31,7 @@ export const DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434";
 /**
  * One-shot remap for Anthropic model IDs persisted by older CLI versions.
  * The pre-dated-IDs catalog wrote `claude-sonnet-4-6` / `claude-opus-4-7` /
- * `claude-haiku-4-5` to ~/.octopus/config.json, but those strings are NOT in
+ * `claude-haiku-4-5` to ~/.mergwell/config.json, but those strings are NOT in
  * the server's exact-key pricing map, so usage logged under them prices to
  * $0 and bypasses the org spend-limit check — the exact bypass the catalog
  * fix was meant to close. Bumping CONFIG_VERSION would force re-onboarding

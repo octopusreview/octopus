@@ -4,12 +4,12 @@ import { positionals, hasFlag } from "../lib/args.js";
 import { success, error, info, c, sanitizeTerminal } from "../lib/output.js";
 
 /**
- * `octp agent watch [path]` — manage the per-account watch-list that
- * `octp agent serve` uses to serve code-search tasks. Maps a local dir to the
+ * `mergwell agent watch [path]` — manage the per-account watch-list that
+ * `mergwell agent serve` uses to serve code-search tasks. Maps a local dir to the
  * `owner/repo` its git origin points at.
- *   octp agent watch [path]      add (defaults to cwd)
- *   octp agent watch --list      show the watch-list
- *   octp agent watch [path] --remove   stop watching a dir
+ *   mergwell agent watch [path]      add (defaults to cwd)
+ *   mergwell agent watch --list      show the watch-list
+ *   mergwell agent watch [path] --remove   stop watching a dir
  */
 export async function agentWatchCommand(argv: string[]): Promise<number> {
   if (hasFlag(argv, "--help", "-h")) {
@@ -20,7 +20,7 @@ export async function agentWatchCommand(argv: string[]): Promise<number> {
   if (hasFlag(argv, "--list")) {
     const cfg = await loadWatchConfig();
     if (cfg.entries.length === 0) {
-      info("No watched repos for this account. `octp agent watch [path]` to add one.");
+      info("No watched repos for this account. `mergwell agent watch [path]` to add one.");
       return 0;
     }
     info("Watched repos (current account):");
@@ -48,19 +48,19 @@ export async function agentWatchCommand(argv: string[]): Promise<number> {
     return 2;
   }
   success(`Watching ${sanitizeTerminal(res.entry.path)} → ${sanitizeTerminal(res.entry.repoFullName)}`);
-  info(c.dim("Run `octp agent serve` to serve code-search tasks for it."));
+  info(c.dim("Run `mergwell agent serve` to serve code-search tasks for it."));
   return 0;
 }
 
 function printHelp(): void {
-  console.log(`octp agent watch — manage the code-search watch-list (per account)
+  console.log(`mergwell agent watch — manage the code-search watch-list (per account)
 
 Usage:
-  octp agent watch [path]        Watch a repo dir (defaults to current dir)
-  octp agent watch --list        List watched repos for the active account
-  octp agent watch [path] --remove   Stop watching a dir
+  mergwell agent watch [path]        Watch a repo dir (defaults to current dir)
+  mergwell agent watch --list        List watched repos for the active account
+  mergwell agent watch [path] --remove   Stop watching a dir
 
-The watch-list maps a local directory to its git \`origin\` repo. \`octp agent
+The watch-list maps a local directory to its git \`origin\` repo. \`mergwell agent
 serve\` registers those repos and answers code-search questions about them
 (from cloud "Ask Mergwell") against your live local files.
 `);

@@ -1,5 +1,5 @@
 /**
- * `octp repo` — list / status / index / analyze connected repositories.
+ * `mergwell repo` — list / status / index / analyze connected repositories.
  *
  * Ported from the standalone @octp/cli (commands/repo/*). The old CLI used
  * commander + ora spinners and threw ApiError; here each subcommand is a plain
@@ -19,7 +19,7 @@ import type { ApiRepo } from "../lib/types.js";
 const POLL_INTERVAL_MS = 3000;
 const MAX_ATTEMPTS = 200;
 
-const USAGE = `Usage: octp repo <command> [repo]
+const USAGE = `Usage: mergwell repo <command> [repo]
 
 Commands:
   list                 List all connected repositories (default)
@@ -91,7 +91,7 @@ export async function repoCommand(argv: string[]): Promise<number> {
 
   const creds = await loadCredentials();
   if (!creds) {
-    error("Not signed in. Run `octp login`.");
+    error("Not signed in. Run `mergwell login`.");
     return 2;
   }
 
@@ -107,7 +107,7 @@ export async function repoCommand(argv: string[]): Promise<number> {
     case "analyze":
       return await analyzeRepo(creds, repoArg);
     case "chat":
-      info("`octp repo chat` moved to `octp chat`");
+      info("`mergwell repo chat` moved to `mergwell chat`");
       return 2;
     default:
       error(`Unknown subcommand: ${sub}`);

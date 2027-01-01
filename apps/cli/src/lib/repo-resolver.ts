@@ -64,7 +64,7 @@ export async function resolveRepo(creds: Credentials, repoArg?: string): Promise
         r.name.toLowerCase() === lower,
     );
     if (!match) {
-      return { ok: false, error: `Repository "${repoArg}" not found. Run \`octp repo list\` to see available repos.` };
+      return { ok: false, error: `Repository "${repoArg}" not found. Run \`mergwell repo list\` to see available repos.` };
     }
     return { ok: true, repo: match };
   }
@@ -81,7 +81,7 @@ export async function resolveRepo(creds: Credentials, repoArg?: string): Promise
   if (!match) {
     return {
       ok: false,
-      error: `Repository "${fullName}" is not connected to your Mergwell organization. Run \`octp repo list\` to see available repos.`,
+      error: `Repository "${fullName}" is not connected to your Mergwell organization. Run \`mergwell repo list\` to see available repos.`,
     };
   }
   return { ok: true, repo: match };

@@ -24,7 +24,7 @@ import { setOrganizationOverride } from "./lib/organizations.js";
 import { isOrganizationCommand, prepareCommandOrganization } from "./lib/command-organization.js";
 import { accountCommand } from "./commands/account.js";
 import { ensureProfilesMigrated, isValidProfileName, ensureProfile, setActiveProfile } from "./lib/profile.js";
-import { setActiveProfileOverride } from "./lib/paths.js";
+import { envVar, setActiveProfileOverride } from "./lib/paths.js";
 import { flagValue } from "./lib/args.js";
 import pkg from "../package.json" with { type: "json" };
 
@@ -48,67 +48,69 @@ function stripValueFlag(argv: string[], flag: string): string[] {
  * Top-level CLI entry. Parses the first arg as a subcommand and dispatches.
  *
  * Layout:
- *   octp                  → if not onboarded, run the wizard; otherwise print
+ *   mergwell                  → if not onboarded, run the wizard; otherwise print
  *                           a one-line hint. With --skip-onboard or non-TTY
  *                           stdin, exit 0 without rendering.
- *   octp onboard [--reset]→ run the wizard explicitly
- *   octp review <pr>      → trigger a review on demand          (TODO — WS2/CLI)
- *   octp agent serve      → start the local-agent bridge        (TODO — WS2.7)
- *   octp config <get|set> → manage ~/.octopus/config.json       (TODO)
- *   octp doctor           → environment + auth health check     (TODO — WS6.6)
- *   octp --version | -v   → print version
- *   octp --help | -h      → print help
+ *   mergwell onboard [--reset]→ run the wizard explicitly
+ *   mergwell review <pr>      → trigger a review on demand          (TODO — WS2/CLI)
+ *   mergwell agent serve      → start the local-agent bridge        (TODO — WS2.7)
+ *   mergwell config <get|set> → manage ~/.mergwell/config.json       (TODO)
+ *   mergwell doctor           → environment + auth health check     (TODO — WS6.6)
+ *   mergwell --version | -v   → print version
+ *   mergwell --help | -h      → print help
  *
  * Unknown subcommands and flags fail fast with a help hint — the WS6.6 pattern.
  */
 
 function printHelp(): void {
-  console.log(`octp ${VERSION} — Mergwell CLI
+  console.log(`mergwell ${VERSION} — Mergwell CLI
 
 Usage:
-  octp                       Onboarding wizard (first run) or status hint
-  octp onboard [--reset]     Run the onboarding wizard
-  octp onboard --agent --json [--repo owner/name]   Resumable GitHub setup for AI agents
+  mergwell                       Onboarding wizard (first run) or status hint
+  mergwell onboard [--reset]     Run the onboarding wizard
+  mergwell onboard --agent --json [--repo owner/name]   Resumable GitHub setup for AI agents
 
 Auth & accounts:
-  octp login [--token ...]   Sign in (browser device-flow or --token)
-  octp logout                Remove the active account's credentials
-  octp whoami                Show the signed-in user + org
-  octp setup-token           Print a token to stdout (for CI/CD)
-  octp account <list|set|show|remove>   Manage signed-in accounts (profiles)
-  octp org list [--json]      List organisations available to your user
+  mergwell login [--token ...]   Sign in (browser device-flow or --token)
+  mergwell logout                Remove the active account's credentials
+  mergwell whoami                Show the signed-in user + org
+  mergwell setup-token           Print a token to stdout (for CI/CD)
+  mergwell account <list|set|show|remove>   Manage signed-in accounts (profiles)
+  mergwell org list [--json]      List organisations available to your user
 
 Reviews:
-  octp review [--staged|--since <ref>]   Review local changes pre-PR
-  octp review --pr <n|url>               Review an existing PR/MR (posts comments)
-  octp chat [repo] [-p <msg>] [-g]       Chat with your codebase
+  mergwell review [--staged|--since <ref>]   Review local changes pre-PR
+  mergwell review --pr <n|url>               Review an existing PR/MR (posts comments)
+  mergwell chat [repo] [-p <msg>] [-g]       Chat with your codebase
 
 Repositories & knowledge:
-  octp repo <list|status|index|analyze> [repo]   Manage connected repos
-  octp knowledge <list|add|remove>               Manage the knowledge base
-  octp analyze-deps <repo-url>                    Scan dependencies for advisories
-  octp usage                                     Show spend + token usage
+  mergwell repo <list|status|index|analyze> [repo]   Manage connected repos
+  mergwell knowledge <list|add|remove>               Manage the knowledge base
+  mergwell analyze-deps <repo-url>                    Scan dependencies for advisories
+  mergwell usage                                     Show spend + token usage
 
 Agent & ops:
-  octp agent serve           Run the local agent (Ollama LLM tasks + code-search)
-  octp agent watch [path]    Watch a repo dir so cloud chat can search it locally
-  octp config <get|set|list> Manage ~/.octopus/config.json
-  octp skills <list|install|update|remove>       Manage AI-agent skills
-  octp admin <subcommand>    Operator ops: incident emails + goodwill credits
-                             (see \`octp admin --help\`; needs OCTOPUS_ADMIN_SECRET)
-  octp doctor                Environment + auth health check
-  octp update [--check]      Update the CLI
+  mergwell agent serve           Run the local agent (Ollama LLM tasks + code-search)
+  mergwell agent watch [path]    Watch a repo dir so cloud chat can search it locally
+  mergwell config <get|set|list> Manage ~/.mergwell/config.json
+  mergwell skills <list|install|update|remove>       Manage AI-agent skills
+  mergwell admin <subcommand>    Operator ops: incident emails + goodwill credits
+                                 (see \`mergwell admin --help\`; needs MERGWELL_ADMIN_SECRET)
+  mergwell doctor                Environment + auth health check
+  mergwell update [--check]      Update the CLI
 
 Flags:
   --account <name>           Use a specific user/account profile for one command
   --org <slug|id>            Select an organisation (otherwise infer from the repository)
   --version, -v              Print version
   --help, -h                 Print this help
-  (run \`octp <command> --help\` for command-specific flags)
+  (run \`mergwell <command> --help\` for command-specific flags)
 
 Environment:
-  OCTOPUS_HOME               Override the config/secrets directory (default ~/.octopus)
-  OCTOPUS_NO_ONBOARD=1       Permanently skip the first-run wizard
+  MERGWELL_HOME              Override the config/secrets directory (default ~/.mergwell;
+                             an existing ~/.octopus stays in use)
+  MERGWELL_NO_ONBOARD=1      Permanently skip the first-run wizard
+  (the earlier OCTOPUS_* names of these variables are still read)
 
 Docs:  https://github.com/octopusreview/octopus
 `);
@@ -167,14 +169,14 @@ async function main(rawArgv: string[]): Promise<number> {
   // No subcommand: gate on first-run + TTY, then render the wizard (or exit cleanly).
   if (first === undefined || first.startsWith("-")) {
     if (argv.includes("--skip-onboard")) return 0;
-    if (process.env.OCTOPUS_NO_ONBOARD === "1") return 0;
+    if (envVar("NO_ONBOARD") === "1") return 0;
     if (!process.stdin.isTTY) return 0;
 
     const config = await loadConfig();
     if (isOnboarded(config) && !argv.includes("--reset")) {
       // For now, an onboarded user with no subcommand just sees a one-line hint.
       // Interactive dashboard belongs in a follow-up PR.
-      console.log("You're set. Try `octp --help` for available commands.");
+      console.log("You're set. Try `mergwell --help` for available commands.");
       return 0;
     }
     {
@@ -190,10 +192,10 @@ async function main(rawArgv: string[]): Promise<number> {
   }
 
   if (first === "onboard") {
-    if (orgFlag && !argv.includes("--agent")) { console.error("Use --org with octp onboard --agent --json."); return 2; }
+    if (orgFlag && !argv.includes("--agent")) { console.error("Use --org with mergwell onboard --agent --json."); return 2; }
     if (argv.includes("--agent")) return await onboardAgentCommand(argv.slice(1));
     if (argv.slice(1).some((arg) => arg !== "--reset")) {
-      console.error("Use octp onboard [--reset] or octp onboard --agent --json [--repo owner/name].");
+      console.error("Use mergwell onboard [--reset] or mergwell onboard --agent --json [--repo owner/name].");
       return 2;
     }
     {
@@ -252,20 +254,20 @@ async function main(rawArgv: string[]): Promise<number> {
       if (sub === "serve") return await agentServeCommand(argv.slice(2));
       if (sub === "watch") return await agentWatchCommand(argv.slice(2));
       console.error(`Unknown agent subcommand: ${sub ?? "(none)"}`);
-      console.error("Try: octp agent serve | octp agent watch");
+      console.error("Try: mergwell agent serve | mergwell agent watch");
       return 2;
     }
   }
 
   console.error(`Unknown command: ${first}`);
-  console.error("Run `octp --help` for a list of commands.");
+  console.error("Run `mergwell --help` for a list of commands.");
   return 2;
 }
 
 // Reusable entry point for other packages that want to embed onboarding.
 export async function ensureOnboardCompleted(argv: string[] = process.argv.slice(2)): Promise<void> {
   if (argv.includes("--skip-onboard")) return;
-  if (process.env.OCTOPUS_NO_ONBOARD === "1") return;
+  if (envVar("NO_ONBOARD") === "1") return;
   if (!process.stdin.isTTY) return;
 
   // Keep the profile layout migrated for embedders that bypass main().
@@ -278,7 +280,7 @@ export async function ensureOnboardCompleted(argv: string[] = process.argv.slice
   await renderWizard(reset);
 }
 
-// When invoked directly (octp binary), parse argv and dispatch.
+// When invoked directly (mergwell binary), parse argv and dispatch.
 // Path-suffix sniffing was fragile across platforms (Windows backslash,
 // .exe vs no .exe, custom rename, install path). The ES-module-standard
 // `import.meta.url` equality check works the same way on every platform

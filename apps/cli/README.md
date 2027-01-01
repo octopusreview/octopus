@@ -23,49 +23,49 @@ Both installers:
 1. Detect your OS + CPU architecture
 2. Fetch the latest `octp-v*` release from GitHub
 3. Download the matching binary
-4. Install it to `~/.octopus/bin/octp` (override with `OCTOPUS_INSTALL_DIR`)
+4. Install it to `~/.mergwell/bin/mergwell` (override with `MERGWELL_INSTALL_DIR`)
 5. Print a one-liner to add the install directory to your `PATH` (or update it directly on Windows)
 
 Environment variables both installers respect:
 
 | Variable | Purpose |
 |---|---|
-| `OCTOPUS_INSTALL_DIR` | Override install directory |
-| `OCTOPUS_INSTALL_REPO` | Override the GitHub repo (e.g. for forks) |
-| `OCTOPUS_INSTALL_TAG` | Pin a specific tag instead of fetching latest |
+| `MERGWELL_INSTALL_DIR` | Override install directory |
+| `MERGWELL_INSTALL_REPO` | Override the GitHub repo (e.g. for forks) |
+| `MERGWELL_INSTALL_TAG` | Pin a specific tag instead of fetching latest |
 
 ## Commands
 
 ```
-octp                       Launch the onboarding wizard (first run) or dashboard
-octp onboard [--reset]     Run the onboarding wizard explicitly
-octp review [--staged]     Review local changes before opening a PR
+mergwell                       Launch the onboarding wizard (first run) or dashboard
+mergwell onboard [--reset]     Run the onboarding wizard explicitly
+mergwell review [--staged]     Review local changes before opening a PR
                            --staged: only diff what's in the staging index
                            --since <ref>: diff from <ref> instead of HEAD
                            --index: index the working tree for context-aware review
                            --no-index: skip the index prompt, review in bare mode
-octp agent serve           Start the local-agent bridge for Ollama / Claude CLI
-octp doctor                Environment + auth health check
-octp config <get|set>      Manage ~/.octopus/config.json               (coming soon)
-octp --version | -v        Print version
-octp --help | -h           Print this help
+mergwell agent serve           Start the local-agent bridge for Ollama / Claude CLI
+mergwell doctor                Environment + auth health check
+mergwell config <get|set>      Manage ~/.mergwell/config.json               (coming soon)
+mergwell --version | -v        Print version
+mergwell --help | -h           Print this help
 ```
 
 Local review failures return a generic message when provider details are unsafe
 to expose. Configuration errors can provide actionable advice; development
 servers also return vetted embedding configuration advice.
 
-For Ollama tasks, `octp agent serve` allows five minutes for the full response,
+For Ollama tasks, `mergwell agent serve` allows five minutes for the full response,
 including success and error bodies. Set `OCTP_OLLAMA_TIMEOUT_MS` to a positive
 number of milliseconds to change this limit.
 
-For `octp review`, an organization-owned provider credential rejection advises
+For `mergwell review`, an organization-owned provider credential rejection advises
 checking the key and its permissions or choosing another model in
 `/settings/models`. An Ollama connection failure advises checking that the local
 model is running and reachable. Other provider failures can return a generic
 error without identifying the cause or exposing provider response details.
 
-The first invocation of bare `octp` triggers the onboarding wizard:
+The first invocation of bare `mergwell` triggers the onboarding wizard:
 
 1. **Welcome** — what Mergwell is, in three sentences
 2. **Auth** — sign in to the hosted Mergwell account *or* point at a self-hosted instance
@@ -89,9 +89,9 @@ servers return an explicit unsupported-server error; use the
 [CLI setup guide](https://mergwell.ai/docs/cli) for those installations.
 
 ```bash
-octp onboard --agent --json
+mergwell onboard --agent --json
 # Explicit GitHub target, with a named Mergwell account:
-octp --account work onboard --agent --json --repo owner/repository
+mergwell --account work onboard --agent --json --repo owner/repository
 ```
 
 The command runs without a TTY and returns one newline-terminated JSON result per
@@ -105,18 +105,18 @@ Exit codes: **0** ready, **3** waiting or approval required, **2** invalid input
 **1** failed. Exit 3 is an expected handoff, not a command failure.
 
 The first run detects the GitHub repository from the current remote. Authentication
-uses `octp login --no-open`, which prints the approval URL and waits for the
+uses `mergwell login --no-open`, which prints the approval URL and waits for the
 user. The agent keeps that login process running until it finishes, then resumes
 onboarding. CLI 0.6.0 and server 1.0.157 add user-level login: browser approval does not
-select an organisation. The session expires after 30 days; `octp logout` revokes
+select an organisation. The session expires after 30 days; `mergwell logout` revokes
 it and its derived organisation credentials. Login credentials stay in the
 existing account store.
 
 ```bash
-octp login --no-open
-octp org list --json
-octp --org acme onboard --agent --json --repo acme/app
-octp --org another-org repo list
+mergwell login --no-open
+mergwell org list --json
+mergwell --org acme onboard --agent --json --repo acme/app
+mergwell --org another-org repo list
 ```
 
 `--org` accepts an organisation slug or ID for that command only. Without it,
@@ -140,7 +140,7 @@ the organisation for an authenticated bridge.
 
 `--account` switches saved user profiles; `--org` switches organisations within
 one user's current memberships. Existing organisation tokens continue to work
-for their original organisation. Run `octp login` again to replace one with a
+for their original organisation. Run `mergwell login` again to replace one with a
 user session and enable switching. The interactive wizard and `setup-token`
 retain their organisation-scoped flow for compatibility and CI credentials.
 User login saves only the user secret; organisation credentials stay local to
@@ -170,7 +170,9 @@ installation that has not yet been completed.
 
 ## Persistence
 
-State lives under `$OCTOPUS_HOME` (default `~/.octopus/`) in three files, all mode `0600` in a mode `0700` directory:
+State lives under `$MERGWELL_HOME` (default `~/.mergwell/`) in three files, all mode `0600` in a mode `0700` directory:
+
+A machine that already has `~/.octopus/` from before the rename keeps using it; nothing is moved. The earlier `OCTOPUS_*` names of the variables on this page are still read.
 
 | File | Purpose | Safe to cat? |
 |---|---|---|
@@ -182,7 +184,7 @@ A corrupt or unreadable `config.json` is treated as missing — the onboarding w
 
 ## Opt-outs
 
-- `OCTOPUS_NO_ONBOARD=1` — permanent skip (env var)
+- `MERGWELL_NO_ONBOARD=1` — permanent skip (env var)
 - `--skip-onboard` — one-shot skip (CLI flag)
 - `--reset` — re-runs the wizard, pre-seeding existing config
 
@@ -219,6 +221,6 @@ git push origin octp-v0.1.0
 
 ## Status
 
-The onboarding wizard, `octp review`, `octp agent serve`, and `octp doctor`
-all ship. Only `octp config <get|set>` is still on the roadmap — set
-config values via the wizard (`octp onboard --reset`) until then.
+The onboarding wizard, `mergwell review`, `mergwell agent serve`, and `mergwell doctor`
+all ship. Only `mergwell config <get|set>` is still on the roadmap — set
+config values via the wizard (`mergwell onboard --reset`) until then.

@@ -13,11 +13,11 @@ import { getActiveProfileName } from "../lib/paths.js";
 import { ensureProfile, setActiveProfile } from "../lib/profile.js";
 import { success, error, info, c, sanitizeTerminal } from "../lib/output.js";
 
-const DEFAULT_BASE_URL = "https://octopus-review.ai";
+const DEFAULT_BASE_URL = "https://mergwell.ai";
 
 /**
- * `octp login` — standalone, scriptable auth. Browser device-flow by default,
- * or `--token oct_…` for headless/CI. Writes ~/.octopus/credentials.
+ * `mergwell login` — standalone, scriptable auth. Browser device-flow by default,
+ * or `--token oct_…` for headless/CI. Writes ~/.mergwell/credentials.
  *
  * Base URL precedence: --api-url > existing creds > config.selfHostedBaseUrl >
  * hosted default. We refuse to send the token over cleartext HTTP to a
@@ -82,15 +82,15 @@ export async function loginCommand(argv: string[]): Promise<number> {
 }
 
 function printHelp(): void {
-  console.log(`octp login — authenticate with Mergwell
+  console.log(`mergwell login — authenticate with Mergwell
 
 Usage:
-  octp login                     Browser device-flow sign-in
-  octp login --token oct_...      Sign in with a token (headless / CI)
+  mergwell login                     Browser device-flow sign-in
+  mergwell login --token oct_...      Sign in with a token (headless / CI)
 
 Flags:
   --token <oct_...>              API token; skips the browser
-                                 (exposes the token via process args (ps) and shell history; for CI prefer 'octp setup-token')
+                                 (exposes the token via process args (ps) and shell history; for CI prefer 'mergwell setup-token')
   --api-url <url>                Server base URL (default: Cloud (Mergwell hosted), or your saved server)
   --insecure                     Allow sending the token over cleartext HTTP (not recommended)
   --no-open                      Print the approval URL without opening a browser

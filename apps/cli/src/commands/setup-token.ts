@@ -7,12 +7,12 @@ import { getActiveProfileName } from "../lib/paths.js";
 import { ensureProfile, setActiveProfile } from "../lib/profile.js";
 import { error } from "../lib/output.js";
 
-const DEFAULT_BASE_URL = "https://octopus-review.ai";
+const DEFAULT_BASE_URL = "https://mergwell.ai";
 
 /**
- * `octp setup-token` — browser auth that prints the raw token to STDOUT for
+ * `mergwell setup-token` — browser auth that prints the raw token to STDOUT for
  * CI/CD capture. The authorize URL + all status text go to STDERR so
- * `TOKEN=$(octp setup-token)` captures only the token. `--save` also persists
+ * `TOKEN=$(mergwell setup-token)` captures only the token. `--save` also persists
  * a local session.
  */
 export async function setupTokenCommand(argv: string[]): Promise<number> {
@@ -49,7 +49,7 @@ export async function setupTokenCommand(argv: string[]): Promise<number> {
     });
     if (save) {
       // Persist into the active profile (reflects --account), registering +
-      // activating it so it shows up in `octp account list`.
+      // activating it so it shows up in `mergwell account list`.
       const profileName = getActiveProfileName();
       await ensureProfile(profileName);
       await saveCredentials(buildCredentials(baseUrl, identity));
@@ -65,12 +65,12 @@ export async function setupTokenCommand(argv: string[]): Promise<number> {
 }
 
 function printHelp(): void {
-  console.log(`octp setup-token — print an API token to stdout (for CI/CD)
+  console.log(`mergwell setup-token — print an API token to stdout (for CI/CD)
 
 Usage:
-  TOKEN=$(octp setup-token)        Authenticate, capture the token
-  octp setup-token --no-open       Don't auto-open the browser (print the URL)
-  octp setup-token --save          Also save a local session (~/.octopus/credentials)
+  TOKEN=$(mergwell setup-token)        Authenticate, capture the token
+  mergwell setup-token --no-open       Don't auto-open the browser (print the URL)
+  mergwell setup-token --save          Also save a local session (~/.mergwell/credentials)
 
 Flags:
   --api-url <url>                  Server base URL

@@ -36,12 +36,12 @@ export function parseAgentOnboardingArgs(argv: string[]): { repo?: string; help?
 
 
 export async function onboardAgentCommand(argv: string[]): Promise<number> {
-  const context: OnboardingContext = { account: getActiveProfileName(), repository: "", baseUrl: "https://octopus-review.ai" };
+  const context: OnboardingContext = { account: getActiveProfileName(), repository: "", baseUrl: "https://mergwell.ai" };
   let parsed: ReturnType<typeof parseAgentOnboardingArgs>;
   try {
     parsed = parseAgentOnboardingArgs(argv);
     if (parsed.help) {
-      console.log("Usage: octp onboard --agent --json [--repo owner/name]\nRuns one resumable setup step for GitHub. Exit 0: ready; 3: waiting/action needed; 2: invalid input; 1: failed.\nFollow nextAction, wait retryAfterSeconds, then execute continueWith. Browser approvals remain with the user.");
+      console.log("Usage: mergwell onboard --agent --json [--repo owner/name]\nRuns one resumable setup step for GitHub. Exit 0: ready; 3: waiting/action needed; 2: invalid input; 1: failed.\nFollow nextAction, wait retryAfterSeconds, then execute continueWith. Browser approvals remain with the user.");
       return 0;
     }
     context.repository = parsed.repo ?? detectOnboardingRepository();
@@ -61,7 +61,7 @@ export async function onboardAgentCommand(argv: string[]): Promise<number> {
       if (!resolved.ok) {
         const result = onboardingResult(context, resolved.state, resolved.message);
         result.organizations = resolved.organizations;
-        if (resolved.state === "authentication_required") result.nextAction = { kind: "run_command", argv: ["octp", "--account", context.account, "login", "--no-open", "--api-url", baseUrl] };
+        if (resolved.state === "authentication_required") result.nextAction = { kind: "run_command", argv: ["mergwell", "--account", context.account, "login", "--no-open", "--api-url", baseUrl] };
         await writeResult(result);
         return onboardingExitCode(result);
       }
@@ -71,7 +71,7 @@ export async function onboardAgentCommand(argv: string[]): Promise<number> {
     }
     const result = !creds ? (() => {
       const result = onboardingResult(context, "authentication_required", "Run login, show its approval URL to the user, wait for login to finish, then resume setup.");
-      result.nextAction = { kind: "run_command" as const, argv: ["octp", "--account", context.account, "login", "--no-open", "--api-url", baseUrl] };
+      result.nextAction = { kind: "run_command" as const, argv: ["mergwell", "--account", context.account, "login", "--no-open", "--api-url", baseUrl] };
       return result;
     })() : await advanceAgentOnboarding(context, {
       connect: () => postJson<Connection>(`${baseUrl}/api/cli/repos/connect`, { fullName: context.repository }, creds.token, { timeoutMs: 30_000 }),

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { mkdtemp, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import {
@@ -8,6 +8,7 @@ import {
   getConfigPath,
   getCredentialsPath,
   getOctopusHome,
+  homeLabel,
 } from "../lib/paths";
 
 let tmpHome: string;
@@ -27,12 +28,42 @@ describe("getOctopusHome", () => {
     expect(getOctopusHome()).toBe(tmpHome);
   });
 
-  it("falls back to ~/.octopus when OCTOPUS_HOME is unset", () => {
-    delete process.env.OCTOPUS_HOME;
-    const home = getOctopusHome();
-    // Use platform-aware separator instead of "/.octopus" so the test
-    // also passes on Windows where path.join produces "\.octopus".
-    expect(home.endsWith(`${sep}.octopus`)).toBe(true);
+  it("prefers MERGWELL_HOME over OCTOPUS_HOME", async () => {
+    const other = await mkdtemp(join(tmpdir(), "mergwell-paths-"));
+    process.env.MERGWELL_HOME = other;
+    try {
+      expect(getOctopusHome()).toBe(other);
+    } finally {
+      delete process.env.MERGWELL_HOME;
+      await rm(other, { recursive: true, force: true });
+    }
+  });
+
+  describe("with no override", () => {
+    // os.homedir() is fixed at process start, so ask a child process whose
+    // home directory is tmpHome.
+    function resolveIn(home: string): string {
+      const env: Record<string, string | undefined> = { ...process.env, HOME: home, USERPROFILE: home };
+      delete env.OCTOPUS_HOME;
+      delete env.MERGWELL_HOME;
+      const script = `import { getOctopusHome, homeLabel } from ${JSON.stringify(join(import.meta.dir, "../lib/paths.ts"))}; console.log(getOctopusHome() + "|" + homeLabel());`;
+      return Bun.spawnSync([process.execPath, "-e", script], { env }).stdout.toString().trim();
+    }
+
+    it("uses ~/.mergwell on a fresh machine", () => {
+      expect(resolveIn(tmpHome)).toBe(`${join(tmpHome, ".mergwell")}|~${sep}.mergwell`);
+    });
+
+    it("keeps using ~/.octopus when only that folder exists", async () => {
+      await mkdir(join(tmpHome, ".octopus"));
+      expect(resolveIn(tmpHome)).toBe(`${join(tmpHome, ".octopus")}|~${sep}.octopus`);
+    });
+
+    it("uses ~/.mergwell once it exists, even beside ~/.octopus", async () => {
+      await mkdir(join(tmpHome, ".octopus"));
+      await mkdir(join(tmpHome, ".mergwell"));
+      expect(resolveIn(tmpHome)).toBe(`${join(tmpHome, ".mergwell")}|~${sep}.mergwell`);
+    });
   });
 });
 

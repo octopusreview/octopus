@@ -8,8 +8,8 @@ import { join, resolve, extname, relative, sep, dirname } from "node:path";
 const execFileAsync = promisify(execFile);
 
 /**
- * Local code-search handlers for `octp agent serve`'s code-search task loop.
- * Ported from the standalone CLI's searcher, hardened for octp:
+ * Local code-search handlers for `mergwell agent serve`'s code-search task loop.
+ * Ported from the standalone CLI's searcher, hardened for mergwell:
  *  - ripgrep is invoked with execFile + an ARG ARRAY (never a shell string),
  *    so a cloud-supplied pattern can't inject shell metacharacters.
  *  - every file read is confined to the repo dir via containedPath(), which is

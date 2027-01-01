@@ -42,7 +42,7 @@ export function onboardingResult(context: OnboardingContext, state: OnboardingSt
     schemaVersion: 1, state, account: context.account, repository: context.repository,
     ...(context.organization ? { organization: context.organization } : {}),
     message, completed: [],
-    continueWith: ["octp", "--account", context.account, ...(context.org ? ["--org", context.org] : []), "onboard", "--agent", "--json", "--repo", context.repository],
+    continueWith: ["mergwell", "--account", context.account, ...(context.org ? ["--org", context.org] : []), "onboard", "--agent", "--json", "--repo", context.repository],
   };
 }
 
@@ -71,7 +71,7 @@ export async function advanceAgentOnboarding(context: OnboardingContext, service
   const apiFailure = (status: number, step: string): AgentOnboardingResult => {
     if (status === 401) {
       const result = onboardingResult(context, "authentication_required", "Sign in, complete the approval link printed by login, then resume setup.");
-      result.nextAction = { kind: "run_command", argv: ["octp", "--account", context.account, "login", "--no-open", "--api-url", context.baseUrl] };
+      result.nextAction = { kind: "run_command", argv: ["mergwell", "--account", context.account, "login", "--no-open", "--api-url", context.baseUrl] };
       return result;
     }
     return fail(status === 404 && step === "connect"

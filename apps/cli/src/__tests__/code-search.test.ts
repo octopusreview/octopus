@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { containedPath, extractKeywords, fileReadSearch, grepSearch } from "../lib/code-search";
+import { containedPath, extractKeywords, fileReadSearch, grepSearch, runCodeSearch } from "../lib/code-search";
 
 describe("containedPath (path-traversal guard, lexical)", () => {
   const root = "/tmp/repo";
@@ -82,5 +82,44 @@ describe("extractKeywords", () => {
     expect(kw).not.toContain("the");
     expect(kw).not.toContain("do");
     expect(kw.length).toBeLessThanOrEqual(10);
+  });
+});
+
+describe("runCodeSearch and the ignore file", () => {
+  let repo: string;
+
+  beforeAll(() => {
+    repo = mkdtempSync(join(tmpdir(), "octp-cs-ignore-"));
+    mkdirSync(join(repo, "secrets"));
+    mkdirSync(join(repo, "src"));
+    writeFileSync(join(repo, "secrets", "token.ts"), "export const token = 'IGNOREDTOKEN_7731';\n");
+    writeFileSync(join(repo, "src", "app.ts"), "export const visible = 'IGNOREDTOKEN_7731';\n");
+    // Anchored to the root, so only the resolved path matches it.
+    writeFileSync(join(repo, ".mergwellignore"), "/secrets/\n");
+  });
+  afterAll(() => rmSync(repo, { recursive: true, force: true }));
+
+  it("leaves excluded files out of grep and semantic results", async () => {
+    for (const type of ["grep", "semantic"]) {
+      const res = await runCodeSearch(type, "IGNOREDTOKEN_7731", {}, repo);
+      expect(res.results.map((r) => r.file)).toEqual(["src/app.ts"]);
+      expect(res.summary).not.toContain("secrets/token.ts");
+    }
+  });
+
+  it("does not read an excluded file on request, however the path is written", async () => {
+    const res = await runCodeSearch("file-read", "", { filePaths: ["secrets/token.ts", "src/../secrets/token.ts", "./secrets/token.ts", "src/app.ts"] }, repo);
+    expect(res.results.map((r) => r.file)).toEqual(["src/app.ts"]);
+    expect(res.summary).not.toContain("token = ");
+  });
+
+  it("fails the task when the ignore file cannot be read", async () => {
+    const broken = mkdtempSync(join(tmpdir(), "octp-cs-ignore-broken-"));
+    mkdirSync(join(broken, ".mergwellignore"));
+    try {
+      await expect(runCodeSearch("grep", "x", {}, broken)).rejects.toThrow();
+    } finally {
+      rmSync(broken, { recursive: true, force: true });
+    }
   });
 });

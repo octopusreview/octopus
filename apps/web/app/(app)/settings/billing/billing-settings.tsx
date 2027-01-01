@@ -1059,6 +1059,10 @@ export function BillingSettings({
         open={purchaseOpen}
         onOpenChange={setPurchaseOpen}
         card={paymentMethods[0] ?? null}
+        onReplaceCard={() => {
+          setPurchaseOpen(false);
+          setCardOpen(true);
+        }}
       />
       <CardSetupDialog
         open={cardOpen}

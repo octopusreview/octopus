@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
@@ -24,11 +25,14 @@ export function PurchaseDialog({
   open,
   onOpenChange,
   card,
+  onReplaceCard,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Saved card to charge. `null` = none on file; omit if unknown. */
   card?: { brand: string; last4: string } | null;
+  /** Opens the card form. Omit where there is none: the dialog links to billing instead. */
+  onReplaceCard?: () => void;
 }) {
   const router = useRouter();
   const [amount, setAmount] = useState<number | "">(25);
@@ -141,8 +145,28 @@ export function PurchaseDialog({
           {card ? (
             <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2 text-sm">
               <span className="text-muted-foreground">Payment method</span>
-              <span className="font-medium capitalize">
-                {card.brand} •••• {card.last4}
+              <span className="flex items-center gap-3">
+                <span className="font-medium capitalize">
+                  {card.brand} •••• {card.last4}
+                </span>
+                {onReplaceCard ? (
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    className="h-auto p-0"
+                    onClick={onReplaceCard}
+                  >
+                    Replace card
+                  </Button>
+                ) : (
+                  <Link
+                    href="/settings/billing"
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    Manage card
+                  </Link>
+                )}
               </span>
             </div>
           ) : card === null ? (

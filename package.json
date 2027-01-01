@@ -1,6 +1,6 @@
 {
   "name": "octopus",
-  "version": "1.4.42",
+  "version": "1.4.43",
   "devDependencies": {
     "turbo": "^2"
   },

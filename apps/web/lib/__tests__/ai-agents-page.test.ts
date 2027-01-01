@@ -9,15 +9,15 @@ const pageUrl = new URL("../../app/(landing)/docs/cli/ai-agents/page.tsx", impor
 
 describe("AI agent guide skill availability", () => {
   for (const [name, content] of [
-    ["available", "---\nname: octopus\n---\n\n# Fixture skill"],
+    ["available", "---\nname: mergwell\n---\n\n# Fixture skill"],
     ["missing", null],
     ["empty", " \n"],
   ] as const) {
     it(`renders a usable guide when the skill is ${name}`, () => {
-      const directory = mkdtempSync(path.join(tmpdir(), "octopus-guide-"));
+      const directory = mkdtempSync(path.join(tmpdir(), "mergwell-guide-"));
       try {
         if (content !== null) {
-          const skillDirectory = path.join(directory, "public", "skills", "octopus");
+          const skillDirectory = path.join(directory, "public", "skills", "mergwell");
           mkdirSync(skillDirectory, { recursive: true });
           writeFileSync(path.join(skillDirectory, "SKILL.md"), content);
         }
@@ -31,7 +31,7 @@ describe("AI agent guide skill availability", () => {
         expect(result.exitCode).toBe(0);
         const html = result.stdout.toString();
         const available = name === "available";
-        expect(html.includes('href="/skills/octopus/SKILL.md"')).toBe(available);
+        expect(html.includes('href="/skills/mergwell/SKILL.md"')).toBe(available);
         expect(html.includes("View and copy the skill")).toBe(available);
         expect(html.includes("The skill file is temporarily unavailable")).toBe(!available);
         expect(html).toContain("mergwell review --staged --no-index --format json");

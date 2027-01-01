@@ -21,6 +21,8 @@ interface SkillEntry {
   description: string;
   filename: string;
   hash: string;
+  /** Earlier names of this skill. They still install and update it. */
+  aliases?: string[];
 }
 
 interface SkillsManifest {
@@ -106,6 +108,17 @@ function validateFilename(filename: string): string {
   return safe;
 }
 
+/** The skill a name refers to, by its current name or an earlier one. */
+function findSkill(manifest: SkillsManifest, name: string): SkillEntry | undefined {
+  return manifest.skills.find((s) => s.name === name)
+    ?? manifest.skills.find((s) => Array.isArray(s.aliases) && s.aliases.includes(name));
+}
+
+/** The name a skill is recorded under on this machine: its current name, or an earlier one. */
+function installedName(state: SkillsState, skill: SkillEntry): string | undefined {
+  return [skill.name, ...(Array.isArray(skill.aliases) ? skill.aliases : [])].find((n) => state.installed[n]);
+}
+
 // --- Subcommands ---
 
 async function listSkills(baseUrl: string): Promise<number> {
@@ -129,11 +142,12 @@ async function listSkills(baseUrl: string): Promise<number> {
 
   const rows: string[][] = [];
   for (const skill of manifest.skills) {
-    const installed = state.installed[skill.name];
+    const recorded = installedName(state, skill);
+    const installed = recorded ? state.installed[recorded] : undefined;
     let status: string;
     if (installed) {
       status =
-        installed.hash !== skill.hash
+        installed.hash !== skill.hash || recorded !== skill.name
           ? `${c.green("installed")} ${c.yellow("(update available)")}`
           : c.green("installed");
     } else {
@@ -164,7 +178,7 @@ async function installSkills(
 
   const toInstall = all
     ? manifest.skills
-    : manifest.skills.filter((s) => s.name === name);
+    : [findSkill(manifest, name!)].filter((s): s is SkillEntry => !!s);
 
   if (toInstall.length === 0) {
     error(`Skill "${name}" not found. Run \`mergwell skills list\` to see available skills.`);
@@ -176,6 +190,7 @@ async function installSkills(
   let failed = false;
 
   for (const skill of toInstall) {
+    if (!all && name !== skill.name) info(`${c.bold(sanitizeTerminal(name!))} is now ${c.bold(skill.name)}.`);
     const installed = state.installed[skill.name];
 
     if (installed && installed.hash === skill.hash) {
@@ -236,13 +251,14 @@ async function updateSkills(baseUrl: string): Promise<number> {
   let failed = false;
 
   for (const name of installedNames) {
-    const skill = manifest.skills.find((s) => s.name === name);
+    const skill = findSkill(manifest, name);
     if (!skill) {
       warn(`Skill "${name}" no longer exists in registry, skipping.`);
       continue;
     }
+    const renamed = skill.name !== name;
 
-    if (state.installed[name].hash === skill.hash) {
+    if (!renamed && state.installed[name].hash === skill.hash) {
       upToDate++;
       continue;
     }
@@ -262,10 +278,16 @@ async function updateSkills(baseUrl: string): Promise<number> {
 
       await mkdir(COMMANDS_DIR, { recursive: true });
       await writeFile(join(COMMANDS_DIR, safeFilename), content, "utf8");
-      state.installed[name] = {
+      state.installed[skill.name] = {
         hash: skill.hash,
         installedAt: new Date().toISOString(),
       };
+      if (renamed) {
+        // The command file was saved under the earlier name; the new file replaces it.
+        delete state.installed[name];
+        await unlink(join(COMMANDS_DIR, `${basename(name)}.md`)).catch(() => {});
+        info(`${c.bold(sanitizeTerminal(name))} is now ${c.bold(skill.name)}. Use it with: ${c.cyan(`/${skill.name}`)}`);
+      }
       updated++;
     } catch (e) {
       error(`Failed to update ${name}: ${e instanceof Error ? e.message : String(e)}`);

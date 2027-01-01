@@ -1,5 +1,5 @@
 ---
-name: octopus
+name: mergwell
 description: Use the Mergwell CLI to check the user's Mergwell connection or review a chosen staged diff, working change set, or connected pull request when the user asks for Mergwell.
 ---
 

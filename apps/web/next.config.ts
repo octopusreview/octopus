@@ -58,6 +58,10 @@ const nextConfig: NextConfig = {
       { source: "/about", destination: "/docs/about", permanent: true },
       // The ignore file's page under its earlier name.
       { source: "/docs/octopusignore", destination: "/docs/mergwellignore", permanent: true },
+      // Skill and command files under their earlier names.
+      { source: "/skills/octopus/SKILL.md", destination: "/skills/mergwell/SKILL.md", permanent: true },
+      { source: "/skills/octopus-fix.md", destination: "/skills/mergwell-fix.md", permanent: true },
+      { source: "/skills/octopus-changelog.md", destination: "/skills/mergwell-changelog.md", permanent: true },
     ];
   },
 };

@@ -161,6 +161,7 @@ try {
     mock.module("@/lib/audit", () => ({ writeAuditLog: async () => {} }));
     mock.module("next/headers", () => ({ headers: async () => new Headers() }));
     mock.module("@/lib/github", () => ({
+      getFileContent: async () => null,
       getRepositoryTree: async () => [],
       getRepositoryDetails: async () => ({ id, default_branch: "main", private: false }),
     }));

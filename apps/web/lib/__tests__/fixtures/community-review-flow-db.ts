@@ -30,7 +30,7 @@ mock.module("@/lib/review-core", () => ({ generateLocalReview: async () => {
   await duringReview();
   return { summary: `synthetic result ${run}`, findings: [finding], model: "synthetic", usage: { inputTokens: 1, outputTokens: 1 } };
 } }));
-mock.module("@/lib/github", () => ({ getRepositoryTree: async () => { treeRequests++; await duringTree(); return []; }, getPullRequestDiff: () => { throw new Error("unexpected diff fetch"); } }));
+mock.module("@/lib/github", () => ({ getFileContent: async () => null, getRepositoryTree: async () => { treeRequests++; await duringTree(); return []; }, getPullRequestDiff: () => { throw new Error("unexpected diff fetch"); } }));
 mock.module("@/lib/indexer", () => ({ indexRepository: async () => { indexRequests++; await duringIndex(); return { totalFiles: 0, indexedFiles: 0, totalChunks: 0, totalVectors: 0, contributorCount: 0, contributors: [], durationMs: 0 }; } }));
 mock.module("@/lib/summarizer", () => ({ summarizeRepository: async () => { summaryRequests++; await duringSummary(); return { summary: "synthetic", purpose: "synthetic" }; } }));
 mock.module("@/lib/analyzer", () => ({ analyzeRepository: async () => { analysisRequests++; return "synthetic"; } }));

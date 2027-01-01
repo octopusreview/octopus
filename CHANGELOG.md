@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.43] - 2027-01-01
+
 ### Changed
 
 - An ignore file spelt `.mergewellignore`, with an extra "e", is read as well, so a typo in the file name does not leave a repository without its rules.
+
+### Fixed
+
+- Reviews started by the GitHub Action now apply the repository's ignore file. Before, the files it lists were left out of indexing and of reviews run through the GitHub App, but a review run through the Action still included them. The ignore file is read from the default branch. If it cannot be read, the review stops instead of running without it.
 
 ## [1.4.42] - 2027-01-01
 

@@ -8,7 +8,8 @@ import { generateLocalReview } from "@/lib/review-core";
 import { isOrgOverSpendLimit } from "@/lib/cost";
 import { AiProviderFailure, safeErrorDetails } from "@/lib/provider-failure";
 import { ORG_TYPE } from "@/lib/org-types";
-import { getRepositoryTree } from "@/lib/github";
+import { getFileContent, getRepositoryTree } from "@/lib/github";
+import { applyIgnoreFiles, NOTHING_TO_REVIEW } from "@/lib/octopus-ignore";
 import { eventBus } from "@/lib/events/bus";
 import { enqueue } from "@/lib/queue";
 import { prepareCommunityReviewJob } from "@/lib/community-review-enqueue";
@@ -299,14 +300,27 @@ export async function POST(request: NextRequest) {
       // ignore
     }
 
+    // The repository's ignore files apply to this diff as they do to an app review:
+    // what they list is not sent to a model. They are read from the default branch,
+    // which GitHub named above, not from anything the request supplied.
+    let reviewable: Awaited<ReturnType<typeof applyIgnoreFiles>>;
     try {
-      const reviewResult = await generateLocalReview({
-        diff,
+      const [ownerPart, repoPart] = fullName.split("/");
+      reviewable = await applyIgnoreFiles(diff, fileTree, (file) =>
+        getFileContent(0, ownerPart, repoPart, ghRepoInfo.defaultBranch, file, githubToken, undefined, undefined, { failOnError: true }));
+    } catch (err) {
+      ERR("ignore file read failed:", safeErrorDetails(err));
+      return Response.json({ error: "Review stopped: could not read the repository's ignore file" }, { status: 502 });
+    }
+
+    try {
+      const reviewResult = reviewable.nothingLeft ? NOTHING_TO_REVIEW : await generateLocalReview({
+        diff: reviewable.diff,
         repoId: repo.id,
         orgId,
         title: typeof prTitle === "string" ? prTitle : undefined,
         author: typeof prAuthor === "string" ? prAuthor : undefined,
-        fileTree,
+        fileTree: reviewable.fileTree,
         operation: isCommunityMode ? "community-review" : "local-review",
         prNumber: typeof prNumber === "number" ? prNumber : undefined,
       });

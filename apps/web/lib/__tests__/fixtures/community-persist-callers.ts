@@ -33,7 +33,7 @@ mock.module("@/lib/indexer", () => ({ indexRepository: () => { throw new Error("
 mock.module("@/lib/indexed-repository-analysis", () => ({ analyzeIndexedRepository: () => { throw new Error("unexpected analysis"); } }));
 mock.module("@/lib/summarizer", () => ({ summarizeRepository: () => { throw new Error("unexpected summary"); } }));
 mock.module("@/lib/analyzer", () => ({ analyzeRepository: () => { throw new Error("unexpected analysis"); } }));
-mock.module("@/lib/github", () => ({ getRepositoryTree: async () => [], getPullRequestDiff: async () => "" }));
+mock.module("@/lib/github", () => ({ getFileContent: async () => null, getRepositoryTree: async () => [], getPullRequestDiff: async () => "" }));
 mock.module("@/lib/generated-files", () => ({ buildGeneratedMatcher: () => ({}), splitDiffByIgnore: (text: string) => ({ kept: text, skipped: [] }) }));
 mock.module("@/lib/diff-truncate", () => ({ truncateDiff: (text: string) => text }));
 mock.module("@/lib/events/bus", () => ({ eventBus: { emit: () => { events++; } } }));

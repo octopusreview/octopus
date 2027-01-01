@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Ask: refreshing the docs the chat answers from no longer leaves a second copy of some sections, or sections of a page that was renamed.
+
 ## [1.4.44] - 2027-01-01
 
 ### Changed

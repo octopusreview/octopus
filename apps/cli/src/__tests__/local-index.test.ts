@@ -81,3 +81,48 @@ describe("ensureRepoIndexed file boundary", () => {
     }
   });
 });
+
+describe("ensureRepoIndexed and the ignore file", () => {
+  const originalFetch = globalThis.fetch;
+  let repo: string;
+
+  beforeAll(() => {
+    repo = mkdtempSync(join(tmpdir(), "octp-local-index-ignore-"));
+    mkdirSync(join(repo, "secrets"));
+    writeFileSync(join(repo, "safe.ts"), "export const source = 'REPOSITORY_CONTENT';\n");
+    writeFileSync(join(repo, "secrets", "token.ts"), "export const token = 'IGNORED_SECRET_5521';\n");
+    writeFileSync(join(repo, ".mergwellignore"), "secrets/\n");
+    expect(spawnSync("git", ["init", "-q"], { cwd: repo }).status).toBe(0);
+    expect(spawnSync("git", ["add", "-A"], { cwd: repo }).status).toBe(0);
+  });
+
+  afterAll(() => {
+    globalThis.fetch = originalFetch;
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  const index = async () => {
+    const uploads: Array<{ files: Array<{ path: string; content: string }> }> = [];
+    globalThis.fetch = mock(async (_input: string | URL | Request, init?: RequestInit) => {
+      uploads.push(JSON.parse(String(init?.body)) as (typeof uploads)[number]);
+      return new Response(JSON.stringify({ error: "already managed" }), { status: 409, headers: { "content-type": "application/json" } });
+    }) as unknown as typeof fetch;
+    await ensureRepoIndexed({ baseUrl: "https://octopus.example", token: "token" }, "https://github.com/example/repo.git", repo, { tty: false });
+    return uploads;
+  };
+
+  it("does not upload a tracked file the ignore file excludes", async () => {
+    const uploads = await index();
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0].files.map((file) => file.path)).toEqual(["safe.ts"]);
+    expect(JSON.stringify(uploads)).not.toContain("IGNORED_SECRET_5521");
+  });
+
+  it("uploads nothing when the ignore file cannot be read", async () => {
+    rmSync(join(repo, ".mergwellignore"));
+    mkdirSync(join(repo, ".mergwellignore")); // a folder where the file should be
+    let uploads: Awaited<ReturnType<typeof index>> = [];
+    await expect((async () => { uploads = await index(); })()).rejects.toThrow();
+    expect(uploads).toHaveLength(0);
+  });
+});

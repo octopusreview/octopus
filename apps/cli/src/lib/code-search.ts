@@ -2,6 +2,11 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readFileSync, readdirSync, existsSync, statSync, lstatSync, realpathSync } from "node:fs";
 import { join, resolve, extname, relative, sep, dirname } from "node:path";
+import { ignoreCheck } from "./ignore-file.js";
+
+/** "Do the repository's ignore files exclude this path?" Nothing is excluded unless a caller passes the real test. */
+type Excluded = (path: string) => boolean;
+const nothingExcluded: Excluded = () => false;
 
 // async exec so a multi-second ripgrep doesn't block the daemon's event loop
 // (heartbeat + the LLM task loop run in the same process).
@@ -143,7 +148,7 @@ async function hasRipgrep(): Promise<boolean> {
 }
 
 /** Run ripgrep via async execFile (no shell) — pattern + dir are discrete args. */
-async function ripgrep(pattern: string, dir: string, maxResults = 20): Promise<SearchResult[]> {
+async function ripgrep(pattern: string, dir: string, maxResults = 20, excluded = nothingExcluded): Promise<SearchResult[]> {
   try {
     const args = [
       "--no-heading",
@@ -188,7 +193,7 @@ async function ripgrep(pattern: string, dir: string, maxResults = 20): Promise<S
         const filePath = match[1].startsWith(dir) ? match[1].slice(dir.length + 1) : match[1];
         return { file: filePath, line: parseInt(match[2], 10), content: match[3].trim() };
       })
-      .filter((r): r is SearchResult => r !== null);
+      .filter((r): r is SearchResult => r !== null && !excluded(r.file));
   } catch {
     return [];
   }
@@ -200,6 +205,7 @@ function nodeSearch(
   dir: string,
   maxResults = 20,
   deadline = Date.now() + DEFAULT_SEARCH_BUDGET_MS,
+  excluded = nothingExcluded,
 ): SearchResult[] {
   const results: SearchResult[] = [];
   const regex = new RegExp(escapeRegex(pattern), "i");
@@ -230,7 +236,7 @@ function nodeSearch(
       if (st.isDirectory()) {
         walk(fullPath);
       } else if (st.isFile() && SEARCHABLE_EXTENSIONS.has(extname(entry))) {
-        if (st.size > 200_000) continue;
+        if (st.size > 200_000 || excluded(relative(dir, fullPath))) continue;
         try {
           const lines = readFileSync(fullPath, "utf-8").split("\n");
           let matchCount = 0;
@@ -271,11 +277,12 @@ export async function semanticSearch(
   query: string,
   repoDir: string,
   deadline = Date.now() + DEFAULT_SEARCH_BUDGET_MS,
+  excluded = nothingExcluded,
 ): Promise<SearchResponse> {
   const keywords = extractKeywords(query);
   const useRg = await hasRipgrep();
   const search = (p: string, d: string, m: number): Promise<SearchResult[]> =>
-    useRg ? ripgrep(p, d, m) : Promise.resolve(nodeSearch(p, d, m, deadline));
+    useRg ? ripgrep(p, d, m, excluded) : Promise.resolve(nodeSearch(p, d, m, deadline, excluded));
   const allResults: SearchResult[] = [];
   const seen = new Set<string>();
   for (const keyword of keywords) {
@@ -302,16 +309,20 @@ export async function grepSearch(
   pattern: string,
   repoDir: string,
   deadline = Date.now() + DEFAULT_SEARCH_BUDGET_MS,
+  excluded = nothingExcluded,
 ): Promise<SearchResponse> {
   const useRg = await hasRipgrep();
-  const results = useRg ? await ripgrep(pattern, repoDir, 30) : nodeSearch(pattern, repoDir, 30, deadline);
+  const results = useRg ? await ripgrep(pattern, repoDir, 30, excluded) : nodeSearch(pattern, repoDir, 30, deadline, excluded);
   return { results, summary: buildSummary(results, [pattern], repoDir) };
 }
 
-export async function fileReadSearch(filePaths: string[], repoDir: string): Promise<SearchResponse> {
+export async function fileReadSearch(filePaths: string[], repoDir: string, excluded = nothingExcluded): Promise<SearchResponse> {
   const results: SearchResult[] = [];
   const parts: string[] = [];
   for (const fp of filePaths.slice(0, 5)) {
+    // The rules are asked about the resolved path, so "src/../secrets/key" is judged as "secrets/key".
+    const full = containedPath(repoDir, fp);
+    if (!full || excluded(relative(resolve(repoDir), full))) continue;
     const content = readContained(fp, repoDir);
     if (content) {
       parts.push(`### ${fp}\n\`\`\`\n${content.slice(0, 3000)}\n\`\`\``);
@@ -369,16 +380,19 @@ export async function runCodeSearch(
   // Bound the whole task by the server-declared timeout (clamped) so a malicious
   // or pathological query can't pin the search loop / starve the heartbeat.
   const deadline = deadlineFrom(timeoutMs);
+  // Results go to the cloud, so files the repository's ignore file excludes are left out.
+  // An ignore file that cannot be read throws, and the task fails.
+  const excluded = ignoreCheck(repoDir);
   switch (searchType) {
     case "grep": {
       const pattern = typeof params.pattern === "string" ? params.pattern : query;
-      return grepSearch(pattern, repoDir, deadline);
+      return grepSearch(pattern, repoDir, deadline, excluded);
     }
     case "file-read": {
       const filePaths = Array.isArray(params.filePaths)
         ? params.filePaths.filter((p): p is string => typeof p === "string")
         : [];
-      return fileReadSearch(filePaths, repoDir);
+      return fileReadSearch(filePaths, repoDir, excluded);
     }
     case "answer":
       // Claude-CLI answer mode is a separate opt-in build; this daemon never
@@ -387,9 +401,9 @@ export async function runCodeSearch(
     case "claude":
       // We don't advertise claude-cli, so the server picks "semantic" for us;
       // if a "claude" task arrives anyway, degrade to semantic rather than fail.
-      return semanticSearch(query, repoDir, deadline);
+      return semanticSearch(query, repoDir, deadline, excluded);
     case "semantic":
     default:
-      return semanticSearch(query, repoDir, deadline);
+      return semanticSearch(query, repoDir, deadline, excluded);
   }
 }

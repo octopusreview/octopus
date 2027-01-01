@@ -3,6 +3,7 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync } fr
 import { postJson } from "./api.js";
 import { containedPath } from "./code-search.js";
 import { type Credentials } from "./credentials.js";
+import { ignoreCheck } from "./ignore-file.js";
 
 /**
  * CLI-driven local indexing. Talks to /api/cli/repos/index-local in
@@ -197,10 +198,12 @@ function collectEligibleFiles(cwd: string): LocalIndexFile[] {
   // our own extension/size filter (mirrors the server's `shouldIndex`).
   const result = spawnSync("git", ["ls-files", "-z"], { cwd, encoding: "buffer" });
   if (result.status !== 0) return [];
+  // An ignore file that cannot be read throws here, before any file is read for upload.
+  const excluded = ignoreCheck(cwd);
   const out: LocalIndexFile[] = [];
   const text = result.stdout.toString("utf8");
   for (const path of text.split("\0").filter(Boolean)) {
-    if (!isEligible(path)) continue;
+    if (!isEligible(path) || excluded(path)) continue;
     const full = containedPath(cwd, path);
     if (!full) continue;
     const content = readRegularFileNoFollow(full);

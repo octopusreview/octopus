@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- CLI 0.7.1: the CLI now applies the repository's ignore file (`.mergwellignore`, or the earlier `.octopusignore`) before it sends anything. Files it lists are left out of the diff for `mergwell review`, out of local indexing, and out of the agent's code search results. If the ignore file cannot be read, the command stops. Update with `mergwell update`.
+
 ## [1.4.43] - 2027-01-01
 
 ### Changed

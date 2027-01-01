@@ -4,6 +4,7 @@ import { loadCredentials, type Credentials } from "../lib/credentials.js";
 import { loadConfig } from "../lib/config.js";
 import { getJson, postJson } from "../lib/api.js";
 import { ensureRepoIndexed } from "../lib/local-index.js";
+import { DIFF_ARGS, filterDiff, ignoreCheck } from "../lib/ignore-file.js";
 import { parsePrArg, prTerms, localizeMessage, reviewPrArgument } from "../lib/pr-url.js";
 import { resolveRepo } from "../lib/repo-resolver.js";
 import { sanitizeTerminal } from "../lib/output.js";
@@ -118,6 +119,21 @@ export async function reviewCommand(argv: string[]): Promise<number> {
     return 2;
   }
   let diff = diffResult.diff;
+  // Files the repository's ignore file excludes are taken out here, before anything is uploaded.
+  try {
+    const kept = filterDiff(diff, ignoreCheck(git(["rev-parse", "--show-toplevel"])?.trim() || process.cwd()));
+    if (kept.trim().length === 0 && diff.trim().length > 0) {
+      if (format === "human") console.log("Every changed file is excluded by the ignore file. Nothing to review.");
+      return 0;
+    }
+    diff = kept;
+  } catch (e) {
+    console.error(
+      `Could not read the repository's ignore file (${e instanceof Error ? e.message : String(e)}). ` +
+        "Review stopped so that excluded files are not uploaded.",
+    );
+    return 2;
+  }
   let truncated = false;
   if (diff.length > MAX_DIFF_BYTES) {
     if (verbose) {
@@ -486,11 +502,11 @@ function computeDiff(mode: ReviewMode): { ok: true; diff: string } | { ok: false
     };
   }
   if (mode.kind === "staged") {
-    return { ok: true, diff: git(["diff", "--staged"]) ?? "" };
+    return { ok: true, diff: git([...DIFF_ARGS, "--staged"]) ?? "" };
   }
   if (mode.kind === "since") {
-    const tree = git(["diff", `${mode.ref}..HEAD`]) ?? "";
-    const uncommitted = git(["diff"]) ?? "";
+    const tree = git([...DIFF_ARGS, `${mode.ref}..HEAD`]) ?? "";
+    const uncommitted = git([...DIFF_ARGS]) ?? "";
     return { ok: true, diff: combine(tree, uncommitted) };
   }
   // default: upstream..HEAD plus uncommitted. Fall through to main/master
@@ -501,14 +517,14 @@ function computeDiff(mode: ReviewMode): { ok: true; diff: string } | { ok: false
     git(["rev-parse", "--abbrev-ref", "main"]) ??
     git(["rev-parse", "--abbrev-ref", "master"]);
   if (!upstream) {
-    return { ok: true, diff: git(["diff", "HEAD"]) ?? "" };
+    return { ok: true, diff: git([...DIFF_ARGS, "HEAD"]) ?? "" };
   }
   const base = git(["merge-base", upstream.trim(), "HEAD"]);
   if (!base) {
-    return { ok: true, diff: git(["diff", "HEAD"]) ?? "" };
+    return { ok: true, diff: git([...DIFF_ARGS, "HEAD"]) ?? "" };
   }
-  const tree = git(["diff", `${base.trim()}..HEAD`]) ?? "";
-  const uncommitted = git(["diff"]) ?? "";
+  const tree = git([...DIFF_ARGS, `${base.trim()}..HEAD`]) ?? "";
+  const uncommitted = git([...DIFF_ARGS]) ?? "";
   return { ok: true, diff: combine(tree, uncommitted) };
 }
 

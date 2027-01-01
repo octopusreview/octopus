@@ -10,8 +10,9 @@
     },
     "apps/cli": {
       "name": "@octopus/cli",
-      "version": "0.6.0",
+      "version": "0.7.1",
       "dependencies": {
+        "ignore": "^7.0.5",
         "ink": "^6.8.0",
         "ink-select-input": "^6.2.0",
         "ink-text-input": "^6.0.0",
@@ -27,7 +28,7 @@
     },
     "apps/web": {
       "name": "@octopus/web",
-      "version": "1.4.35",
+      "version": "1.4.42",
       "dependencies": {
         "@anthropic-ai/sdk": "^0.91.1",
         "@aws-sdk/client-s3": "^3.1030.0",

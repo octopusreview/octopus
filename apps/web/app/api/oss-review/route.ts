@@ -6,7 +6,7 @@ import "server-only";
  * NO permissions and holds no write token. The action only tells us which PR to review;
  * the server fetches the diff, runs the review, and posts it as a shared GitHub bot user
  * account (comment-only by GitHub's permission model). Consent is gated on the repo's
- * .github/octopus.yml file, so a spoofed trigger can never make the bot comment on a repo
+ * .github/mergwell.yml file (or its earlier name, .github/octopus.yml), so a spoofed trigger can never make the bot comment on a repo
  * whose maintainers didn't opt in.
  */
 
@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
 
   const consented = await hasConsentFile(owner, repoName, repoInfo.default_branch, botToken);
   if (!consented) {
-    LOG(`no consent file (.github/octopus.yml) for ${fullName} — ignoring`);
+    LOG(`no consent file (.github/mergwell.yml) for ${fullName} — ignoring`);
     return Response.json({ status: "skipped", reason: "no-consent-file" });
   }
 

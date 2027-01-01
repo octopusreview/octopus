@@ -10,8 +10,8 @@
 
 import { getFileContent } from "@/lib/github";
 
-/** Maintainer-controlled opt-in marker. Its presence on the default branch is consent. */
-export const CONSENT_FILE_PATH = ".github/octopus.yml";
+/** Maintainer-controlled opt-in marker, under its current name and its earlier one. Either file on the default branch is consent. */
+export const CONSENT_FILE_PATHS = [".github/mergwell.yml", ".github/octopus.yml"];
 
 /** The shared bot account's GitHub token (a classic PAT with public_repo scope). */
 export function getBotToken(): string {
@@ -39,6 +39,8 @@ export async function hasConsentFile(
 ): Promise<boolean> {
   // installationId=0 is intentional and unused: botToken (providedToken) takes precedence
   // in getFileContent, so getInstallationToken(0) is never called. Keep botToken passed.
-  const content = await getFileContent(0, owner, repo, defaultBranch, CONSENT_FILE_PATH, botToken);
-  return content !== null;
+  for (const path of CONSENT_FILE_PATHS) {
+    if (await getFileContent(0, owner, repo, defaultBranch, path, botToken) !== null) return true;
+  }
+  return false;
 }

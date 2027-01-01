@@ -11,10 +11,12 @@ export function parseOctopusIgnore(content: string): Ignore {
 /**
  * The ignore files read from a repository's root. `.octopusignore` is the
  * file's name before the rename and keeps being read. When a repository has
- * both, both apply; they are read in this order, so a rule in
- * `.mergwellignore` is the later one.
+ * more than one, all apply; they are read in this order, so a rule in
+ * `.mergwellignore` is the later one. `.mergewellignore` is the likely
+ * misspelling (an extra "e"): it is read so a typo cannot leave a repository
+ * without its rules.
  */
-export const IGNORE_FILES = [".octopusignore", ".mergwellignore"] as const;
+export const IGNORE_FILES = [".octopusignore", ".mergewellignore", ".mergwellignore"] as const;
 
 /** One matcher from the ignore files that were found. Absent or empty files add nothing. */
 export function parseIgnoreFiles(contents: readonly (string | null | undefined)[]): Ignore | undefined {

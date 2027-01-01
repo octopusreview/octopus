@@ -5,7 +5,7 @@ const safeMessages = new Set([
   "Authenticating with GitHub...", "GitHub authentication successful", "Authenticating with GitLab...",
   "GitLab authentication successful", "Authenticating with Bitbucket...", "Bitbucket authentication successful",
   "Fetching and chunking file contents...", "No indexable content found", "Preparing vector database...",
-  "Vector database ready", "Could not fetch contributor count", "Found .octopusignore — applying custom ignore rules", "Found .mergwellignore — applying custom ignore rules",
+  "Vector database ready", "Could not fetch contributor count", "Found .octopusignore — applying custom ignore rules", "Found .mergwellignore — applying custom ignore rules", "Found .mergewellignore — applying custom ignore rules",
   "Local indexing started", "Local indexing batch complete", "Local indexing complete", "Local indexing batch failed",
   "Local indexing stopped: monthly spend limit reached", "Starting indexing", "Indexing complete", "Indexing failed",
   "GitHub indexing paused after repeated rate limits. Check GitHub limits before retrying.",

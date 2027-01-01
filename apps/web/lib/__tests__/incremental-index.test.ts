@@ -52,7 +52,7 @@ let mockParseOctopusIgnore = mock((_content: string) => ({ ignores: () => false 
 
 mock.module("@/lib/octopus-ignore", () => ({
   parseOctopusIgnore: (...args: unknown[]) => mockParseOctopusIgnore(...(args as [string])),
-  IGNORE_FILES: [".octopusignore", ".mergwellignore"],
+  IGNORE_FILES: [".octopusignore", ".mergewellignore", ".mergwellignore"],
   parseIgnoreFiles: (contents: (string | null | undefined)[]) => {
     const found = contents.filter(Boolean);
     return found.length > 0 ? mockParseOctopusIgnore(found.join("\n")) : undefined;
@@ -232,7 +232,7 @@ describe("incrementalIndex", () => {
 
     // Should still index the successful file
     expect(warning.mock.calls).toEqual([["[indexer:incremental] Failed to fetch src/broken.ts, skipping"]]);
-    expect(mockGhGetFileContent.mock.calls.map((call) => call[4])).toEqual([".octopusignore", ".mergwellignore", "src/broken.ts", "src/utils.ts"]);
+    expect(mockGhGetFileContent.mock.calls.map((call) => call[4])).toEqual([".octopusignore", ".mergewellignore", ".mergwellignore", "src/broken.ts", "src/utils.ts"]);
     expect(mockUpsertChunks).toHaveBeenCalledTimes(1);
     expect(result.newVectors).toBeGreaterThan(0);
   });
@@ -286,7 +286,7 @@ describe("incrementalIndex", () => {
       incrementalIndex(indexOwner, "owner/repo", "main", 12345, [{ filename: "src/secret.ts", status: "modified" }], "github"),
     ).rejects.toThrow("could not read .mergwellignore");
 
-    expect(mockGhGetFileContent.mock.calls.map((c) => c[4])).toEqual([".octopusignore", ".mergwellignore"]);
+    expect(mockGhGetFileContent.mock.calls.map((c) => c[4])).toEqual([".octopusignore", ".mergewellignore", ".mergwellignore"]);
     expect(mockDeleteRepoFileChunks).not.toHaveBeenCalled();
     expect(mockUpsertChunks).not.toHaveBeenCalled();
   });
@@ -294,6 +294,7 @@ describe("incrementalIndex", () => {
   it("reads .mergwellignore when one provider file is absent and applies both files' rules", async () => {
     mockGhGetFileContent = mock((_installationId: number, _owner: string, _repo: string, _branch: string, filePath: string) => {
       if (filePath === ".octopusignore") return Promise.resolve("src/old-secret.ts\n");
+      if (filePath === ".mergewellignore") return Promise.resolve("src/typo-secret.ts\n");
       if (filePath === ".mergwellignore") return Promise.resolve("src/new-secret.ts\n");
       return Promise.resolve("export const x = 1;\n");
     });
@@ -303,12 +304,13 @@ describe("incrementalIndex", () => {
 
     const result = await incrementalIndex(indexOwner, "owner/repo", "main", 12345, [
       { filename: "src/old-secret.ts", status: "modified" },
+      { filename: "src/typo-secret.ts", status: "modified" },
       { filename: "src/new-secret.ts", status: "modified" },
       { filename: "src/utils.ts", status: "modified" },
     ], "github");
 
     // Neither ignored file is fetched; only the third reaches the index.
-    expect(mockGhGetFileContent.mock.calls.map((c) => c[4])).toEqual([".octopusignore", ".mergwellignore", "src/utils.ts"]);
+    expect(mockGhGetFileContent.mock.calls.map((c) => c[4])).toEqual([".octopusignore", ".mergewellignore", ".mergwellignore", "src/utils.ts"]);
     expect(result.updatedFiles).toBe(1);
   });
 
@@ -375,9 +377,9 @@ describe("incrementalIndex", () => {
     ], "github");
 
     expect(mockGetRepositoryDetails).not.toHaveBeenCalled();
-    expect(mockGhGetFileContent.mock.calls.map((call) => call[4])).toEqual([".octopusignore", ".mergwellignore", "src/utils.ts", "src/missing.ts"]);
+    expect(mockGhGetFileContent.mock.calls.map((call) => call[4])).toEqual([".octopusignore", ".mergewellignore", ".mergwellignore", "src/utils.ts", "src/missing.ts"]);
     expect(mockDeleteRepoFileChunks).toHaveBeenCalledTimes(1);
-    const [, , readableFileRead, missingFileRead] = mockGhGetFileContent.mock.invocationCallOrder;
+    const [, , , readableFileRead, missingFileRead] = mockGhGetFileContent.mock.invocationCallOrder;
     const [deletion] = mockDeleteRepoFileChunks.mock.invocationCallOrder;
     expect(readableFileRead).toBeLessThan(deletion);
     expect(deletion).toBeLessThan(missingFileRead);

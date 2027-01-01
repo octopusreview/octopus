@@ -1044,6 +1044,7 @@ if (preparationDiagnostic) {
     for (const [failure, provider, fileName] of [
       ["ignore_rules", "github", ".octopusignore"], ["ignore_rules_null", "github", ".octopusignore"], ["ignore_rules", "forgejo", ".octopusignore"],
       ["ignore_rules", "github", ".mergwellignore"], ["ignore_rules_null", "github", ".mergwellignore"], ["ignore_rules", "forgejo", ".mergwellignore"],
+      ["ignore_rules", "github", ".mergewellignore"],
     ] as const) {
       ignoreFileName = fileName;
       preparationFetchFailure = failure;

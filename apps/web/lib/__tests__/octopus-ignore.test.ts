@@ -245,8 +245,8 @@ diff --git a/mybuild/lib.go b/mybuild/lib.go
 });
 
 describe("parseIgnoreFiles", () => {
-  it("reads the earlier name first and the current name second", () => {
-    expect([...IGNORE_FILES]).toEqual([".octopusignore", ".mergwellignore"]);
+  it("reads the earlier name first, then the misspelt name, then the current name", () => {
+    expect([...IGNORE_FILES]).toEqual([".octopusignore", ".mergewellignore", ".mergwellignore"]);
   });
 
   it("gives no matcher when no ignore file has content", () => {

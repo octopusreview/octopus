@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { IGNORE_FILES, applyIgnoreFiles, parseIgnoreFiles, parseOctopusIgnore, filterDiff, detectBadCommits } from "@/lib/octopus-ignore";
+import { IGNORE_FILES, applyIgnoreFiles, diffSectionPath, parseIgnoreFiles, parseOctopusIgnore, filterDiff, detectBadCommits } from "@/lib/octopus-ignore";
 
 const SAMPLE_DIFF = `diff --git a/src/index.ts b/src/index.ts
 index abc123..def456 100644
@@ -304,5 +304,40 @@ describe("applyIgnoreFiles", () => {
 
   it("passes on a failed read instead of treating it as no rules", async () => {
     await expect(applyIgnoreFiles(ignored, undefined, async () => { throw new Error("unreadable"); })).rejects.toThrow("unreadable");
+  });
+});
+
+describe("diffSectionPath", () => {
+  it("reads a plain header", () => {
+    expect(diffSectionPath("diff --git a/src/app.ts b/src/app.ts\n+x\n")).toBe("src/app.ts");
+  });
+
+  it("decodes a path git quoted because it is not ASCII", () => {
+    // What `git diff` prints for şifreler/anahtar.pem.
+    const header = String.raw`diff --git "a/\305\237ifreler/anahtar.pem" "b/\305\237ifreler/anahtar.pem"`;
+    expect(diffSectionPath(header + "\n+x\n")).toBe("şifreler/anahtar.pem");
+  });
+
+  it("decodes escaped quotes, backslashes and control characters", () => {
+    expect(diffSectionPath(String.raw`diff --git "a/we\"ird.txt" "b/we\"ird.txt"` + "\n")).toBe('we"ird.txt');
+    expect(diffSectionPath(String.raw`diff --git "a/a\\b\tc" "b/a\\b\tc"` + "\n")).toBe("a\\b\tc");
+  });
+
+  it("reads the new path of a rename when only one side is quoted", () => {
+    expect(diffSectionPath(String.raw`diff --git a/old.txt "b/\303\274ber.txt"` + "\n")).toBe("über.txt");
+    expect(diffSectionPath(String.raw`diff --git "a/\303\274ber.txt" b/new.txt` + "\n")).toBe("new.txt");
+  });
+
+  it("gives nothing for text that is not a section header", () => {
+    expect(diffSectionPath("index abc..def 100644\n")).toBeUndefined();
+    expect(diffSectionPath("+diff --git a/x b/x\n")).toBeUndefined();
+  });
+});
+
+describe("filterDiff with quoted paths", () => {
+  it("drops a file whose name git quoted", () => {
+    const quoted = String.raw`diff --git "a/\305\237ifreler/anahtar.pem" "b/\305\237ifreler/anahtar.pem"` + "\n+secret\n";
+    const plain = "diff --git a/src/app.ts b/src/app.ts\n+x\n";
+    expect(filterDiff(quoted + plain, parseOctopusIgnore("şifreler/\n"))).toBe(plain);
   });
 });

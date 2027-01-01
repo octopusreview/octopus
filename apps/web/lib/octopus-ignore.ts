@@ -24,14 +24,37 @@ export function parseIgnoreFiles(contents: readonly (string | null | undefined)[
   return found.length > 0 ? parseOctopusIgnore(found.join("\n")) : undefined;
 }
 
+/**
+ * The changed file's path from a diff section's header. Git writes a path that
+ * has non-ASCII or special characters in quotes, with C-style escapes and the
+ * bytes of its UTF-8 form in octal ("b/\305\237ifre/key.pem"). Read as plain
+ * text, such a path matches no rule.
+ */
+export function diffSectionPath(section: string): string | undefined {
+  const header = section.match(/^diff --git (?:"a\/(?:[^"\\]|\\.)*"|a\/.+?) (?:"b\/((?:[^"\\]|\\.)*)"|b\/(.+))$/m);
+  if (!header || header.index !== 0) return undefined;
+  if (header[1] === undefined) return header[2];
+  const escapes: Record<string, number> = { a: 7, b: 8, t: 9, n: 10, v: 11, f: 12, r: 13 };
+  const bytes: number[] = [];
+  for (let i = 0; i < header[1].length; i++) {
+    const char = header[1][i];
+    if (char !== "\\") { bytes.push(...Buffer.from(char, "utf8")); continue; }
+    const octal = header[1].slice(i + 1, i + 4);
+    if (/^[0-7]{3}$/.test(octal)) { bytes.push(parseInt(octal, 8)); i += 3; continue; }
+    const next = header[1][++i];
+    bytes.push(escapes[next] ?? next.charCodeAt(0));
+  }
+  return Buffer.from(bytes).toString("utf8");
+}
+
 /** Filter diff sections, removing files matched by ignore rules */
 export function filterDiff(diff: string, ig: Ignore): string {
   const sections = diff.split(/(?=^diff --git )/m);
   return sections
     .filter((section) => {
-      const match = section.match(/^diff --git a\/(.+?) b\/(.+)/);
-      if (!match) return true;
-      return !ig.ignores(match[2]);
+      const path = diffSectionPath(section);
+      if (path === undefined) return true;
+      return !ig.ignores(path);
     })
     .join("");
 }

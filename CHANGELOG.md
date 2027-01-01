@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.46] - 2027-01-01
+
 ### Changed
 
 - The repository rules file is now `.mergwell.md`. `.octopus.md` keeps working, and nothing needs to change in your repository; if both exist, `.mergwell.md` is used. Repository settings show the new name.

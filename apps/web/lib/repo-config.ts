@@ -10,6 +10,7 @@ import {
   DEFAULT_REPO_CONFIG_FILES,
   REPO_CONFIG_BYTE_LIMIT,
   normalizeRepoConfigFiles,
+  repoConfigLookupNames,
   buildRepoConfigUserBlock,
   type RepoConfigExtracted,
 } from "@/lib/repo-config-shared";
@@ -76,7 +77,7 @@ export async function fetchRepoConfigFile(
   args: FetchArgs,
 ): Promise<RepoConfigSource | null> {
   const candidates = normalizeRepoConfigFiles(args.candidates ?? DEFAULT_REPO_CONFIG_FILES);
-  for (const candidate of candidates) {
+  for (const candidate of candidates.flatMap(repoConfigLookupNames)) {
     const raw = await fetchOne(candidate, args);
     if (raw == null || !raw.trim()) continue;
     const truncated = raw.length > REPO_CONFIG_BYTE_LIMIT;

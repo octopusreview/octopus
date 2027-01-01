@@ -19,7 +19,7 @@ import {
 /**
  * POST /api/cli/repos/index-local
  *
- * Server endpoint for `octp review` to index a local working tree against an
+ * Server endpoint for `mergwell review` to index a local working tree against an
  * org when the repo isn't connected via the GitHub App / GitLab / Bitbucket
  * webhook flow. The CLI walks `git ls-files`, packs files into byte-budgeted
  * batches, and posts each batch as a separate request — one batch per HTTP

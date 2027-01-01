@@ -30,7 +30,7 @@ export function LocalAgentTable({
   if (agents.length === 0) {
     return (
       <div className="rounded border border-[#222] p-6 text-center text-sm text-[#888]">
-        No agents registered yet. Start one with <code className="text-white">octp agent serve</code>.
+        No agents registered yet. Start one with <code className="text-white">mergwell agent serve</code>.
       </div>
     );
   }

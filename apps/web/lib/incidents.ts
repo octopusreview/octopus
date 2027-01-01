@@ -8,7 +8,7 @@ import { getAdminRecipients } from "./org-recipients";
 
 /**
  * Incident comms engine — powers the /api/admin/incidents/* endpoints behind
- * `octp admin incidents`. Finds orgs whose reviews failed inside a time
+ * `mergwell admin incidents`. Finds orgs whose reviews failed inside a time
  * window, emails their owner/admin members from a DB template, and optionally
  * grants goodwill free credits. Idempotent per (incidentKey, org) via the
  * IncidentComm unique constraint: a claim row is created before any send and
@@ -313,7 +313,7 @@ export async function notifyAffectedOrgs(params: NotifyParams): Promise<NotifyRe
         outcomes.push({
           ...base,
           action: "error",
-          reason: `${msg} (emails already sent — grant credits manually with \`octp admin credits grant\`)`,
+          reason: `${msg} (emails already sent — grant credits manually with \`mergwell admin credits grant\`)`,
         });
       }
     }

@@ -19,8 +19,8 @@ Mergwell is a source-available (Modified MIT) AI code review platform. It connec
 - GitLab and Bitbucket integrations
 - Forgejo: choose Cloud + public HTTPS (direct), Cloud + private LAN/VPN (local outbound connector), or self-hosted Mergwell + private LAN/VPN (direct). Setup chooser: https://mergwell.ai/docs/integrations#forgejo
 - GitHub Action for CI-triggered reviews: https://mergwell.ai/docs/github-action
-- CLI `octp` for local and terminal workflows: https://mergwell.ai/docs/cli
-- AI coding agents: Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, and Cursor can use the native octp CLI and the shared Mergwell skill. Setup and execution-environment requirements: https://mergwell.ai/docs/cli/ai-agents
+- CLI `mergwell` for local and terminal workflows: https://mergwell.ai/docs/cli
+- AI coding agents: Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, and Cursor can use the native mergwell CLI and the shared Mergwell skill. Setup and execution-environment requirements: https://mergwell.ai/docs/cli/ai-agents
 - Claude Code MCP plugin: add the octopusreview/octopus-plugin marketplace, install octopus-review@octopus-review, and configure its organization API token. Guide: https://mergwell.ai/docs/cli/claude-code-integration
 - Slack (ask questions about your codebase), Linear and Jira (create issues from findings): https://mergwell.ai/docs/integrations
 - Self-hosting with Docker Compose: https://mergwell.ai/docs/self-hosting

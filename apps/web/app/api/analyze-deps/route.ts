@@ -26,7 +26,7 @@ function parseGitHubUrl(url: string): { owner: string; repo: string; branch?: st
 
 export async function POST(req: NextRequest) {
   // Accept either a CLI API token (Authorization: Bearer oct_…) or a browser
-  // session. The token path is additive — `octp analyze-deps` works headlessly
+  // session. The token path is additive — `mergwell analyze-deps` works headlessly
   // while the web UI keeps using the session path below, unchanged.
   let orgId: string;
   let userId: string;

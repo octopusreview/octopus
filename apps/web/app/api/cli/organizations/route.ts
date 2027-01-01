@@ -8,7 +8,7 @@ const noStore = { headers: { "Cache-Control": "no-store" } };
 
 export async function GET(request: Request) {
   const identity = await authenticateCliUser(request);
-  if (!identity) return Response.json({ error: "Sign in again with octp login." }, { status: 401, ...noStore });
+  if (!identity) return Response.json({ error: "Sign in again with mergwell login." }, { status: 401, ...noStore });
   const repo = new URL(request.url).searchParams.get("repo");
   if (repo !== null && !parseConnectRepository({ fullName: repo })) return Response.json({ error: "Invalid repository." }, { status: 400, ...noStore });
   const memberships = await prisma.organizationMember.findMany({
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const identity = await authenticateCliUser(request);
-  if (!identity) return Response.json({ error: "Sign in again with octp login." }, { status: 401, ...noStore });
+  if (!identity) return Response.json({ error: "Sign in again with mergwell login." }, { status: 401, ...noStore });
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).length !== 1 || !("organization" in body) || typeof body.organization !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(body.organization)) {
     return Response.json({ error: "Supply an organization ID or slug." }, { status: 400, ...noStore });

@@ -249,11 +249,11 @@ function CliQuickStart() {
           <p className="text-muted-foreground mb-1.5 text-xs font-medium">
             2. Log in (opens browser to authorize)
           </p>
-          <CodeBlock>octp login</CodeBlock>
+          <CodeBlock>mergwell login</CodeBlock>
           <p className="text-muted-foreground mt-1.5 text-xs">
             Or use an existing token:{" "}
             <code className="rounded bg-stone-100 px-1 py-0.5 dark:bg-stone-700">
-              octp login --token oct_...
+              mergwell login --token oct_...
             </code>
           </p>
         </div>
@@ -262,7 +262,7 @@ function CliQuickStart() {
           <p className="text-muted-foreground mb-1.5 text-xs font-medium">
             3. Verify your connection
           </p>
-          <CodeBlock>octp whoami</CodeBlock>
+          <CodeBlock>mergwell whoami</CodeBlock>
         </div>
       </div>
 
@@ -272,22 +272,22 @@ function CliQuickStart() {
         </p>
         <div className="space-y-2">
           <CodeBlock>{`# List your repositories
-octp repo list
+mergwell repo list
 
 # Index a repository for code search
-octp repo index
+mergwell repo index
 
 # Review a pull request
-octp review --pr <number>
+mergwell review --pr <number>
 
 # Chat with your codebase
-octp chat
+mergwell chat
 
 # Add knowledge to your org
-octp knowledge add <file>
+mergwell knowledge add <file>
 
 # Check your usage
-octp usage`}</CodeBlock>
+mergwell usage`}</CodeBlock>
         </div>
       </div>
     </div>

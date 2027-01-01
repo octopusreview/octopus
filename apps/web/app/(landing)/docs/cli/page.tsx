@@ -47,14 +47,17 @@ export default function CLIPage() {
         <CodeBlock>curl -fsSL https://mergwell.ai/install.sh | bash</CodeBlock>
         <Paragraph>Or on Windows (PowerShell):</Paragraph>
         <CodeBlock>{`powershell -c "irm https://mergwell.ai/install.ps1 | iex"`}</CodeBlock>
+        <Paragraph>
+          The command is <Mono>mergwell</Mono>, with <Mono>mgw</Mono> as a short alias. Its earlier name, <Mono>octp</Mono>, keeps working until 30 June 2027.
+        </Paragraph>
       </Section>
 
       <Section title="Let your AI handle setup">
         <Paragraph>
           Give the <Link href="/#agent-setup" className="text-white underline">homepage setup prompt</Link> to the AI working in your project.
-          With octp 0.5.0 or later, it can connect your GitHub repository, start or join indexing and analysis, and check the result through the CLI.
+          With CLI 0.5.0 or later, it can connect your GitHub repository, start or join indexing and analysis, and check the result through the CLI.
         </Paragraph>
-        <CodeBlock>octp onboard --agent --json</CodeBlock>
+        <CodeBlock>mergwell onboard --agent --json</CodeBlock>
         <Paragraph>
           Run this from the project directory, or supply <Mono>--repo owner/name</Mono>.
           Use <Mono>--account name</Mono> to select a saved user profile, and <Mono>--org slug</Mono> to choose an organisation for one command.
@@ -79,38 +82,38 @@ export default function CLIPage() {
           Log in to connect the CLI with your Mergwell account. This opens a
           browser window for authentication.
         </Paragraph>
-        <CodeBlock>octp login</CodeBlock>
+        <CodeBlock>mergwell login</CodeBlock>
         <p className="text-[#a0a0a0]">
           CLI 0.6.0 with server 1.0.157 signs you in once without selecting an organisation in the browser.
-          Your session lasts 30 days. Run <Mono>octp logout</Mono> to revoke it.
+          Your session lasts 30 days. Run <Mono>mergwell logout</Mono> to revoke it.
         </p>
-        <CodeBlock>{`octp org list --json
-octp --org acme onboard --agent --json --repo acme/app
-octp --org another-org repo list`}</CodeBlock>
+        <CodeBlock>{`mergwell org list --json
+mergwell --org acme onboard --agent --json --repo acme/app
+mergwell --org another-org repo list`}</CodeBlock>
         <p className="text-[#a0a0a0]">
           Without <Mono>--org</Mono>, repository setup uses a unique repository or GitHub owner match.
           If it cannot choose safely, it returns <Mono>organization_required</Mono> with your available organisations
           before starting work. Choose one and retry. Existing organisation tokens keep their original scope;
-          run <Mono>octp login</Mono> again to enable switching.
+          run <Mono>mergwell login</Mono> again to enable switching.
         </p>
         <Paragraph>You can also authenticate with an API token directly:</Paragraph>
-        <CodeBlock>octp login --token oct_your_token_here</CodeBlock>
+        <CodeBlock>mergwell login --token oct_your_token_here</CodeBlock>
         <Paragraph>
           Need a token for CI/CD or a script? Use <Mono>setup-token</Mono>. It
           uses organisation-scoped browser approval and prints the token to stdout
           (progress messages go to stderr) so it can be captured directly:
         </Paragraph>
         <CodeBlock>{`# Print token to stdout
-octp setup-token
+mergwell setup-token
 
 # Capture into an environment variable
-export OCTOPUS_TOKEN=$(octp setup-token)
+export OCTOPUS_TOKEN=$(mergwell setup-token)
 
 # Save into a local profile while also printing
-octp setup-token --save --profile ci
+mergwell setup-token --save --profile ci
 
 # Headless box (no browser): URL is written to stderr so you can open it elsewhere
-octp setup-token --no-open`}</CodeBlock>
+mergwell setup-token --no-open`}</CodeBlock>
         <Paragraph>
           Prefer a manually-managed, named token? Create one at{" "}
           <Link
@@ -119,12 +122,12 @@ octp setup-token --no-open`}</CodeBlock>
           >
             Settings → API Tokens
           </Link>{" "}
-          and pass it with <Mono>octp login --token oct_...</Mono>.
+          and pass it with <Mono>mergwell login --token oct_...</Mono>.
         </Paragraph>
         <Paragraph>
           Verify your session with <Mono>whoami</Mono>:
         </Paragraph>
-        <CodeBlock>octp whoami</CodeBlock>
+        <CodeBlock>mergwell whoami</CodeBlock>
       </Section>
 
       {/* Repo commands */}
@@ -135,23 +138,23 @@ octp setup-token --no-open`}</CodeBlock>
         </Paragraph>
 
         <CommandCard
-          command="octp repo list"
+          command="mergwell repo list"
           description="List all repositories in your organization."
         />
         <CommandCard
-          command="octp repo status [repo]"
+          command="mergwell repo status [repo]"
           description="Show detailed status — indexing progress, analysis results, PR count."
         />
         <CommandCard
-          command="octp repo index [repo]"
+          command="mergwell repo index [repo]"
           description="Index a repository for code search and review context. Polls until complete."
         />
         <CommandCard
-          command="octp repo analyze [repo]"
+          command="mergwell repo analyze [repo]"
           description="Run AI analysis to generate a codebase summary and architecture overview."
         />
         <CommandCard
-          command="octp chat [repo]"
+          command="mergwell chat [repo]"
           description="Start an interactive chat session about your codebase. Ask questions, explore architecture."
         />
       </Section>
@@ -163,8 +166,8 @@ octp setup-token --no-open`}</CodeBlock>
           staged-only changes. Inspect the intended diff first; use the second
           command for staged changes. Untracked files are not included.
         </Paragraph>
-        <CodeBlock>{`octp review --no-index --format json
-octp review --staged --no-index --format json`}</CodeBlock>
+        <CodeBlock>{`mergwell review --no-index --format json
+mergwell review --staged --no-index --format json`}</CodeBlock>
         <Paragraph>
           Reviews send the selected diff to your configured Mergwell server and use
           your organisation&apos;s review budget. <Mono>--no-index</Mono> skips new
@@ -177,12 +180,12 @@ octp review --staged --no-index --format json`}</CodeBlock>
       {/* PR commands */}
       <Section title="Pull Request Commands">
         <CommandCard
-          command="octp review --pr <pr>"
+          command="mergwell review --pr <pr>"
           description="Trigger an AI review on a pull request. Accepts a PR number or full GitHub, GitLab, or Bitbucket PR URL."
         />
         <Paragraph>Examples:</Paragraph>
-        <CodeBlock>{`octp review --pr 42
-octp review --pr https://github.com/owner/repo/pull/42`}</CodeBlock>
+        <CodeBlock>{`mergwell review --pr 42
+mergwell review --pr https://github.com/owner/repo/pull/42`}</CodeBlock>
         <Paragraph>
           For Forgejo, run the command from the connected repository checkout and
           use its PR number; native CLI 0.6.0 does not accept Forgejo PR URLs.
@@ -200,11 +203,11 @@ octp review --pr https://github.com/owner/repo/pull/42`}</CodeBlock>
           Results stream in real-time with risk categorization.
         </Paragraph>
         <CommandCard
-          command="octp analyze-deps <repo-url>"
+          command="mergwell analyze-deps <repo-url>"
           description="Scan a repository's npm dependencies for known vulnerabilities, malicious packages, and supply chain risks."
         />
         <Paragraph>Example:</Paragraph>
-        <CodeBlock>octp analyze-deps https://github.com/acme/backend</CodeBlock>
+        <CodeBlock>mergwell analyze-deps https://github.com/acme/backend</CodeBlock>
       </Section>
 
       {/* Knowledge commands */}
@@ -215,15 +218,15 @@ octp review --pr https://github.com/owner/repo/pull/42`}</CodeBlock>
         </Paragraph>
 
         <CommandCard
-          command="octp knowledge list"
+          command="mergwell knowledge list"
           description="List all knowledge documents."
         />
         <CommandCard
-          command='octp knowledge add <file> [--title "Title"]'
+          command='mergwell knowledge add <file> [--title "Title"]'
           description="Upload a file to the knowledge base."
         />
         <CommandCard
-          command="octp knowledge remove <id>"
+          command="mergwell knowledge remove <id>"
           description="Remove a knowledge document."
         />
       </Section>
@@ -239,30 +242,30 @@ octp review --pr https://github.com/owner/repo/pull/42`}</CodeBlock>
         </Paragraph>
 
         <CommandCard
-          command="octp agent watch [path]"
+          command="mergwell agent watch [path]"
           description="Add a directory to the agent's watch list. Detects the repository from the git remote URL."
         />
         <CodeBlock>{`# Watch current directory
-octp agent watch
+mergwell agent watch
 
 # Watch a specific path
-octp agent watch ~/Repos/api
+mergwell agent watch ~/Repos/api
 
 # List all watched directories
-octp agent watch --list
+mergwell agent watch --list
 
 # Remove a directory from the watch list
-octp agent watch --remove`}</CodeBlock>
+mergwell agent watch --remove`}</CodeBlock>
 
         <CommandCard
-          command="octp agent serve"
+          command="mergwell agent serve"
           description="Start the local agent daemon. Registers with Mergwell and listens for search requests from chat."
         />
         <CodeBlock>{`# Start the agent (ripgrep-backed code search)
-octp agent serve
+mergwell agent serve
 
 # Verbose mode for debugging
-octp agent serve --verbose`}</CodeBlock>
+mergwell agent serve --verbose`}</CodeBlock>
 
         <Paragraph>
           The agent identifies repositories by their <Mono>git remote URL</Mono>,
@@ -308,7 +311,7 @@ octp agent serve --verbose`}</CodeBlock>
       {/* Skills */}
       <Section title="Skills">
         <Paragraph>
-          The <Mono>octp skills</Mono> commands install the existing Claude Code
+          The <Mono>mergwell skills</Mono> commands install the existing Claude Code
           command library into <Mono>.claude/commands</Mono> in your current
           project. Sign in first, then run them from the project root. See the{" "}
           <Link
@@ -321,23 +324,23 @@ octp agent serve --verbose`}</CodeBlock>
         </Paragraph>
 
         <CommandCard
-          command="octp skills list"
+          command="mergwell skills list"
           description="List available Mergwell skills."
         />
-        <CodeBlock>{`$ octp skills list
+        <CodeBlock>{`$ mergwell skills list
 
   Skill        Description
   octopus-fix  Check open PRs for review comments, apply fixes, and push updates`}</CodeBlock>
 
         <CommandCard
-          command="octp skills install <name>"
+          command="mergwell skills install <name>"
           description="Install a named command into this project's .claude/commands directory."
         />
         <CodeBlock>{`# Install one command
-octp skills install octopus-fix
+mergwell skills install octopus-fix
 
 # Install the whole command library
-octp skills install --all`}</CodeBlock>
+mergwell skills install --all`}</CodeBlock>
         <Paragraph>
           Use <Mono>/octopus-fix</Mono> in Claude Code after installation. For
           Codex and other agents, use the separate{" "}
@@ -351,19 +354,19 @@ octp skills install --all`}</CodeBlock>
       {/* Config & Usage */}
       <Section title="Configuration & Usage">
         <CommandCard
-          command="octp config list"
+          command="mergwell config list"
           description="List all CLI profiles."
         />
         <CommandCard
-          command="octp config set <key> <value>"
+          command="mergwell config set <key> <value>"
           description="Set a config value (apiUrl, activeProfile)."
         />
         <CommandCard
-          command="octp usage"
+          command="mergwell usage"
           description="Show monthly token usage, spend limits, and credit balance."
         />
         <CommandCard
-          command="octp logout"
+          command="mergwell logout"
           description="Remove saved credentials."
         />
       </Section>
@@ -373,9 +376,9 @@ octp skills install --all`}</CodeBlock>
         <Paragraph>
           Use profiles for different users or servers. Within one user account, switch organisations with --org:
         </Paragraph>
-        <CodeBlock>{`octp login --profile work
-octp login --profile personal
-octp config set activeProfile work`}</CodeBlock>
+        <CodeBlock>{`mergwell login --profile work
+mergwell login --profile personal
+mergwell config set activeProfile work`}</CodeBlock>
       </Section>
 
       {/* .octopusignore */}

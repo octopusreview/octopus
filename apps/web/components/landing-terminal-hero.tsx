@@ -9,12 +9,12 @@ type Tone = "cmd" | "out" | "dim" | "ok" | "warn" | "crit" | "info";
 type Step = { kind: "cmd" | "out"; text: string; tone?: Tone };
 
 const SCRIPT: Step[] = [
-  { kind: "cmd", text: "octp onboard --agent --json" },
+  { kind: "cmd", text: "mergwell onboard --agent --json" },
   { kind: "out", text: "AI: This project uses weezboo/api on GitHub.", tone: "out" },
-  { kind: "cmd", text: "octp login --no-open" },
+  { kind: "cmd", text: "mergwell login --no-open" },
   { kind: "out", text: "AI: Open the approval link to sign in.", tone: "out" },
   { kind: "out", text: "✓ Signed in as cem@weezboo.com", tone: "ok" },
-  { kind: "cmd", text: "octp onboard --agent --json" },
+  { kind: "cmd", text: "mergwell onboard --agent --json" },
   { kind: "out", text: "AI: Approve GitHub App access using this link.", tone: "out" },
   { kind: "out", text: "AI: Access confirmed. Continuing setup…", tone: "out" },
   { kind: "out", text: "→ Indexing repository…", tone: "out" },
@@ -120,7 +120,7 @@ export function LandingTerminalHero({ className = "" }: { className?: string }) 
           <span className="size-3 rounded-full bg-[#febc2e]/80" />
           <span className="size-3 rounded-full bg-[#28c840]/80" />
         </div>
-        <span className="font-mono text-[11px] text-[#666]">octp · example AI session</span>
+        <span className="font-mono text-[11px] text-[#666]">mergwell · example AI session</span>
         <span className="flex items-center gap-1.5 font-mono text-[11px] text-primary">
           <span className="size-1.5 rounded-full bg-primary" />
           example

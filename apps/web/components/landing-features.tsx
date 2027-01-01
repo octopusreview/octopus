@@ -268,7 +268,7 @@ function FeaturePreview({ featureId }: { featureId: FeatureId }) {
 }
 
 function ChatPreview() {
-  const command = "octp chat";
+  const command = "mergwell chat";
   const question = "How does the auth middleware validate tokens?";
   const answer =
     "It extracts the JWT from the Authorization header, verifies it with jose.jwtVerify(), then attaches the decoded user to request context.";
@@ -285,7 +285,7 @@ function ChatPreview() {
           <span className="size-2 rounded-full bg-[#f9c74f]/70" />
           <span className="size-2 rounded-full bg-primary/70" />
         </div>
-        <span className="text-xs text-[#555]">octp chat · auth-service</span>
+        <span className="text-xs text-[#555]">mergwell chat · auth-service</span>
       </div>
 
       <div className="feature-stagger space-y-4 p-5 text-sm">
@@ -322,7 +322,7 @@ function ChatPreview() {
 }
 
 function CliPreview() {
-  const command = "octp review --pr 42";
+  const command = "mergwell review --pr 42";
   const output = "Fetching diff for PR #42...\nRetrieving 847 context chunks...\nPosting inline findings to GitHub...";
   const typedCommand = useTypewriter(command, 45, 250);
   const typedOutput = useTypewriter(output, 28, 1300);

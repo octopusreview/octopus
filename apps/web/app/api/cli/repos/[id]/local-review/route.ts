@@ -42,7 +42,7 @@ export async function POST(
     title?: string;
     author?: string;
     fileTree?: string[];
-    /** Optional per-machine model override sent by `octp review`. */
+    /** Optional per-machine model override sent by `mergwell review`. */
     model?: string;
   };
 

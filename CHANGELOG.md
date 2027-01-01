@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.42] - 2027-01-01
+
+### Changed
+
+- The ignore file can now be named `.mergwellignore`. `.octopusignore` keeps working and nothing needs to change in your repository. If a repository has both files, the rules in both apply.
+
 ## [1.4.41] - 2027-01-01
 
 ### Changed

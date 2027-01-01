@@ -24,7 +24,7 @@ Both installers:
 2. Fetch the latest `octp-v*` release from GitHub
 3. Download the matching binary
 4. Install it to `~/.mergwell/bin/mergwell` (override with `MERGWELL_INSTALL_DIR`)
-5. Print a one-liner to add the install directory to your `PATH` (or update it directly on Windows)
+5. Add the install directory to your `PATH`: in `~/.zshenv` for zsh, in `~/.bashrc` and your login file for bash, in the user `PATH` on Windows. Other shells get the line to add printed
 
 Environment variables both installers respect:
 

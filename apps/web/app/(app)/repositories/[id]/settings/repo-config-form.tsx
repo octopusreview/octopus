@@ -145,7 +145,7 @@ export function RepoConfigForm({
               <Input
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="AGENTS.md, AJAN.md, .octopus.md"
+                placeholder="AGENTS.md, AJAN.md, .mergwell.md"
                 className="h-8 font-mono text-xs"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -159,7 +159,9 @@ export function RepoConfigForm({
               </Button>
             </div>
             <p className="text-[10px] text-muted-foreground">
-              Mergwell tries each filename in order and uses the first one that exists. Max {MAX_FILES} entries.
+              Mergwell tries each filename in order and uses the first one that exists. Max {MAX_FILES} entries.{" "}
+              <span className="font-mono">.mergwell.md</span> also reads the file&apos;s earlier name,{" "}
+              <span className="font-mono">.octopus.md</span>.
             </p>
           </div>
 

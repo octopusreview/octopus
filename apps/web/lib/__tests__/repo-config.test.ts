@@ -1,6 +1,8 @@
 import { describe, it, expect } from "bun:test";
+import { join } from "node:path";
 import {
   normalizeRepoConfigFiles,
+  repoConfigLookupNames,
   DEFAULT_REPO_CONFIG_FILES,
   buildRepoConfigUserBlock,
 } from "@/lib/repo-config-shared";
@@ -13,8 +15,14 @@ describe("normalizeRepoConfigFiles", () => {
   });
 
   it("keeps valid filenames in order", () => {
-    const result = normalizeRepoConfigFiles(["AGENTS.md", "AJAN.md", ".octopus.md"]);
-    expect(result).toEqual(["AGENTS.md", "AJAN.md", ".octopus.md"]);
+    const result = normalizeRepoConfigFiles(["AGENTS.md", "AJAN.md", ".mergwell.md"]);
+    expect(result).toEqual(["AGENTS.md", "AJAN.md", ".mergwell.md"]);
+  });
+
+  it("reads a list saved under the earlier file name as the same entry, in the same place", () => {
+    expect(normalizeRepoConfigFiles([".octopus.md", "AGENTS.md", "CLAUDE.md"])).toEqual([".mergwell.md", "AGENTS.md", "CLAUDE.md"]);
+    expect(normalizeRepoConfigFiles(["AGENTS.md", ".octopus.md"])).toEqual(["AGENTS.md", ".mergwell.md"]);
+    expect(normalizeRepoConfigFiles([".mergwell.md", ".octopus.md", "AGENTS.md"])).toEqual([".mergwell.md", "AGENTS.md"]);
   });
 
   it("drops paths with slashes or traversal", () => {
@@ -47,6 +55,25 @@ describe("normalizeRepoConfigFiles", () => {
   it("falls back to defaults when all entries are invalid", () => {
     const result = normalizeRepoConfigFiles(["", "../x", "a/b", null, 5]);
     expect(result).toEqual([...DEFAULT_REPO_CONFIG_FILES]);
+  });
+});
+
+describe("repoConfigLookupNames", () => {
+  it("reads the new name first, then the misspelling, then the earlier name", () => {
+    expect(repoConfigLookupNames(".mergwell.md")).toEqual([".mergwell.md", ".mergewell.md", ".octopus.md"]);
+    expect(DEFAULT_REPO_CONFIG_FILES.flatMap(repoConfigLookupNames)).toEqual([".mergwell.md", ".mergewell.md", ".octopus.md", "AGENTS.md", "CLAUDE.md"]);
+  });
+
+  it("leaves every other file name alone", () => {
+    expect(repoConfigLookupNames("AGENTS.md")).toEqual(["AGENTS.md"]);
+  });
+});
+
+describe("fetchRepoConfigFile", () => {
+  it("finds the rules under each of the file's names and reports the file it used", async () => {
+    const child = Bun.spawn([process.execPath, "--no-env-file", join(import.meta.dir, "fixtures/repo-config-file-names.ts")], { stdout: "pipe", stderr: "pipe" });
+    const [code, stderr] = await Promise.all([child.exited, new Response(child.stderr).text()]);
+    expect({ code, stderr }).toEqual({ code: 0, stderr: "" });
   });
 });
 

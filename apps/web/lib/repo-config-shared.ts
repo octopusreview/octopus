@@ -1,4 +1,6 @@
-export const DEFAULT_REPO_CONFIG_FILES = [".octopus.md", "AGENTS.md", "CLAUDE.md"];
+export const DEFAULT_REPO_CONFIG_FILES = [".mergwell.md", "AGENTS.md", "CLAUDE.md"];
+const MERGWELL_FILE = ".mergwell.md";
+const EARLIER_FILE = ".octopus.md";
 export const REPO_CONFIG_BYTE_LIMIT = 16_000;
 const MAX_FILENAMES = 10;
 const FILENAME_RE = /^[A-Za-z0-9._-]{1,128}$/;
@@ -22,11 +24,22 @@ export function normalizeRepoConfigFiles(raw: unknown): string[] {
     const trimmed = item.trim();
     if (!FILENAME_RE.test(trimmed)) continue;
     if (trimmed.includes("/") || trimmed.includes("..")) continue;
-    if (cleaned.includes(trimmed)) continue;
-    cleaned.push(trimmed);
+    // Lists saved under the file's earlier name mean the same entry.
+    const name = trimmed === EARLIER_FILE ? MERGWELL_FILE : trimmed;
+    if (cleaned.includes(name)) continue;
+    cleaned.push(name);
     if (cleaned.length >= MAX_FILENAMES) break;
   }
   return cleaned.length > 0 ? cleaned : [...DEFAULT_REPO_CONFIG_FILES];
+}
+
+/**
+ * The file names read for one configured entry, in order. `.mergwell.md` also
+ * covers a common misspelling and the file's earlier name, so repositories
+ * that still have `.octopus.md` keep their rules.
+ */
+export function repoConfigLookupNames(candidate: string): string[] {
+  return candidate === MERGWELL_FILE ? [MERGWELL_FILE, ".mergewell.md", EARLIER_FILE] : [candidate];
 }
 
 /** Escape a value for safe inclusion inside an XML/HTML double-quoted attribute. */

@@ -70,6 +70,21 @@ jobs:
         run: |
           bash apps/cli/install/install.sh
           for name in mergwell mgw octp; do /tmp/mergwell-sh/$name --version; done
+      # A new login shell must find the command, and a second run must not add
+      # the PATH line again.
+      - name: install.sh adds the folder to PATH once
+        env:
+          MERGWELL_INSTALL_RESOLVE_ONLY: "0"
+          MERGWELL_INSTALL_DIR: /tmp/mergwell-sh
+        run: |
+          export HOME="$(mktemp -d)"
+          echo "# existing" > "$HOME/.profile"
+          SHELL=/bin/bash bash apps/cli/install/install.sh
+          SHELL=/bin/bash bash apps/cli/install/install.sh
+          test "$(grep -c mergwell-sh "$HOME/.bashrc")" = 1
+          test "$(grep -c mergwell-sh "$HOME/.profile")" = 1
+          test ! -e "$HOME/.bash_profile"
+          env -i HOME="$HOME" PATH=/usr/bin:/bin bash -lc 'mergwell --version'
       # The Windows binary cannot run here, so compare the three files instead.
       - name: install.ps1 installs mergwell with its aliases
         shell: pwsh

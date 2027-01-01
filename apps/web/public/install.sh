@@ -22,7 +22,8 @@
 #   4. Installs it to ~/.mergwell/bin/mergwell (or $MERGWELL_INSTALL_DIR), with
 #      `mgw` as a short alias and `octp`, the previous command name, as an
 #      alias until 30 June 2027
-#   5. Prints a one-line instruction to add ~/.mergwell/bin to your PATH (if not already there)
+#   5. Adds ~/.mergwell/bin to your PATH in your shell's startup files (zsh and bash;
+#      other shells get the line to add printed)
 #
 # A machine that already has ~/.octopus from before the rename keeps using it.
 #
@@ -256,20 +257,61 @@ done
 echo ""
 echo "Installed $BINARY_NAME → $target (also as: $ALIASES)"
 
-# ── Step 5: PATH hint ────────────────────────────────────────────────────────
+# ── Step 5: PATH ─────────────────────────────────────────────────────────────
+# Write the PATH line to the startup files of the user's shell, so the command
+# is found in every new terminal, editor and script. ~/.zshrc alone is not
+# enough: only interactive shells read it.
 
+case "$INSTALL_DIR" in
+  "$HOME"/*) path_dir="\$HOME${INSTALL_DIR#"$HOME"}" ;;
+  *)         path_dir="$INSTALL_DIR" ;;
+esac
+path_line="export PATH=\"$path_dir:\$PATH\""
+path_written=""
+
+# Append the PATH line to a startup file unless the file already names the folder.
+add_to_path() {
+  if [ -f "$1" ] && { grep -qF "$INSTALL_DIR" "$1" || grep -qF "$path_dir" "$1"; }; then
+    return 0
+  fi
+  if { printf '\n# Mergwell CLI\n%s\n' "$path_line" >> "$1"; } 2>/dev/null; then
+    echo "Added $INSTALL_DIR to your PATH in $1"
+    path_written=1
+  else
+    echo "Note: could not write to $1." >&2
+  fi
+}
+
+case "$(basename "${SHELL:-}")" in
+  zsh)
+    # Every zsh reads .zshenv: login, interactive and scripts.
+    add_to_path "${ZDOTDIR:-$HOME}/.zshenv"
+    ;;
+  bash)
+    add_to_path "$HOME/.bashrc"
+    # A login bash reads only the first of these that exists. Never create
+    # .bash_profile: it would hide an existing .profile.
+    login_file="$HOME/.profile"
+    for f in "$HOME/.bash_profile" "$HOME/.bash_login"; do
+      if [ -f "$f" ]; then login_file="$f"; break; fi
+    done
+    add_to_path "$login_file"
+    ;;
+esac
+
+echo ""
 case ":$PATH:" in
   *":$INSTALL_DIR:"*)
-    echo "$INSTALL_DIR is already on your PATH."
-    echo ""
     echo "Get started: $BINARY_NAME"
     ;;
   *)
+    if [ -n "$path_written" ]; then
+      echo "Open a new terminal, then run: $BINARY_NAME"
+      echo "To use it in this terminal now:"
+    else
+      echo "$INSTALL_DIR is not on your PATH. Add this line to your shell's startup file:"
+    fi
     echo ""
-    echo "Add this line to your shell rc (~/.zshrc, ~/.bashrc, etc.):"
-    echo ""
-    echo "  export PATH=\"$INSTALL_DIR:\$PATH\""
-    echo ""
-    echo "Then restart your shell and run: $BINARY_NAME"
+    echo "  $path_line"
     ;;
 esac

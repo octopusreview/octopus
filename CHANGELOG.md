@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.40] - 2027-01-01
+
+### Changed
+
+- The CLI installer for macOS and Linux now adds its folder to your `PATH` itself, for zsh and bash, so `mergwell` works in every new terminal without a manual step. Before, it printed a line for you to add.
+
 ## [1.4.39] - 2027-01-01
 
 ### Changed

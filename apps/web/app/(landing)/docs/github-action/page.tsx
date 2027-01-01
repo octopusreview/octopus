@@ -22,7 +22,7 @@ export const metadata = {
   },
 };
 
-const minimalYaml = `# .github/workflows/octopus.yml
+const minimalYaml = `# .github/workflows/mergwell.yml
 name: Mergwell
 on:
   pull_request:
@@ -75,7 +75,7 @@ const pathsYaml = `on:
       - "lib/**"
 `;
 
-const forkYaml = `# .github/workflows/octopus.yml
+const forkYaml = `# .github/workflows/mergwell.yml
 name: Mergwell
 on:
   pull_request_target:
@@ -135,7 +135,7 @@ export default function GitHubActionPage() {
             <p className="mt-1 text-sm leading-relaxed text-[#aaa]">
               Drop the YAML below into{" "}
               <code className="rounded bg-white/[0.06] px-1.5 py-0.5 text-xs text-white">
-                .github/workflows/octopus.yml
+                .github/workflows/mergwell.yml
               </code>
               , commit it, and your next pull request gets an inline review
               from Mergwell with severity-rated findings.
@@ -151,7 +151,7 @@ export default function GitHubActionPage() {
           runs in <strong className="text-white">community mode</strong> by
           default, with up to 5 reviews per repository per day.
         </Paragraph>
-        <CodeBlock title=".github/workflows/octopus.yml">{minimalYaml}</CodeBlock>
+        <CodeBlock title=".github/workflows/mergwell.yml">{minimalYaml}</CodeBlock>
         <Paragraph>
           That&apos;s it. Open a pull request, and Mergwell will index the repo
           on the first run, then post inline review comments with severity
@@ -192,7 +192,7 @@ export default function GitHubActionPage() {
             <Mono>OCTOPUS_API_KEY</Mono>
           </li>
         </ol>
-        <CodeBlock title=".github/workflows/octopus.yml">{apiKeyYaml}</CodeBlock>
+        <CodeBlock title=".github/workflows/mergwell.yml">{apiKeyYaml}</CodeBlock>
       </Section>
 
       {/* Community vs Full */}
@@ -398,7 +398,7 @@ export default function GitHubActionPage() {
           code, so this is safe as long as your workflow does not add a checkout
           step that builds the fork head.
         </Paragraph>
-        <CodeBlock title=".github/workflows/octopus.yml">{forkYaml}</CodeBlock>
+        <CodeBlock title=".github/workflows/mergwell.yml">{forkYaml}</CodeBlock>
         <div className="my-4 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-4">
           <div className="flex items-start gap-3">
             <IconAlertTriangle className="size-5 shrink-0 text-amber-400" />

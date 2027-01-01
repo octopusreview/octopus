@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- GitHub Action docs: the example workflow file is now `.github/workflows/mergwell.yml`. An existing workflow file keeps working under any name.
+
 ## [1.4.46] - 2027-01-01
 
 ### Changed

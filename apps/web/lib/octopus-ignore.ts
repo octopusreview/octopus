@@ -36,6 +36,39 @@ export function filterDiff(diff: string, ig: Ignore): string {
     .join("");
 }
 
+/** The review result for a diff in which the ignore files exclude every changed file. No model is called. */
+export const NOTHING_TO_REVIEW = {
+  findings: [],
+  summary: "Every file changed here is excluded by the repository's ignore file, so there was nothing to review.",
+  model: "none",
+  usage: { inputTokens: 0, outputTokens: 0 },
+};
+
+/**
+ * For a diff that reaches the server from outside the app's own review path
+ * (the GitHub Action, the community queue): drops the files the repository's
+ * ignore files exclude. `read` returns a file's content, null when the
+ * repository has no such file, and throws when it cannot tell. The throw is
+ * left to the caller, which stops the review: an unread ignore file must not
+ * become "no rules".
+ */
+export async function applyIgnoreFiles(
+  diff: string,
+  fileTree: string[] | undefined,
+  read: (file: string) => Promise<string | null>,
+): Promise<{ diff: string; fileTree: string[] | undefined; nothingLeft: boolean }> {
+  const contents: (string | null)[] = [];
+  for (const file of IGNORE_FILES) contents.push(await read(file));
+  const ig = parseIgnoreFiles(contents);
+  if (!ig) return { diff, fileTree, nothingLeft: false };
+  const kept = filterDiff(diff, ig);
+  return {
+    diff: kept,
+    fileTree: fileTree?.filter((path) => !ig.ignores(path)),
+    nothingLeft: /^diff --git /m.test(diff) && !/^diff --git /m.test(kept),
+  };
+}
+
 /** Detect committed build artifacts / dependency folders that should not be in version control */
 const MUST_NOT_COMMIT_DIRS = [
   "node_modules",

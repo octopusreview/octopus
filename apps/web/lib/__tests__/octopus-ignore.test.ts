@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { IGNORE_FILES, parseIgnoreFiles, parseOctopusIgnore, filterDiff, detectBadCommits } from "@/lib/octopus-ignore";
+import { IGNORE_FILES, applyIgnoreFiles, parseIgnoreFiles, parseOctopusIgnore, filterDiff, detectBadCommits } from "@/lib/octopus-ignore";
 
 const SAMPLE_DIFF = `diff --git a/src/index.ts b/src/index.ts
 index abc123..def456 100644
@@ -272,5 +272,37 @@ describe("parseIgnoreFiles", () => {
     const ig = parseIgnoreFiles(["*.md\n", "!README.md\n"]);
     expect(ig?.ignores("notes.md")).toBe(true);
     expect(ig?.ignores("README.md")).toBe(false);
+  });
+});
+
+describe("applyIgnoreFiles", () => {
+  const ignored = "diff --git a/secrets/key.pem b/secrets/key.pem\n+x\n";
+  const kept = "diff --git a/src/app.ts b/src/app.ts\n+x\n";
+  const reader = (files: Record<string, string>) => async (file: string) => files[file] ?? null;
+
+  it("reads every ignore file name and changes nothing when the repository has none", async () => {
+    const asked: string[] = [];
+    const result = await applyIgnoreFiles(ignored + kept, ["secrets/key.pem"], async (file) => { asked.push(file); return null; });
+    expect(asked).toEqual([...IGNORE_FILES]);
+    expect(result).toEqual({ diff: ignored + kept, fileTree: ["secrets/key.pem"], nothingLeft: false });
+  });
+
+  it("drops excluded files from the diff and from the file tree", async () => {
+    const result = await applyIgnoreFiles(ignored + kept, ["secrets/key.pem", "src/app.ts"], reader({ ".mergwellignore": "secrets/\n" }));
+    expect(result).toEqual({ diff: kept, fileTree: ["src/app.ts"], nothingLeft: false });
+  });
+
+  it("applies rules from more than one file, and works without a file tree", async () => {
+    const result = await applyIgnoreFiles(ignored + kept, undefined, reader({ ".octopusignore": "secrets/", ".mergewellignore": "src/" }));
+    expect(result).toEqual({ diff: "", fileTree: undefined, nothingLeft: true });
+  });
+
+  it("reports nothing left only when files were there to exclude", async () => {
+    expect((await applyIgnoreFiles(ignored, undefined, reader({ ".mergwellignore": "secrets/" }))).nothingLeft).toBe(true);
+    expect((await applyIgnoreFiles("", undefined, reader({ ".mergwellignore": "secrets/" }))).nothingLeft).toBe(false);
+  });
+
+  it("passes on a failed read instead of treating it as no rules", async () => {
+    await expect(applyIgnoreFiles(ignored, undefined, async () => { throw new Error("unreadable"); })).rejects.toThrow("unreadable");
   });
 });

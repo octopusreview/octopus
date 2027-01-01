@@ -28,7 +28,7 @@ mock.module("@/lib/indexer", () => ({ indexRepository: async (...args: unknown[]
 mock.module("@/lib/review-core", () => ({ generateLocalReview: async () => ({ findings: [], summary: "Synthetic review", model: "fixture" }) }));
 mock.module("@/lib/summarizer", () => ({ summarizeRepository: async () => { throw new Error(marker); } }));
 mock.module("@/lib/analyzer", () => ({ analyzeRepository: async () => { throw new Error(marker); } }));
-mock.module("@/lib/github", () => ({ getRepositoryTree: async () => [], getPullRequestDiff: async () => "" }));
+mock.module("@/lib/github", () => ({ getFileContent: async () => null, getRepositoryTree: async () => [], getPullRequestDiff: async () => "" }));
 mock.module("@/lib/events/bus", () => ({ eventBus: { emit: () => {} } }));
 mock.module("@/lib/queue", () => ({ enqueue: async () => "fixture" }));
 mock.module("@/lib/community-pr-persist", () => ({ CommunityRepositoryChangedError: class extends Error {}, persistCommunityReviewToPR: async () => {} }));

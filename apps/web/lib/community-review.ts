@@ -6,7 +6,8 @@ import { generateLocalReview } from "@/lib/review-core";
 import { indexRepository } from "@/lib/indexer";
 import { summarizeRepository } from "@/lib/summarizer";
 import { analyzeRepository } from "@/lib/analyzer";
-import { getRepositoryTree, getPullRequestDiff } from "@/lib/github";
+import { getFileContent, getRepositoryTree, getPullRequestDiff } from "@/lib/github";
+import { applyIgnoreFiles, NOTHING_TO_REVIEW } from "@/lib/octopus-ignore";
 import { buildGeneratedMatcher, splitDiffByIgnore } from "@/lib/generated-files";
 import { truncateDiff } from "@/lib/diff-truncate";
 import { eventBus } from "@/lib/events/bus";
@@ -251,15 +252,22 @@ export async function processCommunityReview(jobId: string): Promise<void> {
       }
     }
 
+    // The repository's ignore files, read from its default branch: what they list is
+    // not sent to a model. A failed read throws and fails the job.
+    const [ignoreOwner, ignoreRepo] = fullName.split("/");
+    const reviewable = await applyIgnoreFiles(diff, fileTree, (file) =>
+      getFileContent(0, ignoreOwner, ignoreRepo, repo.defaultBranch, file, githubToken, undefined, undefined, { failOnError: true }));
+    diff = reviewable.diff;
+
     if (!await stillActive()) return;
     LOG(jobId, "generating review...");
-    const reviewResult = await generateLocalReview({
+    const reviewResult = reviewable.nothingLeft ? NOTHING_TO_REVIEW : await generateLocalReview({
       diff,
       repoId: repo.id,
       orgId: job.organizationId,
       title: job.prTitle ?? undefined,
       author: job.prAuthor ?? undefined,
-      fileTree,
+      fileTree: reviewable.fileTree,
       operation: "community-review",
       prNumber: job.prNumber ?? undefined,
     });

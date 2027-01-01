@@ -15,7 +15,7 @@ import { ForgejoResponseTooLargeError } from "@/lib/forgejo-http";
 import { ensureCollection, upsertChunks, deleteRepoFileChunks } from "@/lib/qdrant";
 import { PROVIDER_BLOCK_INDEX_LOG } from "@/lib/index-log-safety";
 import { generateSparseVectors } from "@/lib/sparse-vector";
-import { parseOctopusIgnore, type Ignore } from "@/lib/octopus-ignore";
+import { IGNORE_FILES, parseIgnoreFiles, type Ignore } from "@/lib/octopus-ignore";
 import { shouldIndex, chunkText, treeBlobs, MAX_FILE_SIZE, exceedsMaxFileSize } from "@/lib/index-chunking";
 
 const execFileAsync = promisify(execFile);
@@ -95,9 +95,11 @@ export async function indexRepository(
       const paths = await forgejoLib.getRepositoryTree(organizationId, fullName, head);
       totalFileCount = paths.length;
       emptyRepository = paths.length === 0;
-      const ig = paths.includes(".octopusignore")
-        ? parseOctopusIgnore(await forgejoLib.getFileContent(organizationId, fullName, head, ".octopusignore", { strict: true }))
-        : undefined;
+      const ignoreContents: string[] = [];
+      for (const ignoreFile of IGNORE_FILES) {
+        if (paths.includes(ignoreFile)) ignoreContents.push(await forgejoLib.getFileContent(organizationId, fullName, head, ignoreFile, { strict: true }));
+      }
+      const ig = parseIgnoreFiles(ignoreContents);
       for (const filePath of paths.filter(p => shouldIndex(p, undefined, ig))) {
         signal?.throwIfAborted();
         let content: string;
@@ -211,17 +213,18 @@ export async function indexRepository(
 
       await walkDir(cloneDir, "");
 
-      // Check for .octopusignore
-      let ig: Ignore | undefined;
-      if (allPaths.includes(".octopusignore")) {
+      // Check for the ignore files
+      const ignoreContents: string[] = [];
+      for (const ignoreFile of IGNORE_FILES) {
+        if (!allPaths.includes(ignoreFile)) continue;
         try {
-          const ignoreContent = await readFile(join(cloneDir, ".octopusignore"), "utf-8");
-          ig = parseOctopusIgnore(ignoreContent);
-          onLog("Found .octopusignore — applying custom ignore rules", "info");
+          ignoreContents.push(await readFile(join(cloneDir, ignoreFile), "utf-8"));
+          onLog(`Found ${ignoreFile} — applying custom ignore rules`, "info");
         } catch {
-          throw new Error("Indexing incomplete: could not read .octopusignore");
+          throw new Error(`Indexing incomplete: could not read ${ignoreFile}`);
         }
       }
+      const ig = parseIgnoreFiles(ignoreContents);
 
       const filePaths = allPaths.filter((p) => shouldIndex(p, undefined, ig));
       totalFileCount = allPaths.length;
@@ -370,24 +373,25 @@ export async function indexRepository(
       onLog(`Branch '${activeBranch}' has no files yet. Pull requests can still be reviewed.`, "info");
     }
 
-    // Check for .octopusignore
-    let ig: Ignore | undefined;
-    const ignoreBlob = allItems.find((item) => item.type === "blob" && item.path === ".octopusignore");
-    if (ignoreBlob) {
+    // Check for the ignore files
+    const ignoreContents: string[] = [];
+    for (const ignoreFile of IGNORE_FILES) {
+      if (!allItems.some((item) => item.type === "blob" && item.path === ignoreFile)) continue;
       try {
         const [owner, repoName] = fullName.split("/");
-        const ignoreContent = await ghGetFileContent(installationId, owner, repoName, activeBranch, ".octopusignore", token, signal, indexFetch);
-        if (ignoreContent === null) throw new Error("Missing .octopusignore content");
+        const ignoreContent = await ghGetFileContent(installationId, owner, repoName, activeBranch, ignoreFile, token, signal, indexFetch);
+        if (ignoreContent === null) throw new Error(`Missing ${ignoreFile} content`);
         if (ignoreContent) {
-          ig = parseOctopusIgnore(ignoreContent);
-          onLog("Found .octopusignore — applying custom ignore rules", "info");
+          ignoreContents.push(ignoreContent);
+          onLog(`Found ${ignoreFile} — applying custom ignore rules`, "info");
         }
       } catch (error) {
         if (signal?.aborted) throw error;
         if (error instanceof GitHubIndexDeferredError || error instanceof GitHubIndexUnavailableError) throw error;
-        throw new Error("Indexing incomplete: could not read .octopusignore");
+        throw new Error(`Indexing incomplete: could not read ${ignoreFile}`);
       }
     }
+    const ig = parseIgnoreFiles(ignoreContents);
 
     const blobs = treeBlobs(allItems);
     const files: TreeItem[] = blobs.filter((item) => shouldIndex(item.path, item.size, ig));
@@ -619,10 +623,10 @@ export async function indexRepository(
 }
 
 /**
- * Load .octopusignore from the default branch for the incremental path. Only a
- * confirmed absence (the provider answers 404) means "no rules". Any other
- * failed read throws, so nothing is indexed without the rules; the webhook
- * then marks the repository stale for a full re-index.
+ * Load the ignore files from the default branch for the incremental path. Only
+ * a confirmed absence (the provider answers 404) means "no rules" for that
+ * file. Any other failed read throws, so nothing is indexed without the rules;
+ * the webhook then marks the repository stale for a full re-index.
  */
 async function loadIncrementalIgnore(
   provider: string,
@@ -631,22 +635,24 @@ async function loadIncrementalIgnore(
   installationId: number,
   organizationId?: string,
 ): Promise<Ignore | undefined> {
-  let content: string | null = null;
-  try {
-    if (provider === "github") {
-      const [owner, repoName] = fullName.split("/");
-      content = await ghGetFileContent(installationId, owner, repoName, defaultBranch, ".octopusignore", undefined, undefined, undefined, { failOnError: true });
-    } else if (provider === "bitbucket" && organizationId) {
-      const [workspace, repoSlug] = fullName.split("/");
-      content = await bitbucketLib.getFileContent(organizationId, workspace, repoSlug, defaultBranch, ".octopusignore");
-    } else if (provider === "gitlab" && organizationId) {
-      content = await gitlabLib.getFileContent(organizationId, fullName, defaultBranch, ".octopusignore");
+  const contents: (string | null)[] = [];
+  for (const ignoreFile of IGNORE_FILES) {
+    try {
+      if (provider === "github") {
+        const [owner, repoName] = fullName.split("/");
+        contents.push(await ghGetFileContent(installationId, owner, repoName, defaultBranch, ignoreFile, undefined, undefined, undefined, { failOnError: true }));
+      } else if (provider === "bitbucket" && organizationId) {
+        const [workspace, repoSlug] = fullName.split("/");
+        contents.push(await bitbucketLib.getFileContent(organizationId, workspace, repoSlug, defaultBranch, ignoreFile));
+      } else if (provider === "gitlab" && organizationId) {
+        contents.push(await gitlabLib.getFileContent(organizationId, fullName, defaultBranch, ignoreFile));
+      }
+    } catch (error) {
+      if ((error as { status?: number }).status === 404) continue;
+      throw new Error(`Indexing incomplete: could not read ${ignoreFile}`, { cause: error });
     }
-  } catch (error) {
-    if ((error as { status?: number }).status === 404) return undefined;
-    throw new Error("Indexing incomplete: could not read .octopusignore", { cause: error });
   }
-  return content ? parseOctopusIgnore(content) : undefined;
+  return parseIgnoreFiles(contents);
 }
 
 /**

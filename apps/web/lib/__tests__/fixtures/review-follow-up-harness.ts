@@ -57,6 +57,7 @@ let localFailure: { message: string; provider: "local" | "ollama" | "openai"; st
 if (refusalFlow) process.env.ANTHROPIC_BASE_URL = "https://api.anthropic.com";
 let refusalCalls = 0;
 let preparationFetchFailure: "review_input" | "repository_tree" | "large_pr" | "ignore_rules" | "ignore_rules_null" | "ignore_rules_ok" | null = null;
+let ignoreFileName = ".octopusignore";
 let aiMessageRequests = 0;
 const queuedJobs: string[] = [];
 class FixtureLargePrError extends Error { meta = { reason: "diff_too_large" }; }
@@ -390,11 +391,11 @@ mock.module("@/lib/github", () => ({
     checkConclusions.push(conclusion);
     checkOutputs.push(_output);
   },
-  getRepositoryTree: async () => { if (preparationFetchFailure === "repository_tree") throw Object.assign(new Error("synthetic private tree"), { status: 503, request_id: "req_syntheticprivate123" }); return preparationFetchFailure?.startsWith("ignore_rules") ? [".octopusignore", "src/check.ts"] : ["src/check.ts"]; },
+  getRepositoryTree: async () => { if (preparationFetchFailure === "repository_tree") throw Object.assign(new Error("synthetic private tree"), { status: 503, request_id: "req_syntheticprivate123" }); return preparationFetchFailure?.startsWith("ignore_rules") ? [ignoreFileName, "src/check.ts"] : ["src/check.ts"]; },
   getFileContent: async (_installation: number, _owner: string, _repo: string, _ref: string, file: string) => {
-    if (file === ".octopusignore" && preparationFetchFailure === "ignore_rules") throw Object.assign(new Error("synthetic private ignore"), { status: 503, request_id: "req_syntheticprivate123" });
-    if (file === ".octopusignore" && preparationFetchFailure === "ignore_rules_null") return null;
-    if (file === ".octopusignore" && preparationFetchFailure === "ignore_rules_ok") return "docs/\n";
+    if (file === ignoreFileName && preparationFetchFailure === "ignore_rules") throw Object.assign(new Error("synthetic private ignore"), { status: 503, request_id: "req_syntheticprivate123" });
+    if (file === ignoreFileName && preparationFetchFailure === "ignore_rules_null") return null;
+    if (file === ignoreFileName && preparationFetchFailure === "ignore_rules_ok") return "docs/\n";
     return "return value.name;";
   },
   listReviewComments: async () => { if (bestEffortPrivacy && failureSite === "match-ids") throw privateFailure(); return []; },
@@ -421,10 +422,10 @@ mock.module("@/lib/forgejo", () => ({
   },
   getPullRequestDetails: async () => ({ body: "Handle missing values" }),
   getBranchHead: async () => null,
-  getRepositoryTree: async () => [".octopusignore", "src/check.ts"],
+  getRepositoryTree: async () => [ignoreFileName, "src/check.ts"],
   // Mirrors the real helper: a 404 is an empty string unless the caller asks for a strict read.
   getFileContent: async (_org: string, _project: string, _ref: string, file: string, options: { strict?: boolean } = {}) => {
-    if (file !== ".octopusignore") return "return value.name;";
+    if (file !== ignoreFileName) return "return value.name;";
     if (options.strict) throw Object.assign(new Error("synthetic private ignore"), { status: 404, request_id: "req_syntheticprivate123" });
     return "";
   },
@@ -1037,16 +1038,21 @@ if (preparationDiagnostic) {
       assert.ok(events.some(event => event.status === "failed" && event.error === "Review failed during preparation"));
       assert.doesNotMatch(inspect({ summaries, checkOutputs, reviewUpdates, events, errors, sentryEvents }, { depth: 20 }), /synthetic private|req_syntheticprivate123/);
     }
-    // A listed .octopusignore that cannot be read fails the review before any code reaches the model:
+    // A listed ignore file that cannot be read fails the review before any code reaches the model:
     // a failed read, a "not found" for a file the tree lists, and Forgejo's 404 (an empty string unless strict).
-    for (const [failure, provider] of [["ignore_rules", "github"], ["ignore_rules_null", "github"], ["ignore_rules", "forgejo"]] as const) {
+    // The same holds for the file under either of its names.
+    for (const [failure, provider, fileName] of [
+      ["ignore_rules", "github", ".octopusignore"], ["ignore_rules_null", "github", ".octopusignore"], ["ignore_rules", "forgejo", ".octopusignore"],
+      ["ignore_rules", "github", ".mergwellignore"], ["ignore_rules_null", "github", ".mergwellignore"], ["ignore_rules", "forgejo", ".mergwellignore"],
+    ] as const) {
+      ignoreFileName = fileName;
       preparationFetchFailure = failure;
       repo.provider = provider;
       pr.status = "pending";
       summaries.length = 0; checkOutputs.length = 0; reviewUpdates.length = 0; events.length = 0; errors.length = 0; forgejoPublications.length = 0;
       const requestsBefore = aiMessageRequests, publishedBefore = published.length;
       await processReview("pr");
-      assert.ok(reviewUpdates.some((query) => { const data = (query as { data: { status?: string; errorMessage?: string } }).data; return data.status === "failed" && data.errorMessage === "Review failed during preparation"; }), `${provider} ${failure}: an unreadable .octopusignore fails the review`);
+      assert.ok(reviewUpdates.some((query) => { const data = (query as { data: { status?: string; errorMessage?: string } }).data; return data.status === "failed" && data.errorMessage === "Review failed during preparation"; }), `${provider} ${failure}: an unreadable ${fileName} fails the review`);
       assert.equal(aiMessageRequests, requestsBefore, `${provider} ${failure}: nothing is sent to a model without the ignore rules`);
       assert.equal(published.length, publishedBefore);
       const publications = provider === "forgejo" ? forgejoPublications : summaries;
@@ -1054,14 +1060,16 @@ if (preparationDiagnostic) {
       assert.doesNotMatch(inspect({ summaries, checkOutputs, forgejoPublications, reviewUpdates, events, errors, sentryEvents }, { depth: 20 }), /synthetic private|req_syntheticprivate123/);
     }
     // Control: with readable rules the same review does reach the model, so the counter above is a live oracle.
+    ignoreFileName = ".mergwellignore";
     preparationFetchFailure = "ignore_rules_ok";
     repo.provider = "github";
     pr.status = "pending";
     summaries.length = 0; checkOutputs.length = 0; reviewUpdates.length = 0; events.length = 0; errors.length = 0;
     const requestsBeforeControl = aiMessageRequests;
     await processReview("pr");
-    assert.ok(aiMessageRequests > requestsBeforeControl, "a readable .octopusignore lets the review reach the model");
+    assert.ok(aiMessageRequests > requestsBeforeControl, "a readable ignore file lets the review reach the model");
     preparationFetchFailure = null;
+    ignoreFileName = ".octopusignore";
     repo.provider = "gitlab";
     failureSite = "initial-comment";
     summaries.length = 0; checkOutputs.length = 0; reviewUpdates.length = 0; events.length = 0; errors.length = 0; sentryEvents.length = 0;

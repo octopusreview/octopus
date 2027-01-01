@@ -8,6 +8,20 @@ export function parseOctopusIgnore(content: string): Ignore {
   return ig;
 }
 
+/**
+ * The ignore files read from a repository's root. `.octopusignore` is the
+ * file's name before the rename and keeps being read. When a repository has
+ * both, both apply; they are read in this order, so a rule in
+ * `.mergwellignore` is the later one.
+ */
+export const IGNORE_FILES = [".octopusignore", ".mergwellignore"] as const;
+
+/** One matcher from the ignore files that were found. Absent or empty files add nothing. */
+export function parseIgnoreFiles(contents: readonly (string | null | undefined)[]): Ignore | undefined {
+  const found = contents.filter((content): content is string => !!content);
+  return found.length > 0 ? parseOctopusIgnore(found.join("\n")) : undefined;
+}
+
 /** Filter diff sections, removing files matched by ignore rules */
 export function filterDiff(diff: string, ig: Ignore): string {
   const sections = diff.split(/(?=^diff --git )/m);

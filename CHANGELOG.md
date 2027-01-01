@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.44] - 2027-01-01
+
 ### Changed
 
 - The docs now call the ignore file `.mergwellignore`, and its page moved to `/docs/mergwellignore` (the old address redirects). The page says where the file applies: connected repositories, the GitHub Action and the CLI. `.octopusignore` keeps working.

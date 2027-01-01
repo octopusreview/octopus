@@ -10,10 +10,10 @@ type Step = { kind: "cmd" | "out"; text: string; tone?: Tone };
 
 const SCRIPT: Step[] = [
   { kind: "cmd", text: "mergwell onboard --agent --json" },
-  { kind: "out", text: "AI: This project uses weezboo/api on GitHub.", tone: "out" },
+  { kind: "out", text: "AI: This project uses acme/app on GitHub.", tone: "out" },
   { kind: "cmd", text: "mergwell login --no-open" },
   { kind: "out", text: "AI: Open the approval link to sign in.", tone: "out" },
-  { kind: "out", text: "✓ Signed in as cem@weezboo.com", tone: "ok" },
+  { kind: "out", text: "✓ Signed in as dev@acme.example", tone: "ok" },
   { kind: "cmd", text: "mergwell onboard --agent --json" },
   { kind: "out", text: "AI: Approve GitHub App access using this link.", tone: "out" },
   { kind: "out", text: "AI: Access confirmed. Continuing setup…", tone: "out" },

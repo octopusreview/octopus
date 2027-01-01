@@ -203,7 +203,7 @@ describe("GitHub binary PNG coverage", () => {
   it("preserves existing repository policy and retains only verified evidence copies", async () => {
     const fetched = await fetchInput([png()], binaryDiff());
     const prepared = prepareReviewInput(fetched.input, { maxChars: 1000, ignored: parseOctopusIgnore("docs/*.png") });
-    expect(prepared.coverage.files[0].reason).toBe("Repository .octopusignore policy");
+    expect(prepared.coverage.files[0].reason).toBe("Repository ignore file policy");
     const evidence = prepared.coverage.files[0].binaryEvidence;
     expect(evidence).toEqual(fetched.input.files[0].binaryEvidence);
     fetched.input.files[0].binaryEvidence!.rawSectionSha256 = "modified after preparation";

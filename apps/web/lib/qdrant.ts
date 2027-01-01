@@ -1204,7 +1204,7 @@ export async function deleteAllDocsChunks() {
   const qdrant = getQdrantClient();
   try {
     await qdrant.delete(DOCS_COLLECTION_NAME, {
-      filter: { must: [{ key: "page", match: { any: ["landing", "getting-started", "cli", "pricing", "integrations", "self-hosting", "faq", "glossary", "skills", "about", "octopusignore"] } }] },
+      filter: { must: [{ key: "page", match: { any: ["landing", "getting-started", "cli", "pricing", "integrations", "self-hosting", "faq", "glossary", "skills", "about", "mergwellignore"] } }] },
     });
   } catch {
     // Collection may not exist yet

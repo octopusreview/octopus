@@ -53,7 +53,7 @@ const glossary: { term: string; definition: string }[] = [
       "An AI model trained on large amounts of text, such as Anthropic Claude, OpenAI GPT, or Google Gemini. Mergwell sends code context and diffs to an LLM, which performs the actual analysis and generates review findings.",
   },
   {
-    term: ".octopusignore",
+    term: ".mergwellignore",
     definition:
       "A configuration file placed at the root of your repository (same syntax as .gitignore) that tells Mergwell which files and directories to skip during indexing and review — e.g., build outputs, vendor code, or generated files.",
   },

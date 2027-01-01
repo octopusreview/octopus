@@ -381,11 +381,11 @@ mergwell login --profile personal
 mergwell config set activeProfile work`}</CodeBlock>
       </Section>
 
-      {/* .octopusignore */}
-      <Section title=".octopusignore">
+      {/* .mergwellignore */}
+      <Section title=".mergwellignore">
         <Paragraph>
           Control which files Mergwell reviews and indexes by creating a{" "}
-          <Mono>.octopusignore</Mono> file at the root of your repository. It
+          <Mono>.mergwellignore</Mono> file at the root of your repository. It
           uses the same syntax as <Mono>.gitignore</Mono>.
         </Paragraph>
         <CodeBlock>{`# Generated files
@@ -410,10 +410,10 @@ third-party/**
         <Paragraph>
           See the full{" "}
           <Link
-            href="/docs/octopusignore"
+            href="/docs/mergwellignore"
             className="text-white underline decoration-white/30 underline-offset-2 transition-colors hover:decoration-white"
           >
-            .octopusignore reference
+            .mergwellignore reference
           </Link>{" "}
           for syntax details, common patterns, and provider support.
         </Paragraph>

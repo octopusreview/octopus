@@ -321,7 +321,7 @@ export default function GettingStartedPage() {
             description="Upload architecture docs, coding guidelines, and API references so reviews understand your conventions."
           />
           <SettingRow
-            title=".octopusignore"
+            title=".mergwellignore"
             description="Exclude generated files, test fixtures, and vendor code from reviews and indexing."
           />
           <SettingRow

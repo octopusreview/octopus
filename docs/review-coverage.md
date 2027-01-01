@@ -8,7 +8,7 @@ The reviewer enumerates provider file metadata before allocating its model-input
 
 Source, configuration and package/build scripts have priority over test fixtures and documentation. Whole files that fit are supplied first; remaining space can contain complete hunks from a larger file. There is no character cut through a hunk. File and hunk digests and ranges are retained in the coverage manifest. Each supplied hunk records `sha256` over its exact emitted text (including its hunk header and normalized trailing newline); `suppliedSha256` hashes the entire emitted file section, while `patchSha256` hashes the provider patch or the recovered patch described below. Unresolved provider patch omissions and mismatched hunk/change counts stay explicit.
 
-Existing `.octopusignore` exclusions are recorded as repository policy. Curated default generated-file exclusions remain explicit. A repository's additional generated labels cannot silently hide source, tests, schemas or configuration; those remain accounted for. Excluded files are not claimed as reviewed.
+Exclusions from the repository's ignore file (`.mergwellignore`, earlier `.octopusignore`) are recorded as repository policy. Curated default generated-file exclusions remain explicit. A repository's additional generated labels cannot silently hide source, tests, schemas or configuration; those remain accounted for. Excluded files are not claimed as reviewed.
 
 ### Missing GitHub added-text patches
 

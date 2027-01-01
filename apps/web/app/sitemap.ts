@@ -42,7 +42,7 @@ const STATIC_PAGES: MetadataRoute.Sitemap = [
   { url: `${SITE_URL}/docs/self-hosting`, changeFrequency: "monthly", priority: 0.7 },
   { url: `${SITE_URL}/docs/skills`, changeFrequency: "monthly", priority: 0.7 },
   { url: `${SITE_URL}/docs/glossary`, changeFrequency: "monthly", priority: 0.6 },
-  { url: `${SITE_URL}/docs/octopusignore`, changeFrequency: "monthly", priority: 0.5 },
+  { url: `${SITE_URL}/docs/mergwellignore`, changeFrequency: "monthly", priority: 0.5 },
   { url: `${SITE_URL}/docs/privacy`, changeFrequency: "yearly", priority: 0.3 },
   { url: `${SITE_URL}/docs/terms`, changeFrequency: "yearly", priority: 0.3 },
   { url: `${SITE_URL}/docs/cookies`, changeFrequency: "yearly", priority: 0.3 },

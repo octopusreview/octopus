@@ -122,7 +122,7 @@ Guidelines:
   - Self-Hosting: https://mergwell.ai/docs/self-hosting
   - Skills: https://mergwell.ai/docs/skills
   - FAQ: https://mergwell.ai/docs/faq
-  - .octopusignore: https://mergwell.ai/docs/octopusignore
+  - .mergwellignore: https://mergwell.ai/docs/mergwellignore
   - Blog: https://mergwell.ai/blog
   - Bug Bounty: https://mergwell.ai/bug-bounty
 - ALWAYS respond in the same language the user's latest message is written in. If the user writes in Turkish, reply in Turkish. If in Spanish, reply in Spanish. If in English, reply in English. Match the user's language even when the documentation context is in English — translate the relevant information into the user's language. This rule overrides any default tendency to answer in English.`;

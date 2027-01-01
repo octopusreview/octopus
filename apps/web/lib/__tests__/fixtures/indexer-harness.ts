@@ -17,7 +17,7 @@ mock.module("@/lib/github", () => ({
   getInstallationToken: async () => { assert.equal(suppliedToken, undefined); return "test-token"; },
   getRepositoryDetails: async () => details,
   getFileContent: async (_id: number, _owner: string, _repo: string, _ref: string, path: string, token?: string) => {
-    assert.equal(path, ".octopusignore");
+    assert.ok(path === ".octopusignore" || path === ".mergwellignore");
     assert.equal(token, suppliedToken ?? "test-token");
     return ignoreContent;
   },
@@ -228,6 +228,21 @@ assert.ok(tokenResult.totalVectors > 0);
 assert.ok(!requests.some(url => url.endsWith("/git/blobs/ignored")));
 ignoreContent = null;
 await assert.rejects(() => indexRepository({ repoId: "repo-1", indexAttemptId: "attempt-1" }, "acme/new", "main", 0, undefined, undefined, "github", "org-1", suppliedToken), /could not read .octopusignore/);
+
+// The same file under its new name: its rules apply, and an unreadable one stops the index.
+reset();
+ignoreContent = "ignored.ts";
+responses.set("/git/trees/main?recursive=1", [200, { tree: [
+  { path: ".mergwellignore", type: "blob", sha: "ignore" },
+  { path: "index.ts", type: "blob", sha: "good" },
+  { path: "ignored.ts", type: "blob", sha: "ignored" },
+] }]);
+responses.set("/git/blobs/good", [200, { encoding: "base64", content: Buffer.from("export const good = 1;").toString("base64") }]);
+const renamedResult = await indexRepository({ repoId: "repo-1", indexAttemptId: "attempt-1" }, "acme/new", "main", 0, undefined, undefined, "github", "org-1", suppliedToken);
+assert.equal(renamedResult.indexedFiles, 1);
+assert.ok(!requests.some(url => url.endsWith("/git/blobs/ignored")));
+ignoreContent = null;
+await assert.rejects(() => indexRepository({ repoId: "repo-1", indexAttemptId: "attempt-1" }, "acme/new", "main", 0, undefined, undefined, "github", "org-1", suppliedToken), /could not read .mergwellignore/);
 
 const sentryEvents: unknown[] = [];
 mock.module("@sentry/nextjs", () => ({ captureEvent: (event: unknown) => { sentryEvents.push(event); return "e".repeat(32); } }));

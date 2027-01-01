@@ -55,7 +55,7 @@ import * as bitbucket from "@/lib/bitbucket";
 import * as gitlab from "@/lib/gitlab";
 import * as forgejo from "@/lib/forgejo";
 import { getGithubAppConfig } from "@/lib/github-app-config";
-import { parseOctopusIgnore, detectBadCommits } from "@/lib/octopus-ignore";
+import { IGNORE_FILES, parseIgnoreFiles, detectBadCommits, type Ignore } from "@/lib/octopus-ignore";
 import { buildGeneratedMatcher } from "@/lib/generated-files";
 import { MAX_DIFF_CHARS } from "@/lib/diff-truncate";
 import { completeReviewCandidate, isCompleteReviewModel, reviewCandidateSha256, assertReviewProcessingActive, isReviewCancelled, CapacityAdmissionError, ReviewProcessingExpiredError, type CompleteReviewAdmission, type ReviewExecutionWindow } from "@/lib/review-capacity";
@@ -1354,7 +1354,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
     }
 
     let gitattributes: string | null = null;
-    let octopusIg: ReturnType<typeof parseOctopusIgnore> | undefined;
+    const ignoreContents: string[] = [];
     const fetchBaseConfig = async (file: string): Promise<string | null> =>
       isGitHub && installationId
         ? ghGetFileContent(installationId, owner, repoName, inputBaseRef, file)
@@ -1365,18 +1365,20 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
     if (repoTree.includes(".gitattributes")) {
       gitattributes = await fetchBaseConfig(".gitattributes").catch(() => null);
     }
-    // .octopusignore is the exception: it keeps code away from the model, so a
-    // listed file that cannot be read fails the review instead.
-    if (repoTree.includes(".octopusignore")) {
+    // The ignore files are the exception: they keep code away from the model,
+    // so a listed file that cannot be read fails the review instead.
+    for (const ignoreFile of IGNORE_FILES) {
+      if (!repoTree.includes(ignoreFile)) continue;
       const content = isGitHub && installationId
-        ? await ghGetFileContent(installationId, owner, repoName, inputBaseRef, ".octopusignore", undefined, undefined, undefined, { failOnError: true })
+        ? await ghGetFileContent(installationId, owner, repoName, inputBaseRef, ignoreFile, undefined, undefined, undefined, { failOnError: true })
         : isForgejo
           // Without strict, Forgejo's helper turns a 404 into an empty file.
-          ? await forgejo.getFileContent(org.id, projectPath, inputBaseRef, ".octopusignore", { strict: true })
-          : await fetchBaseConfig(".octopusignore");
-      if (content === null) throw new Error("Review stopped: could not read .octopusignore");
-      if (content) octopusIg = parseOctopusIgnore(content);
+          ? await forgejo.getFileContent(org.id, projectPath, inputBaseRef, ignoreFile, { strict: true })
+          : await fetchBaseConfig(ignoreFile);
+      if (content === null) throw new Error(`Review stopped: could not read ${ignoreFile}`);
+      if (content) ignoreContents.push(content);
     }
+    const octopusIg: Ignore | undefined = parseIgnoreFiles(ignoreContents);
     const preparationOptions = {
       maxChars: MAX_DIFF_CHARS,
       generated: buildGeneratedMatcher(gitattributes),

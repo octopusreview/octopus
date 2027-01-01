@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { parseOctopusIgnore, filterDiff, detectBadCommits } from "@/lib/octopus-ignore";
+import { IGNORE_FILES, parseIgnoreFiles, parseOctopusIgnore, filterDiff, detectBadCommits } from "@/lib/octopus-ignore";
 
 const SAMPLE_DIFF = `diff --git a/src/index.ts b/src/index.ts
 index abc123..def456 100644
@@ -241,5 +241,36 @@ diff --git a/distribution/notes.md b/distribution/notes.md
 diff --git a/mybuild/lib.go b/mybuild/lib.go
 +++ b/mybuild/lib.go`;
     expect(detectBadCommits(diff)).toEqual([]);
+  });
+});
+
+describe("parseIgnoreFiles", () => {
+  it("reads the earlier name first and the current name second", () => {
+    expect([...IGNORE_FILES]).toEqual([".octopusignore", ".mergwellignore"]);
+  });
+
+  it("gives no matcher when no ignore file has content", () => {
+    expect(parseIgnoreFiles([])).toBeUndefined();
+    expect(parseIgnoreFiles([null, undefined, ""])).toBeUndefined();
+  });
+
+  it("applies one file alone", () => {
+    const ig = parseIgnoreFiles([null, "docs/\n"]);
+    expect(ig?.ignores("docs/guide.md")).toBe(true);
+    expect(ig?.ignores("src/index.ts")).toBe(false);
+  });
+
+  it("applies both files when a repository has both", () => {
+    // No trailing newline on the first file: its last rule must not merge with the next file's first.
+    const ig = parseIgnoreFiles(["secrets/", "docs/\n"]);
+    expect(ig?.ignores("secrets/key.pem")).toBe(true);
+    expect(ig?.ignores("docs/guide.md")).toBe(true);
+    expect(ig?.ignores("src/index.ts")).toBe(false);
+  });
+
+  it("lets a rule in the later file re-include a path, as within one file", () => {
+    const ig = parseIgnoreFiles(["*.md\n", "!README.md\n"]);
+    expect(ig?.ignores("notes.md")).toBe(true);
+    expect(ig?.ignores("README.md")).toBe(false);
   });
 });

@@ -52,6 +52,11 @@ let mockParseOctopusIgnore = mock((_content: string) => ({ ignores: () => false 
 
 mock.module("@/lib/octopus-ignore", () => ({
   parseOctopusIgnore: (...args: unknown[]) => mockParseOctopusIgnore(...(args as [string])),
+  IGNORE_FILES: [".octopusignore", ".mergwellignore"],
+  parseIgnoreFiles: (contents: (string | null | undefined)[]) => {
+    const found = contents.filter(Boolean);
+    return found.length > 0 ? mockParseOctopusIgnore(found.join("\n")) : undefined;
+  },
 }));
 
 // Static imports are hoisted above the mock.module calls, which would load the
@@ -227,7 +232,7 @@ describe("incrementalIndex", () => {
 
     // Should still index the successful file
     expect(warning.mock.calls).toEqual([["[indexer:incremental] Failed to fetch src/broken.ts, skipping"]]);
-    expect(mockGhGetFileContent.mock.calls.map((call) => call[4])).toEqual([".octopusignore", "src/broken.ts", "src/utils.ts"]);
+    expect(mockGhGetFileContent.mock.calls.map((call) => call[4])).toEqual([".octopusignore", ".mergwellignore", "src/broken.ts", "src/utils.ts"]);
     expect(mockUpsertChunks).toHaveBeenCalledTimes(1);
     expect(result.newVectors).toBeGreaterThan(0);
   });
@@ -267,6 +272,44 @@ describe("incrementalIndex", () => {
     expect(mockGhGetFileContent.mock.calls.map((c) => c[4])).toEqual([".octopusignore"]);
     expect(mockDeleteRepoFileChunks).not.toHaveBeenCalled();
     expect(mockUpsertChunks).not.toHaveBeenCalled();
+  });
+
+  it("stops before touching the index when .mergwellignore cannot be read", async () => {
+    mockGhGetFileContent = mock(async (...args: Parameters<typeof import("../github").getFileContent>) => {
+      const [, , , , filePath, , , , options] = args;
+      if (filePath === ".mergwellignore" && options?.failOnError) throw new Error("Failed to get GitHub file content: 500");
+      if (filePath === "src/secret.ts") return "const key = 'hush';\n";
+      return null;
+    });
+
+    await expect(
+      incrementalIndex(indexOwner, "owner/repo", "main", 12345, [{ filename: "src/secret.ts", status: "modified" }], "github"),
+    ).rejects.toThrow("could not read .mergwellignore");
+
+    expect(mockGhGetFileContent.mock.calls.map((c) => c[4])).toEqual([".octopusignore", ".mergwellignore"]);
+    expect(mockDeleteRepoFileChunks).not.toHaveBeenCalled();
+    expect(mockUpsertChunks).not.toHaveBeenCalled();
+  });
+
+  it("reads .mergwellignore when one provider file is absent and applies both files' rules", async () => {
+    mockGhGetFileContent = mock((_installationId: number, _owner: string, _repo: string, _branch: string, filePath: string) => {
+      if (filePath === ".octopusignore") return Promise.resolve("src/old-secret.ts\n");
+      if (filePath === ".mergwellignore") return Promise.resolve("src/new-secret.ts\n");
+      return Promise.resolve("export const x = 1;\n");
+    });
+    mockParseOctopusIgnore = mock((content: string) => ({
+      ignores: (path: string) => content.split("\n").includes(path),
+    }));
+
+    const result = await incrementalIndex(indexOwner, "owner/repo", "main", 12345, [
+      { filename: "src/old-secret.ts", status: "modified" },
+      { filename: "src/new-secret.ts", status: "modified" },
+      { filename: "src/utils.ts", status: "modified" },
+    ], "github");
+
+    // Neither ignored file is fetched; only the third reaches the index.
+    expect(mockGhGetFileContent.mock.calls.map((c) => c[4])).toEqual([".octopusignore", ".mergwellignore", "src/utils.ts"]);
+    expect(result.updatedFiles).toBe(1);
   });
 
   it("treats a provider's 404 for .octopusignore as a repository without rules", async () => {
@@ -332,9 +375,9 @@ describe("incrementalIndex", () => {
     ], "github");
 
     expect(mockGetRepositoryDetails).not.toHaveBeenCalled();
-    expect(mockGhGetFileContent.mock.calls.map((call) => call[4])).toEqual([".octopusignore", "src/utils.ts", "src/missing.ts"]);
+    expect(mockGhGetFileContent.mock.calls.map((call) => call[4])).toEqual([".octopusignore", ".mergwellignore", "src/utils.ts", "src/missing.ts"]);
     expect(mockDeleteRepoFileChunks).toHaveBeenCalledTimes(1);
-    const [, readableFileRead, missingFileRead] = mockGhGetFileContent.mock.invocationCallOrder;
+    const [, , readableFileRead, missingFileRead] = mockGhGetFileContent.mock.invocationCallOrder;
     const [deletion] = mockDeleteRepoFileChunks.mock.invocationCallOrder;
     expect(readableFileRead).toBeLessThan(deletion);
     expect(deletion).toBeLessThan(missingFileRead);

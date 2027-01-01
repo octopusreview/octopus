@@ -13,10 +13,12 @@
 #   1. Detects your CPU architecture
 #   2. Fetches the latest `octp-v*` release from GitHub
 #   3. Downloads the matching native .exe
-#   4. Installs it to $env:USERPROFILE\.octopus\bin\octp.exe (or $env:OCTOPUS_INSTALL_DIR)
+#   4. Installs it to $env:USERPROFILE\.octopus\bin\mergwell.exe (or $env:OCTOPUS_INSTALL_DIR),
+#      with `mgw` as a short alias and `octp`, the previous command name, as an
+#      alias until 30 June 2027
 #   5. Adds the install directory to your user PATH (idempotent)
 #
-# After install, run `octp` to launch the first-run onboarding wizard.
+# After install, run `mergwell` to launch the first-run onboarding wizard.
 #
 # Environment variables:
 #   $env:OCTOPUS_INSTALL_DIR   Override install directory
@@ -30,7 +32,10 @@ $ErrorActionPreference = "Stop"
 
 $Repo        = if ($env:OCTOPUS_INSTALL_REPO) { $env:OCTOPUS_INSTALL_REPO } else { "octopusreview/octopus" }
 $InstallDir  = if ($env:OCTOPUS_INSTALL_DIR)  { $env:OCTOPUS_INSTALL_DIR }  else { Join-Path $env:USERPROFILE ".octopus\bin" }
-$BinaryName  = "octp.exe"
+$BinaryName  = "mergwell.exe"
+# Same binary under these names. `octp` is the previous command name: drop it
+# after 30 June 2027.
+$Aliases     = @("mgw.exe", "octp.exe")
 $ApiBase     = if ($env:OCTOPUS_INSTALL_API) { $env:OCTOPUS_INSTALL_API } else { "https://api.github.com" }
 $ApiHeaders  = @{ "User-Agent" = "octp-installer" }
 if ($env:GITHUB_TOKEN) { $ApiHeaders["Authorization"] = "Bearer $($env:GITHUB_TOKEN)" }
@@ -138,8 +143,20 @@ if ($env:OCTOPUS_INSTALL_SKIP_VERIFY -eq "1") {
   }
 }
 
+# Hard links need no admin rights (symlinks do). Remove first: this also
+# replaces the octp.exe an earlier installer left there.
+foreach ($alias in $Aliases) {
+  $aliasPath = Join-Path $InstallDir $alias
+  Remove-Item -Force $aliasPath -ErrorAction SilentlyContinue
+  try {
+    New-Item -ItemType HardLink -Path $aliasPath -Target $target -ErrorAction Stop | Out-Null
+  } catch {
+    Copy-Item -Force $target $aliasPath
+  }
+}
+
 Write-Host ""
-Write-Host "Installed octp → $target"
+Write-Host "Installed mergwell → $target (also as: mgw, octp)"
 
 # ── Step 4: PATH ─────────────────────────────────────────────────────────────
 
@@ -150,9 +167,9 @@ if ($pathEntries -notcontains $InstallDir) {
   [Environment]::SetEnvironmentVariable("PATH", $newPath, "User")
   Write-Host "Added $InstallDir to your user PATH."
   Write-Host ""
-  Write-Host "Open a new PowerShell window, then run: octp"
+  Write-Host "Open a new PowerShell window, then run: mergwell"
 } else {
   Write-Host "$InstallDir is already on your PATH."
   Write-Host ""
-  Write-Host "Get started: octp"
+  Write-Host "Get started: mergwell"
 }

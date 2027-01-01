@@ -13,10 +13,12 @@
 #   1. Detects your OS + CPU architecture
 #   2. Fetches the latest `octp-v*` release from GitHub
 #   3. Downloads the matching native binary
-#   4. Installs it to ~/.octopus/bin/octp (or $OCTOPUS_INSTALL_DIR)
+#   4. Installs it to ~/.octopus/bin/mergwell (or $OCTOPUS_INSTALL_DIR), with
+#      `mgw` as a short alias and `octp`, the previous command name, as an
+#      alias until 30 June 2027
 #   5. Prints a one-line instruction to add ~/.octopus/bin to your PATH (if not already there)
 #
-# After install, run `octp` to launch the first-run onboarding wizard.
+# After install, run `mergwell` to launch the first-run onboarding wizard.
 #
 # Environment variables:
 #   OCTOPUS_INSTALL_DIR  Override install directory (default: $HOME/.octopus/bin)
@@ -34,7 +36,12 @@ set -euo pipefail
 
 REPO="${OCTOPUS_INSTALL_REPO:-octopusreview/octopus}"
 INSTALL_DIR="${OCTOPUS_INSTALL_DIR:-$HOME/.octopus/bin}"
-BINARY_NAME="octp"
+BINARY_NAME="mergwell"
+# Same binary under these names. `octp` is the previous command name: drop it
+# after 30 June 2027.
+ALIASES="mgw octp"
+# Release tags and assets keep the `octp` prefix.
+ASSET_PREFIX="octp"
 API_BASE="${OCTOPUS_INSTALL_API:-https://api.github.com}"
 # Releases are listed newest-first, 100 per page; MAX_PAGES bounds the walk.
 # 10 x 100 is also GitHub's listing cap (page 11 returns HTTP 422), so don't
@@ -70,7 +77,7 @@ case "$uname_m" in
     ;;
 esac
 
-asset="${BINARY_NAME}-${os}-${arch}"
+asset="${ASSET_PREFIX}-${os}-${arch}"
 
 # ── Step 2: resolve the release tag ──────────────────────────────────────────
 
@@ -221,8 +228,15 @@ fi
 chmod +x "$target"
 trap - EXIT
 
+# Relative links, so the install directory can be moved. `ln -sf` also replaces
+# the `octp` binary an earlier installer left there.
+for alias in $ALIASES; do
+  ln -sf "$BINARY_NAME" "${INSTALL_DIR}/${alias}" \
+    || echo "Note: could not create the ${alias} alias in $INSTALL_DIR." >&2
+done
+
 echo ""
-echo "Installed $BINARY_NAME → $target"
+echo "Installed $BINARY_NAME → $target (also as: $ALIASES)"
 
 # ── Step 5: PATH hint ────────────────────────────────────────────────────────
 

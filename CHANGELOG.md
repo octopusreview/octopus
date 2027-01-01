@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.38] - 2027-01-01
+
+### Changed
+
+- The CLI command is now `mergwell`, with `mgw` as a short alias. The previous command, `octp`, keeps working until 30 June 2027. Run the installer again to get the new names; your login and settings stay as they are.
+
 ## [1.4.37] - 2027-01-01
 
 ### Fixed

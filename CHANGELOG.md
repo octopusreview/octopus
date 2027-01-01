@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.37] - 2027-01-01
+
 ### Fixed
 
 - The "Purchase Credits" dialog now shows a "Replace card" link next to your saved card. Before, if the card was declined, the dialog asked you to update it but gave no way to do that.

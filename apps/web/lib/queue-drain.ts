@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@octopus/db";
+import { mergwellEnv } from "@/lib/env-name";
 
 /** How often an instance heartbeats and re-reads the drain row. */
 export const HEARTBEAT_INTERVAL_SECONDS = 3;
@@ -76,7 +77,7 @@ export async function registerInstance(): Promise<string> {
   const id = randomUUID();
   await prisma.$executeRaw`
     INSERT INTO "queue_worker_instances" ("id", "serverId", "version", "workersEnabled")
-    VALUES (${id}, ${process.env.OCTOPUS_SERVER_ID || "unknown"}, ${process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0"}, ${process.env.ENABLE_REVIEW_WORKERS === "true"})`;
+    VALUES (${id}, ${mergwellEnv("SERVER_ID") || "unknown"}, ${process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0"}, ${process.env.ENABLE_REVIEW_WORKERS === "true"})`;
   return id;
 }
 

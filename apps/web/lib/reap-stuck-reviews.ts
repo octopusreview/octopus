@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@octopus/db";
 import { enqueue, loadQueueConfig, computeStaleReclaimMs } from "./queue";
 import { recordInterruptedAttempt } from "./review-attempt";
+import { mergwellEnv } from "@/lib/env-name";
 
 // Reviews that die mid-flight (engine restart on deploy, crash, OOM, or a hang
 // past the job timeout) are left in "reviewing"/"queued" forever: the finalize
@@ -16,7 +17,7 @@ import { recordInterruptedAttempt } from "./review-attempt";
 // so a genuinely poison PR can't be re-reviewed in a tight loop.
 
 const REQUEUE_MAX_AGE_MS =
-  (Number(process.env.OCTOPUS_REAP_REQUEUE_MAX_AGE_HOURS) || 6) * 60 * 60 * 1000;
+  (Number(mergwellEnv("REAP_REQUEUE_MAX_AGE_HOURS")) || 6) * 60 * 60 * 1000;
 
 export const REAP_FAILED_MESSAGE =
   "Review interrupted by a server restart or timeout. Push a new commit or comment @mergwell to retry.";

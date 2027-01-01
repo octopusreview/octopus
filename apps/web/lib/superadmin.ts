@@ -1,10 +1,11 @@
 import { headers } from "next/headers";
 import { prisma } from "@octopus/db";
 import { auth } from "@/lib/auth";
+import { mergwellEnv } from "@/lib/env-name";
 
 /**
  * Vendor (Mergwell staff) super-admin identity for the cross-org telemetry
- * console. Identity is an ENV ALLOWLIST (OCTOPUS_SUPERADMIN_EMAILS, comma-sep)
+ * console. Identity is an ENV ALLOWLIST (MERGWELL_SUPERADMIN_EMAILS, comma-sep)
  * — deliberately NOT a DB-settable flag, so there is no in-app way to escalate
  * to super-admin. A match additionally requires a verified email on the user
  * row resolved from the (immutable) session user id.
@@ -14,7 +15,7 @@ export type SuperAdmin = { id: string; email: string };
 
 function allowlist(): Set<string> {
   return new Set(
-    (process.env.OCTOPUS_SUPERADMIN_EMAILS ?? "")
+    (mergwellEnv("SUPERADMIN_EMAILS") ?? "")
       .split(",")
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean),

@@ -1,9 +1,9 @@
 /**
- * Prints the value to set OCTOPUS_DATA_KEY to.
+ * Prints the value to set MERGWELL_DATA_KEY to.
  *
  * Default (zero-migration upgrade): prints hex(sha256(BETTER_AUTH_SECRET)),
  * which is bit-identical to the key currently used by lib/crypto.ts. Setting
- * OCTOPUS_DATA_KEY to this value lets you decouple data encryption from
+ * MERGWELL_DATA_KEY to this value lets you decouple data encryption from
  * BETTER_AUTH_SECRET without re-encrypting any existing row, so BETTER_AUTH_SECRET
  * can then rotate freely.
  *

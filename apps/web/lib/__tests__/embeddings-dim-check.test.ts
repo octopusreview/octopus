@@ -79,7 +79,7 @@ describe("createEmbeddings — Qdrant dim validation", () => {
   it("throws an actionable error when returned dim doesn't match the configured dim (e.g. text-embedding-3-small native)", async () => {
     mockReturnedDim = 1536; // text-embedding-3-small / ada-002 native
     await expect(createEmbeddings(["hello"], TRACKING)).rejects.toThrow(
-      /Embedding returned 1536 dimensions; OCTOPUS_EMBED_DIM is 3072/,
+      /Embedding returned 1536 dimensions; MERGWELL_EMBED_DIM is 3072/,
     );
   });
 
@@ -105,6 +105,6 @@ describe("createEmbeddings — Qdrant dim validation", () => {
     mockReturnedDim = 1536;
     await expect(
       createEmbeddings(["a", "b", "c", "d"], TRACKING),
-    ).rejects.toThrow(/returned 1536 dimensions; OCTOPUS_EMBED_DIM is 3072/);
+    ).rejects.toThrow(/returned 1536 dimensions; MERGWELL_EMBED_DIM is 3072/);
   });
 });

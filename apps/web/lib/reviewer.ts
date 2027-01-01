@@ -124,6 +124,7 @@ import { createAiMessage, getProviderForModel, credentialRouteUnchanged } from "
 import { getOrgSpendLimitStatus, shouldGuardConcurrency } from "@/lib/cost";
 import fs from "node:fs";
 import path from "node:path";
+import { mergwellEnv } from "@/lib/env-name";
 
 // Load system prompt template once (with diagram rules injected)
 let systemPromptTemplate: string | null = null;
@@ -712,7 +713,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
   // server can win. "reviewing" is NOT in the fresh-claim list because that would let
   // a second worker match an in-flight review and both would post comments. Stuck
   // reviews are recovered via a separate stale-claim path keyed on updatedAt.
-  const serverId = process.env.OCTOPUS_SERVER_ID || "unknown";
+  const serverId = mergwellEnv("SERVER_ID") || "unknown";
   if (pr.status === "completed") {
     await resumeReviewPublication(pr);
     console.log(`[reviewer] PR ${pullRequestId} already completed, skipping`);

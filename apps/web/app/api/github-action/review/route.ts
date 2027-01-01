@@ -16,6 +16,7 @@ import { prepareCommunityReviewJob } from "@/lib/community-review-enqueue";
 import { persistCommunityReviewToPR, CommunityRepositoryChangedError } from "@/lib/community-pr-persist";
 import { encryptString } from "@/lib/crypto";
 import { NextRequest } from "next/server";
+import { mergwellEnv } from "@/lib/env-name";
 
 const GITHUB_API = "https://api.github.com";
 const COMMUNITY_JOB_TTL_HOURS = 25;
@@ -79,7 +80,7 @@ async function getCommunityReviewCountToday(orgId: string): Promise<number> {
 
 export async function POST(request: NextRequest) {
   // Validate action secret (when configured)
-  const actionSecret = process.env.OCTOPUS_ACTION_SECRET;
+  const actionSecret = mergwellEnv("ACTION_SECRET");
   if (actionSecret) {
     const headerSecret = request.headers.get("x-octopus-action-secret");
     if (!headerSecret || headerSecret !== actionSecret) {

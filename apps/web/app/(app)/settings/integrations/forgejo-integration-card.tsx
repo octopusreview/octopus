@@ -128,14 +128,14 @@ export function ForgejoIntegrationCard({ data, canManage, selfHosted, appUrl }: 
             </details>}
             {connectorToken && <div className="space-y-3 rounded-md border p-4">
               <p className="text-sm font-medium">Save this connector token now</p>
-              <p className="text-muted-foreground text-sm">It is shown once. Store it as OCTOPUS_CONNECTOR_TOKEN in the connector’s private environment file. Keep your Forgejo personal access token on that machine.</p>
+              <p className="text-muted-foreground text-sm">It is shown once. Store it as MERGWELL_CONNECTOR_TOKEN in the connector’s private environment file. Keep your Forgejo personal access token on that machine.</p>
               <Label htmlFor="forgejo-connector-token">Connector token</Label>
               <Input id="forgejo-connector-token" type="password" value={connectorToken} readOnly onFocus={(event) => event.target.select()} />
               <Button variant="outline" onClick={() => { void navigator.clipboard.writeText(connectorToken).then(() => setMessage("Connector token copied."), () => setError("Copy failed. Select and copy the token manually.")); }}>Copy connector token</Button>
             </div>}
             {connector && <div className="space-y-2 rounded-md border p-4">
               <p className="text-sm font-medium">Run the connector on your private network</p>
-              <p className="text-muted-foreground text-sm">Set OCTOPUS_URL to {origin.startsWith("https://") ? origin : "your Mergwell HTTPS origin"}, FORGEJO_URL to {data.forgejoHost}, and add the connector token and your Forgejo token locally.</p>
+              <p className="text-muted-foreground text-sm">Set MERGWELL_URL to {origin.startsWith("https://") ? origin : "your Mergwell HTTPS origin"}, FORGEJO_URL to {data.forgejoHost}, and add the connector token and your Forgejo token locally.</p>
               <a className="text-primary text-sm underline underline-offset-4" href="/docs/integrations#forgejo-cloud-private">Docker setup, certificates and troubleshooting</a>
               <p className="text-muted-foreground text-xs">{data.connectorLastSeenAt ? `Last contact: ${new Date(data.connectorLastSeenAt).toLocaleString()}` : "Waiting for the connector’s first authenticated connection."}</p>
               <Button variant="outline" disabled={pending} onClick={() => { router.refresh(); setNow(Date.now()); }}>Refresh status</Button>

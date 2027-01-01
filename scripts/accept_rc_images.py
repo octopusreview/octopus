@@ -150,7 +150,7 @@ def accept(repo, receipt, sql, evidence, postgres):
         output = docker("start", "--attach", connector, check=False)
         (evidence / "connector.log").write_text(output.stdout + output.stderr)
         require(docker("inspect", "--format", "{{.State.ExitCode}}", connector).stdout.strip() == "1"
-                and output.stderr.strip() == "Set OCTOPUS_URL and FORGEJO_URL to HTTPS origins",
+                and output.stderr.strip() == "Set MERGWELL_URL and FORGEJO_URL to HTTPS origins",
                 "Connector missing-configuration smoke failed")
     finally:
         cleanup = {"containers": containers, "network": network_resource, "diagnostic_errors": []}

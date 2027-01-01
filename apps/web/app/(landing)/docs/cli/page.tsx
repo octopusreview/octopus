@@ -107,7 +107,7 @@ mergwell --org another-org repo list`}</CodeBlock>
 mergwell setup-token
 
 # Capture into an environment variable
-export OCTOPUS_TOKEN=$(mergwell setup-token)
+export MERGWELL_TOKEN=$(mergwell setup-token)
 
 # Save into a local profile while also printing
 mergwell setup-token --save --profile ci

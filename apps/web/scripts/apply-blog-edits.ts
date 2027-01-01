@@ -17,7 +17,7 @@
  * admin console then lists those posts as missing audio.
  *
  * Env: BLOG_API_TOKEN (required, needs blog:read and blog:update),
- *      OCTOPUS_API_URL (default https://mergwell.ai).
+ *      MERGWELL_API_URL (default https://mergwell.ai).
  */
 import { readFileSync } from "node:fs";
 import { applyBlogEdits, type BlogEdit } from "../lib/blog-edits";
@@ -37,7 +37,7 @@ async function main() {
     console.error("BLOG_API_TOKEN is required.");
     process.exit(1);
   }
-  const API_URL = (process.env.OCTOPUS_API_URL ?? "https://mergwell.ai").replace(/\/$/, "");
+  const API_URL = (process.env.MERGWELL_API_URL || process.env.OCTOPUS_API_URL || "https://mergwell.ai").replace(/\/$/, "");
   const headers = { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" };
 
   const edits: unknown = JSON.parse(readFileSync(file, "utf8"));

@@ -1,9 +1,10 @@
 import { prisma } from "@octopus/db";
 import { decryptStringWithDataKey, encryptString } from "@/lib/crypto";
+import { mergwellEnv } from "@/lib/env-name";
 
 const args = process.argv.slice(2);
-const previousKey = process.env.OCTOPUS_PREVIOUS_DATA_KEY;
-const currentKey = process.env.OCTOPUS_DATA_KEY;
+const previousKey = mergwellEnv("PREVIOUS_DATA_KEY");
+const currentKey = mergwellEnv("DATA_KEY");
 const validKey = (key: string | undefined): key is string => !!key && /^[0-9a-f]{64}$/i.test(key);
 
 async function main(): Promise<void> {

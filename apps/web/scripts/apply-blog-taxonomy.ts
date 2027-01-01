@@ -8,12 +8,12 @@
  *   Apply:
  *     BLOG_API_TOKEN=... bun run apps/web/scripts/apply-blog-taxonomy.ts --apply
  *
- * Env: BLOG_API_TOKEN (required), OCTOPUS_API_URL (default https://mergwell.ai).
+ * Env: BLOG_API_TOKEN (required), MERGWELL_API_URL (default https://mergwell.ai).
  */
 import taxonomy from "./data/blog-taxonomy.json" with { type: "json" };
 
 const APPLY = process.argv.includes("--apply");
-const API_URL = (process.env.OCTOPUS_API_URL ?? "https://mergwell.ai").replace(/\/$/, "");
+const API_URL = (process.env.MERGWELL_API_URL || process.env.OCTOPUS_API_URL || "https://mergwell.ai").replace(/\/$/, "");
 const TOKEN = process.env.BLOG_API_TOKEN;
 
 if (!TOKEN) {

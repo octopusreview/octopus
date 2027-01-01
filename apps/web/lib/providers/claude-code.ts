@@ -8,6 +8,7 @@ import { decryptStringMaybeLegacy } from "@/lib/crypto";
 import { resolveThinking } from "./thinking";
 import { stripLoneSurrogates } from "./sanitize";
 import type { Provider, AiCreateParams, AiResponse } from "./index";
+import { mergwellEnv } from "@/lib/env-name";
 
 // Mirror the main anthropic provider's per-call ceiling (kept local so the two
 // providers stay decoupled).
@@ -35,9 +36,9 @@ const ANTHROPIC_CALL_TIMEOUT_MS = 14 * 60 * 1000;
 type AuthMode = "subscription" | "api-key";
 
 // Bound the subscription-mode CLI so a hung `claude` process doesn't block
-// the worker indefinitely. Override with OCTOPUS_CLAUDE_CODE_TIMEOUT_MS for
+// the worker indefinitely. Override with MERGWELL_CLAUDE_CODE_TIMEOUT_MS for
 // genuinely long reviews on large repos.
-const CLI_TIMEOUT_MS = Number(process.env.OCTOPUS_CLAUDE_CODE_TIMEOUT_MS ?? 5 * 60_000);
+const CLI_TIMEOUT_MS = Number(mergwellEnv("CLAUDE_CODE_TIMEOUT_MS") ?? 5 * 60_000);
 
 async function loadOrgConfig(orgId?: string | null): Promise<{
   mode: AuthMode;
@@ -45,9 +46,9 @@ async function loadOrgConfig(orgId?: string | null): Promise<{
   keyOwner: KeyOwner;
 } | null> {
   // Env fallback for self-hosters who want a single global config:
-  //   OCTOPUS_CLAUDE_CODE_MODE = "subscription" | "api-key"
+  //   MERGWELL_CLAUDE_CODE_MODE = "subscription" | "api-key"
   //   ANTHROPIC_API_KEY        (re-used when mode is api-key)
-  const envMode = process.env.OCTOPUS_CLAUDE_CODE_MODE as AuthMode | undefined;
+  const envMode = mergwellEnv("CLAUDE_CODE_MODE") as AuthMode | undefined;
   if (envMode === "subscription" || envMode === "api-key") {
     return { mode: envMode, apiKey: process.env.ANTHROPIC_API_KEY ?? null,
       keyOwner: envMode === "api-key" && process.env.ANTHROPIC_API_KEY ? "platform" : "unknown" };
@@ -99,7 +100,7 @@ export const claudeCodeProvider: Provider = {
     if (!config) {
       throw new Error(
         "Claude Code is not configured. Set Organization.claudeCodeAuthMode " +
-          "to 'subscription' or 'api-key', or use the OCTOPUS_CLAUDE_CODE_MODE " +
+          "to 'subscription' or 'api-key', or use the MERGWELL_CLAUDE_CODE_MODE " +
           "env var. See /docs/providers#claude-code.",
       );
     }
@@ -259,7 +260,7 @@ async function runClaudeCli(params: AiCreateParams): Promise<AiResponse> {
   if (result.timedOut) {
     throw new Error(
       `claude CLI timed out after ${Math.round(CLI_TIMEOUT_MS / 1000)}s. ` +
-        "Override with OCTOPUS_CLAUDE_CODE_TIMEOUT_MS for large reviews.",
+        "Override with MERGWELL_CLAUDE_CODE_TIMEOUT_MS for large reviews.",
     );
   }
   if (result.exitCode !== 0) {

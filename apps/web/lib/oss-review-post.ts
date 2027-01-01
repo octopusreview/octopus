@@ -2,7 +2,7 @@
  * Posts a review to a public PR as a shared GitHub bot user account (bot_account mode).
  *
  * This is the server-side counterpart to the GitHub Action's client-side posting.
- * The review is submitted with the bot account's own token (OCTOPUS_BOT_GITHUB_TOKEN),
+ * The review is submitted with the bot account's own token (MERGWELL_BOT_GITHUB_TOKEN),
  * NOT the repo's GITHUB_TOKEN. A bot account that is not a collaborator on the repo can
  * only submit review comments — GitHub blocks everything else (labels, status, merge,
  * check runs), which is exactly the comment-only guarantee we want for OSS repos that
@@ -23,7 +23,7 @@ export interface PostOssReviewParams {
   findings: InlineFinding[];
   diff: string;
   summary: string;
-  /** Bot account token (OCTOPUS_BOT_GITHUB_TOKEN). */
+  /** Bot account token (MERGWELL_BOT_GITHUB_TOKEN). */
   botToken: string;
 }
 

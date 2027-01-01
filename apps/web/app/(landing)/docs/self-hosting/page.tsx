@@ -23,17 +23,19 @@ export default function SelfHostingPage() {
 #   docker compose -f docker-compose.selfhost.yml pull
 #   docker compose -f docker-compose.selfhost.yml up -d
 #
-# Pin a release by exporting OCTOPUS_VERSION (e.g. OCTOPUS_VERSION=1.0.27);
+# Pin a release by exporting MERGWELL_VERSION (e.g. MERGWELL_VERSION=1.0.27);
 # defaults to :latest. Migrations are NOT in the runtime image — run them from
 # a checkout of the matching tag (see docs/self-hosting).
 #
-# Change the published port by exporting OCTOPUS_PORT (defaults to 43300):
-#   OCTOPUS_PORT=8080 docker compose -f docker-compose.selfhost.yml up -d
+# The earlier names OCTOPUS_VERSION and OCTOPUS_PORT are still read.
+#
+# Change the published port by exporting MERGWELL_PORT (defaults to 43300):
+#   MERGWELL_PORT=8080 docker compose -f docker-compose.selfhost.yml up -d
 services:
   web:
-    image: ghcr.io/octopusreview/octopus-selfhost:\${OCTOPUS_VERSION:-latest}
+    image: ghcr.io/octopusreview/octopus-selfhost:\${MERGWELL_VERSION:-\${OCTOPUS_VERSION:-latest}}
     ports:
-      - "\${OCTOPUS_PORT:-43300}:3000"
+      - "\${MERGWELL_PORT:-\${OCTOPUS_PORT:-43300}}:3000"
     # env_file delivers the operator's secrets into the container (the
     # environment: block only overrides the compose-internal service URLs).
     env_file:
@@ -125,7 +127,7 @@ cd octopus`}</CodeBlock>
           </Step>
 
           <Step number={4} title="Pull and run">
-            <CodeBlock>{`export OCTOPUS_VERSION=latest   # or a pinned release, e.g. 1.0.27
+            <CodeBlock>{`export MERGWELL_VERSION=latest   # or a pinned release, e.g. 1.0.27
 docker compose -f docker-compose.selfhost.yml pull
 docker compose -f docker-compose.selfhost.yml up -d`}</CodeBlock>
             <Paragraph>
@@ -140,10 +142,10 @@ docker compose -f docker-compose.selfhost.yml up -d`}</CodeBlock>
             <Paragraph>
               Mergwell is then available at{" "}
               <Mono>http://localhost:43300</Mono>. To publish on a different
-              port, set <Mono>OCTOPUS_PORT</Mono> (defaults to{" "}
+              port, set <Mono>MERGWELL_PORT</Mono> (defaults to{" "}
               <Mono>43300</Mono>):
             </Paragraph>
-            <CodeBlock>{`OCTOPUS_PORT=8080 docker compose -f docker-compose.selfhost.yml up -d`}</CodeBlock>
+            <CodeBlock>{`MERGWELL_PORT=8080 docker compose -f docker-compose.selfhost.yml up -d`}</CodeBlock>
           </Step>
 
           <Step number={5} title="Run database migrations">
@@ -250,9 +252,9 @@ bun run start`}</CodeBlock>
 docker compose exec ollama ollama pull nomic-embed-text`}</CodeBlock>
         <Paragraph>
           To also use Ollama for embeddings, set{" "}
-          <Mono>OCTOPUS_EMBED_PROVIDER=ollama</Mono>,{" "}
-          <Mono>OCTOPUS_EMBED_MODEL=nomic-embed-text</Mono>, and{" "}
-          <Mono>OCTOPUS_EMBED_DIM=768</Mono> in your <Mono>.env</Mono> before
+          <Mono>MERGWELL_EMBED_PROVIDER=ollama</Mono>,{" "}
+          <Mono>MERGWELL_EMBED_MODEL=nomic-embed-text</Mono>, and{" "}
+          <Mono>MERGWELL_EMBED_DIM=768</Mono> in your <Mono>.env</Mono> before
           first indexing — switching providers afterward requires a re-index
           since different models produce non-comparable vectors. Ollama runs
           CPU-only by default; see the overlay file for enabling NVIDIA GPU
@@ -265,8 +267,13 @@ docker compose exec ollama ollama pull nomic-embed-text`}</CodeBlock>
         <Paragraph>
           Generate a default <Mono>.env</Mono> file with pre-filled defaults for
           database, Qdrant, and auth. Fresh <Mono>BETTER_AUTH_SECRET</Mono> and{" "}
-          <Mono>OCTOPUS_DATA_KEY</Mono> values are generated in your browser
+          <Mono>MERGWELL_DATA_KEY</Mono> values are generated in your browser
           after the page loads. Copy stays disabled until both keys are ready.
+          Settings that start with <Mono>MERGWELL_</Mono> were named{" "}
+          <Mono>OCTOPUS_</Mono> before the rename. The server reads either, and
+          the new name wins when both are set. Versions before 1.4.48 read only
+          the <Mono>OCTOPUS_</Mono> names. When you rename a setting, keep its
+          value.
           Configure your AI services before starting. GitHub App credentials
           are needed only if you connect GitHub repositories. Forgejo credentials
           are entered in Settings → Integrations after sign-in.
@@ -306,7 +313,7 @@ docker compose exec ollama ollama pull nomic-embed-text`}</CodeBlock>
           <EnvVar name="ACP_BASE_URL" example="https://acpx.example.com" description="ACPX gateway (acp: model ids); set together with ACP_API_KEY" />
           <EnvVar name="OPENCODE_BASE_URL" example="https://opencode.example.com" description="OpenCode gateway (opencode: model ids); set together with OPENCODE_API_KEY" />
           <EnvVar name="QDRANT_API_KEY" example="your-qdrant-api-key" description="If Qdrant auth is enabled" />
-          <EnvVar name="FORGEJO_ALLOWED_PRIVATE_ORIGINS" example="" description="Comma-separated exact HTTPS origins for private Forgejo instances. Self-hosted only: use the official self-host image or OCTOPUS_SELF_HOSTED=true at runtime. Configure on web and review workers." />
+          <EnvVar name="FORGEJO_ALLOWED_PRIVATE_ORIGINS" example="" description="Comma-separated exact HTTPS origins for private Forgejo instances. Self-hosted only: use the official self-host image or MERGWELL_SELF_HOSTED=true at runtime. Configure on web and review workers." />
           <EnvVar name="NODE_EXTRA_CA_CERTS" example="" description="Path to a mounted PEM CA certificate file if your Forgejo instance uses an internal CA. Keep TLS verification enabled." />
           <EnvVar name="COHERE_API_KEY" example="..." description="For reranking search results" />
           <EnvVar name="STRIPE_SECRET_KEY" example="sk_..." description="For billing" />
@@ -363,7 +370,7 @@ DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma mi
           within that network. The official self-host image has{" "}
           <Mono>NEXT_PUBLIC_OCTOPUS_SELF_HOSTED=true</Mono> baked in at build time.
           For a custom or other prebuilt image, enable server-side self-hosting
-          with <Mono>OCTOPUS_SELF_HOSTED=true</Mono> at runtime. Either enables
+          with <Mono>MERGWELL_SELF_HOSTED=true</Mono> at runtime. Either enables
           self-hosted access; both flags are not required. Then set{" "}
           <Mono>FORGEJO_ALLOWED_PRIVATE_ORIGINS</Mono> to a comma-separated
           list of the exact HTTPS origins you operate, including a port if it is
@@ -434,7 +441,7 @@ DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma mi
             schema, which is exactly what makes the rollback below safe.
           </Paragraph>
           <CodeBlock>{`git fetch --tags && git checkout vX.Y.Z
-export OCTOPUS_VERSION=X.Y.Z
+export MERGWELL_VERSION=X.Y.Z
 docker compose -f docker-compose.selfhost.yml pull
 # migrate FIRST (expand-only, safe under the still-running old version) ...
 cd packages/db && DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma migrate deploy && cd ../..
@@ -452,13 +459,13 @@ curl -fsS http://localhost:43300/api/version   # confirm the new version`}</Code
 
         <Step number={3} title="Roll back (if needed)">
           <Paragraph>
-            Point <Mono>OCTOPUS_VERSION</Mono> at the <strong>previous</strong>{" "}
+            Point <Mono>MERGWELL_VERSION</Mono> at the <strong>previous</strong>{" "}
             release and roll. <strong>Do not roll back the database.</strong>{" "}
             Because every migration is additive, the older image runs fine against
             the newer schema, so you keep all data and avoid a risky
             down-migration.
           </Paragraph>
-          <CodeBlock>{`export OCTOPUS_VERSION=X.Y.Z    # the previous release
+          <CodeBlock>{`export MERGWELL_VERSION=X.Y.Z    # the previous release
 docker compose -f docker-compose.selfhost.yml pull
 docker compose -f docker-compose.selfhost.yml up -d`}</CodeBlock>
         </Step>

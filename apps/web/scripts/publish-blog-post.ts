@@ -13,7 +13,7 @@
  *   title, slug, excerpt, category, authorName, coverImageUrl (scalars)
  *   tags (inline array: [A, B, C])
  *
- * Env: BLOG_API_TOKEN (required), OCTOPUS_API_URL (default https://mergwell.ai).
+ * Env: BLOG_API_TOKEN (required), MERGWELL_API_URL (default https://mergwell.ai).
  */
 import { readFileSync } from "node:fs";
 
@@ -89,7 +89,7 @@ async function main() {
     status: status === "dry" ? "draft" : status,
   };
 
-  const API_URL = (process.env.OCTOPUS_API_URL ?? "https://mergwell.ai").replace(/\/$/, "");
+  const API_URL = (process.env.MERGWELL_API_URL || process.env.OCTOPUS_API_URL || "https://mergwell.ai").replace(/\/$/, "");
   console.log(`[publish-blog] Mode: ${status === "dry" ? "DRY RUN (no write)" : status.toUpperCase()} · ${API_URL}`);
   console.log(`  title: ${payload.title}`);
   console.log(`  slug:  ${payload.slug ?? "(auto from title)"}`);

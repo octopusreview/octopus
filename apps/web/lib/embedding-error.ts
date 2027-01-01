@@ -1,8 +1,8 @@
 const dimensionAdvice = (actual: unknown, configured: unknown) => {
   const valid = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 1_000_000;
   return valid(actual) && valid(configured)
-    ? `Embedding returned ${actual} dimensions; OCTOPUS_EMBED_DIM is ${configured}. Check the embedding model and configured dimension.`
-    : "Embedding dimensions do not match OCTOPUS_EMBED_DIM. Check the embedding model and configured dimension.";
+    ? `Embedding returned ${actual} dimensions; MERGWELL_EMBED_DIM is ${configured}. Check the embedding model and configured dimension.`
+    : "Embedding dimensions do not match MERGWELL_EMBED_DIM. Check the embedding model and configured dimension.";
 };
 const keyAdvice = "Set OPENAI_API_KEY to configure OpenAI embeddings.";
 const ollamaAdvice = "Check that the configured embedding model is pulled on the Ollama server.";

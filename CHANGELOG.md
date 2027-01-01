@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Server settings are now named `MERGWELL_…` instead of `OCTOPUS_…`, for example `MERGWELL_DATA_KEY` and `MERGWELL_SELF_HOSTED`. The old names still work: the server reads the new name first and falls back to the old one, so an existing `.env` needs no change. When you rename a setting, keep its value. Versions before 1.4.48 read only the old names.
+- Self-host compose files read `MERGWELL_VERSION`, `MERGWELL_PORT` and `MERGWELL_OLLAMA_BIND`, and still accept the old names.
+- Forgejo connector: `MERGWELL_URL` and `MERGWELL_CONNECTOR_TOKEN` replace `OCTOPUS_URL` and `OCTOPUS_CONNECTOR_TOKEN`. A connector file with the old names keeps working.
+- Docs, the `.env` generator and `.env.example` show the new names.
+
 ## [1.4.47] - 2027-01-01
 
 ### Changed

@@ -7,6 +7,7 @@ import { readMarketingLedger } from "./marketing-ledger";
 import { cashAssert, cashBinding, cashDigest, cashObject, cashTime, type CashBinding } from "./marketing-cash-compare";
 import { append } from "./marketing-cash-observation";
 import { isSelfHosted } from "./self-hosted";
+import { mergwellEnv } from "@/lib/env-name";
 
 /** Receiver limits for one complete-period declaration (receipt comparison version 2). */
 export const RECONCILIATION_MAX_ENTRIES = 1000;
@@ -206,7 +207,7 @@ export async function reconcileTrailingCashWindow(config: MarketingConfig, bindi
  */
 export function cashReconciliationEnabled(env: Record<string, string | undefined>, selfHosted = isSelfHosted()): boolean {
   return !selfHosted && env.UNIFIED_ADS_ENABLED === "true" && env.UNIFIED_ADS_RECONCILIATION_ENABLED === "true"
-    && env.NEXT_PUBLIC_OCTOPUS_SELF_HOSTED !== "true" && env.OCTOPUS_SELF_HOSTED !== "true";
+    && env.NEXT_PUBLIC_OCTOPUS_SELF_HOSTED !== "true" && mergwellEnv("SELF_HOSTED", env) !== "true";
 }
 
 /** Daily at 05:30 UTC on engine replicas, so the window ends at 03:30 UTC. */

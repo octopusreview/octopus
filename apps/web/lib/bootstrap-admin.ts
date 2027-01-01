@@ -3,11 +3,12 @@ import { withSystemSignup } from "./creation-provenance";
 import { randomBytes } from "node:crypto";
 import { prisma } from "@octopus/db";
 import { auth } from "./auth";
+import { mergwellEnv } from "@/lib/env-name";
 
 /**
  * Boot-time seed: if the database has no users at all, create a first admin
  * account. The password is RANDOM per install (printed once to the boot log),
- * or OCTOPUS_ADMIN_PASSWORD if the operator pins one — nothing is hardcoded.
+ * or MERGWELL_ADMIN_PASSWORD if the operator pins one — nothing is hardcoded.
  * The account is flagged `mustChangePassword=true` so the very first sign-in
  * lands on `/change-password` and can reach no other page until a real
  * password is set.
@@ -24,14 +25,14 @@ import { auth } from "./auth";
  *   1. Only seeded on a *truly empty* user table — never overwrites an
  *      existing account, never resets a real user's password.
  *   2. No shipped default password — random per install, surfaced only in the
- *      operator's boot log (or supplied by them via OCTOPUS_ADMIN_PASSWORD).
+ *      operator's boot log (or supplied by them via MERGWELL_ADMIN_PASSWORD).
  *   3. mustChangePassword is enforced by the (app) layout on every request, so
  *      the seed cred can only ever reach the change-password page.
  *   4. Wiped by Better Auth once the user picks a new password.
  */
 // example.com is a reserved domain (RFC 2606) — always passes email validation
-// and never collides with a real inbox. Override with OCTOPUS_ADMIN_EMAIL.
-const DEFAULT_ADMIN_EMAIL = process.env.OCTOPUS_ADMIN_EMAIL || "admin@example.com";
+// and never collides with a real inbox. Override with MERGWELL_ADMIN_EMAIL.
+const DEFAULT_ADMIN_EMAIL = mergwellEnv("ADMIN_EMAIL") || "admin@example.com";
 const DEFAULT_ADMIN_NAME = "Admin";
 
 let bootstrapPromise: Promise<void> | null = null;
@@ -74,11 +75,11 @@ export async function bootstrapDefaultAdmin(): Promise<void> {
       // server API instead of prisma directly also keeps the `accounts`
       // row (where Better Auth stores the credential hash) in sync.
       // Random per-install password (printed once below), unless the operator
-      // pins one via OCTOPUS_ADMIN_PASSWORD. Nothing is hardcoded.
-      const envPassword = process.env.OCTOPUS_ADMIN_PASSWORD;
+      // pins one via MERGWELL_ADMIN_PASSWORD. Nothing is hardcoded.
+      const envPassword = mergwellEnv("ADMIN_PASSWORD");
       if (envPassword && envPassword.length < 10) {
         console.error(
-          "[bootstrap-admin] OCTOPUS_ADMIN_PASSWORD must be 10+ characters; skipping admin seed.",
+          "[bootstrap-admin] MERGWELL_ADMIN_PASSWORD must be 10+ characters; skipping admin seed.",
         );
         return;
       }
@@ -110,7 +111,7 @@ export async function bootstrapDefaultAdmin(): Promise<void> {
         `[bootstrap-admin] ║   email:    ${DEFAULT_ADMIN_EMAIL.padEnd(38)} ║`,
       );
       console.log(
-        `[bootstrap-admin] ║   password: ${(envPassword ? "(from OCTOPUS_ADMIN_PASSWORD)" : adminPassword).padEnd(38)} ║`,
+        `[bootstrap-admin] ║   password: ${(envPassword ? "(from MERGWELL_ADMIN_PASSWORD)" : adminPassword).padEnd(38)} ║`,
       );
       console.log(
         "[bootstrap-admin] ║ You will be forced to change the password on the   ║",

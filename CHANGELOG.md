@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.48] - 2027-01-01
+
 ### Changed
 
 - Server settings are now named `MERGWELL_…` instead of `OCTOPUS_…`, for example `MERGWELL_DATA_KEY` and `MERGWELL_SELF_HOSTED`. The old names still work: the server reads the new name first and falls back to the old one, so an existing `.env` needs no change. When you rename a setting, keep its value. Versions before 1.4.48 read only the old names.

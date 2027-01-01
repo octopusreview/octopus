@@ -35,9 +35,9 @@ function readSkillFile(filename: string): string {
 }
 
 export default function SkillsPage() {
-  const octopusFixMd = readSkillFile("octopus-fix.md");
+  const mergwellFixMd = readSkillFile("mergwell-fix.md");
   const splitAndShipMd = readSkillFile("split-and-ship.md");
-  const octopusChangelogMd = readSkillFile("octopus-changelog.md");
+  const mergwellChangelogMd = readSkillFile("mergwell-changelog.md");
 
   return (
     <article className="max-w-3xl">
@@ -175,8 +175,8 @@ export default function SkillsPage() {
           icon={<IconBugOff className="size-5" />}
           title="Mergwell Fix"
           subtitle="Check open PRs for review comments, apply fixes, and push updates"
-          filename="octopus-fix.md"
-          content={octopusFixMd}
+          filename="mergwell-fix.md"
+          content={mergwellFixMd}
         >
           <Paragraph>
             After Mergwell reviews your PRs, this skill checks all open PRs for
@@ -220,7 +220,7 @@ export default function SkillsPage() {
             <RuleItem text="Valid suggestions get a thumbs up reaction and are fixed with a reply describing the change." />
             <RuleItem text="False positives get a thumbs down reaction with an explanation." />
             <RuleItem text="Review threads are resolved after fixes are applied." />
-            <RuleItem text="A final PR comment tags @octopusreview to notify that updates are ready." />
+            <RuleItem text="A final PR comment tags @mergwell to notify that updates are ready." />
           </ul>
 
           <SubHeading>Rules</SubHeading>
@@ -239,10 +239,10 @@ export default function SkillsPage() {
             to use this skill with Claude Code.
           </Paragraph>
           <SkillCodeBlock
-            title="octopus-fix.md"
-            filename="octopus-fix.md"
+            title="mergwell-fix.md"
+            filename="mergwell-fix.md"
           >
-            {octopusFixMd}
+            {mergwellFixMd}
           </SkillCodeBlock>
         </SkillCard>
 
@@ -251,8 +251,8 @@ export default function SkillsPage() {
           icon={<IconFileText className="size-5" />}
           title="Mergwell Changelog"
           subtitle="Update CHANGELOG.md for a new release based on git history"
-          filename="octopus-changelog.md"
-          content={octopusChangelogMd}
+          filename="mergwell-changelog.md"
+          content={mergwellChangelogMd}
         >
           <Paragraph>
             Keeping a changelog up to date is tedious but essential. This skill
@@ -305,10 +305,10 @@ export default function SkillsPage() {
             to use this skill with Claude Code.
           </Paragraph>
           <SkillCodeBlock
-            title="octopus-changelog.md"
-            filename="octopus-changelog.md"
+            title="mergwell-changelog.md"
+            filename="mergwell-changelog.md"
           >
-            {octopusChangelogMd}
+            {mergwellChangelogMd}
           </SkillCodeBlock>
         </SkillCard>
       </Section>

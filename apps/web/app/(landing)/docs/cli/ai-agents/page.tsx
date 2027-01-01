@@ -21,7 +21,7 @@ export default async function AiAgentsPage() {
   let skill: string | null = null;
   try {
     skill = (await readFile(
-      path.join(process.cwd(), "public", "skills", "octopus", "SKILL.md"),
+      path.join(process.cwd(), "public", "skills", "mergwell", "SKILL.md"),
       "utf-8",
     )).trim() || null;
   } catch {
@@ -90,7 +90,7 @@ export default async function AiAgentsPage() {
             {skill ? (
               <>
                 <p className="text-sm leading-relaxed text-[#a0a0a0]">
-                  <Link href="/skills/octopus/SKILL.md" download="SKILL.md" className={linkStyle}>Download SKILL.md</Link> or
+                  <Link href="/skills/mergwell/SKILL.md" download="SKILL.md" className={linkStyle}>Download SKILL.md</Link> or
                   copy it below. Save it at the location shown for your tool, keeping
                   the filename <Mono>SKILL.md</Mono>. The skill gives your agent
                   instructions; the installed <Mono>mergwell</Mono> CLI performs the work.
@@ -122,37 +122,37 @@ export default async function AiAgentsPage() {
         <p className="mb-4 text-sm leading-relaxed text-[#a0a0a0]">
           Paths below are relative to your project unless stated otherwise.
           Codex, OpenCode, Hermes, OpenClaw, and Cursor can share one{" "}
-          <Mono>.agents/skills/octopus/SKILL.md</Mono> file.
+          <Mono>.agents/skills/mergwell/SKILL.md</Mono> file.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <AgentCard id="claude-code" title="Claude Code" docs="https://code.claude.com/docs/en/skills">
-            <p>Save the file as <Mono>.claude/skills/octopus/SKILL.md</Mono>.</p>
-            <p>Open Claude Code in the project, then enter <Mono>/octopus</Mono> or ask it to use the Mergwell skill.</p>
+            <p>Save the file as <Mono>.claude/skills/mergwell/SKILL.md</Mono>.</p>
+            <p>Open Claude Code in the project, then enter <Mono>/mergwell</Mono> or ask it to use the Mergwell skill.</p>
             <p>For the separately packaged plugin, see the <Link href="/docs/cli/claude-code-integration" className={linkStyle}>Claude Code integration guide</Link>.</p>
           </AgentCard>
           <AgentCard id="codex" title="Codex" docs="https://learn.chatgpt.com/docs/build-skills">
-            <p>Save the file as <Mono>.agents/skills/octopus/SKILL.md</Mono>.</p>
-            <p>Open the project in Codex, then invoke <Mono>$octopus</Mono> or ask it to use the Mergwell skill.</p>
+            <p>Save the file as <Mono>.agents/skills/mergwell/SKILL.md</Mono>.</p>
+            <p>Open the project in Codex, then invoke <Mono>$mergwell</Mono> or ask it to use the Mergwell skill.</p>
             <p>The CLI and login must be available in the environment used by that Codex session.</p>
           </AgentCard>
           <AgentCard id="opencode" title="OpenCode" docs="https://opencode.ai/docs/skills/">
-            <p>Save the file as <Mono>.agents/skills/octopus/SKILL.md</Mono>. OpenCode also supports <Mono>.opencode/skills/octopus/SKILL.md</Mono>.</p>
-            <p>Start OpenCode in the project and ask: “Use the octopus skill to check my Mergwell connection.”</p>
+            <p>Save the file as <Mono>.agents/skills/mergwell/SKILL.md</Mono>. OpenCode also supports <Mono>.opencode/skills/mergwell/SKILL.md</Mono>.</p>
+            <p>Start OpenCode in the project and ask: “Use the mergwell skill to check my Mergwell connection.”</p>
             <p>OpenCode loads the skill on demand and uses its shell tool to run the CLI.</p>
           </AgentCard>
           <AgentCard id="hermes" title="Hermes Agent" docs="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills/#project-local-skills">
-            <p>For Nous Research&apos;s Hermes Agent, save the file as <Mono>.agents/skills/octopus/SKILL.md</Mono>.</p>
+            <p>For Nous Research&apos;s Hermes Agent, save the file as <Mono>.agents/skills/mergwell/SKILL.md</Mono>.</p>
             <p>Review the skill, then run <Mono>hermes skills trust</Mono> from the project root. This allows Hermes to load that project&apos;s skills.</p>
-            <p>Start Hermes, use <Mono>/skills</Mono> to check it appears, then invoke <Mono>/octopus</Mono>. Install and authenticate the CLI inside your configured terminal backend if it uses Docker or SSH.</p>
+            <p>Start Hermes, use <Mono>/skills</Mono> to check it appears, then invoke <Mono>/mergwell</Mono>. Install and authenticate the CLI inside your configured terminal backend if it uses Docker or SSH.</p>
           </AgentCard>
           <AgentCard id="openclaw" title="OpenClaw" docs="https://docs.openclaw.ai/tools/skills">
-            <p>Save the file as <Mono>.agents/skills/octopus/SKILL.md</Mono> inside the configured agent workspace. The native alternative is <Mono>skills/octopus/SKILL.md</Mono>.</p>
-            <p>Check discovery with <Mono>openclaw skills info octopus</Mono>, then start a new session and invoke <Mono>/octopus</Mono>.</p>
+            <p>Save the file as <Mono>.agents/skills/mergwell/SKILL.md</Mono> inside the configured agent workspace. The native alternative is <Mono>skills/mergwell/SKILL.md</Mono>.</p>
+            <p>Check discovery with <Mono>openclaw skills info mergwell</Mono>, then start a new session and invoke <Mono>/mergwell</Mono>.</p>
             <p>The <Mono>mergwell</Mono> binary and login must be available on the host, node, or sandbox where OpenClaw executes commands.</p>
           </AgentCard>
           <AgentCard id="cursor" title="Cursor" docs="https://cursor.com/docs/skills">
-            <p>Save the file as <Mono>.agents/skills/octopus/SKILL.md</Mono>, then open the project in Cursor.</p>
-            <p>Open <strong className="font-medium text-white">Customize → Skills</strong> to check it appears, then invoke <Mono>/octopus</Mono> in Agent chat.</p>
+            <p>Save the file as <Mono>.agents/skills/mergwell/SKILL.md</Mono>, then open the project in Cursor.</p>
+            <p>Open <strong className="font-medium text-white">Customize → Skills</strong> to check it appears, then invoke <Mono>/mergwell</Mono> in Agent chat.</p>
             <p>For a cloud or remote agent, make the CLI and login available in that agent&apos;s environment.</p>
           </AgentCard>
         </div>
@@ -187,7 +187,7 @@ export default async function AiAgentsPage() {
       <details className="mb-10 rounded-xl border border-white/10">
         <summary className="cursor-pointer px-5 py-4 font-semibold text-white">The skill or CLI is not showing up</summary>
         <ul className="list-disc space-y-3 px-9 pb-5 text-sm leading-relaxed text-[#a0a0a0]">
-          <li>Check the file&apos;s location, uppercase filename, and <Mono>name: octopus</Mono> frontmatter. Start a new agent session after saving it.</li>
+          <li>Check the file&apos;s location, uppercase filename, and <Mono>name: mergwell</Mono> frontmatter. Start a new agent session after saving it.</li>
           <li>Ask the agent to run <Mono>mergwell --version</Mono> in its terminal. If the command is missing, install it on that host or in that sandbox and make it available on <Mono>PATH</Mono>.</li>
           <li>If <Mono>mergwell whoami</Mono> fails, complete <Mono>mergwell login</Mono> in the same execution environment.</li>
           <li>If a command differs from this guide, inspect <Mono>mergwell --help</Mono> and update using the <Link href="/docs/cli" className={linkStyle}>CLI guide</Link>. Agent skill discovery also depends on your tool&apos;s version and permissions.</li>

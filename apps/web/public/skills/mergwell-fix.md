@@ -17,7 +17,7 @@ Rules:
 - If thread resolution is not supported, leave a reply clearly stating that the issue has been addressed.
 - **Score improvement:** After fixing all findings, check the Mergwell bot's Score table in the PR summary (categories: Security, Code Quality, Performance, Error Handling, Consistency, Overall). For any category scoring below 4/5, analyze the Notes to understand what is dragging the score down, then make targeted improvements to bring those categories to at least 4/5. Do not touch categories already at 4/5 or 5/5.
 
-Once all fixes are applied and pushed, post a final PR comment tagging @octopusreview to notify it that the updates are ready for review.
+Once all fixes are applied and pushed, post a final PR comment tagging @mergwell to notify it that the updates are ready for review.
 
 ## Instructions
 
@@ -48,7 +48,7 @@ For each open PR (or a specific PR if the user provided a number as argument `$A
    gh pr view <number> --comments --json comments
    ```
 3. **Check if the latest Mergwell bot review has 0 findings:**
-   - Look at the most recent review/comment from the bot (user login containing "octopus" or "[bot]")
+   - Look at the most recent review/comment from the bot (user login containing "mergwell" or "[bot]")
    - If the latest bot comment contains "0 findings" (e.g., "5 files reviewed, 0 findings"), this means all previous issues have been resolved
    - In this case, **skip this PR entirely** - there is nothing to fix. Inform the user: "PR #X: Latest review shows 0 findings - all issues resolved, skipping."
 4. Filter for actionable feedback:

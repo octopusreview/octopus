@@ -11,7 +11,12 @@ import { createHash } from "node:crypto";
 
 const SKILLS_DIR = join(import.meta.dirname, "../public/skills");
 const OUTPUT = join(SKILLS_DIR, "skills.json");
-const VERSION = 1;
+const VERSION = 2;
+// Names these skills were published under before. The CLI still installs and updates by them.
+const EARLIER_NAMES: Record<string, string[]> = {
+  "mergwell-changelog": ["octopus-changelog"],
+  "mergwell-fix": ["octopus-fix"],
+};
 
 interface SkillEntry {
   name: string;
@@ -19,6 +24,7 @@ interface SkillEntry {
   description: string;
   filename: string;
   hash: string;
+  aliases?: string[];
 }
 
 function parseFrontmatter(content: string) {
@@ -61,6 +67,7 @@ async function main() {
       description: meta.description || "",
       filename,
       hash,
+      ...(EARLIER_NAMES[name] ? { aliases: EARLIER_NAMES[name] } : {}),
     });
   }
 

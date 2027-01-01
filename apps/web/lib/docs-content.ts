@@ -178,7 +178,7 @@ The local agent monitors your project and provides real-time assistance.`,
       {
         heading: "Skills",
         text: `mergwell skills list — List available automation command files.
-mergwell skills install octopus-fix — Install this Claude Code command into the current project's .claude/commands directory.
+mergwell skills install mergwell-fix — Install this Claude Code command into the current project's .claude/commands directory.
 mergwell skills install --all — Install all available command files there.
 The native CLI does not support --claude or --codex install flags. For Codex, OpenCode, Hermes Agent, OpenClaw, Cursor, or a Claude Code skill, use the shared SKILL.md and per-tool setup at https://mergwell.ai/docs/cli/ai-agents.`,
       },
@@ -201,16 +201,16 @@ Multiple profiles are supported for switching between accounts.`,
         heading: "Install the CLI and shared skill",
         text: `Use Mergwell with Claude Code, Codex, OpenCode, Hermes Agent by Nous Research, OpenClaw, and Cursor through the native mergwell CLI and a shared skill. These are CLI/skill setups; do not invent a published Codex, OpenCode, Hermes, or OpenClaw plugin.
 Follow https://mergwell.ai/docs/cli to install and run mergwell login yourself. Install and authenticate in the environment where the agent actually runs commands, including its remote host, container, sandbox, or node. Ask the agent to run mergwell --version and mergwell whoami there and confirm the intended organization. These checks do not start a review. Never paste tokens into chat or skill files.
-Download https://mergwell.ai/skills/octopus/SKILL.md and save it in the location for your tool. This skill is separate from the Claude command files installed by mergwell skills install. Full guide: https://mergwell.ai/docs/cli/ai-agents.`,
+Download https://mergwell.ai/skills/mergwell/SKILL.md and save it in the location for your tool. This skill is separate from the Claude command files installed by mergwell skills install. Full guide: https://mergwell.ai/docs/cli/ai-agents.`,
       },
       {
         heading: "Agent skill locations and activation",
-        text: `Claude Code: save .claude/skills/octopus/SKILL.md in the project; start a new session and use /octopus. The separately packaged MCP plugin has its own setup at https://mergwell.ai/docs/cli/claude-code-integration.
-Codex: save .agents/skills/octopus/SKILL.md in the project and invoke $octopus or ask Codex to use the skill.
-OpenCode: save .agents/skills/octopus/SKILL.md (or .opencode/skills/octopus/SKILL.md); start in that project and ask it to use the octopus skill.
-Hermes Agent by Nous Research: save .agents/skills/octopus/SKILL.md; review the project's skills and run hermes skills trust from its root before starting Hermes. Use /skills to check discovery, then /octopus. The CLI and login must exist inside the configured terminal backend, including Docker or SSH.
-OpenClaw: save .agents/skills/octopus/SKILL.md in the configured agent workspace, or skills/octopus/SKILL.md. Run openclaw skills info octopus to check discovery, then use /octopus in a new session. The configured workspace and execution host/node/sandbox may differ from your shell's current checkout.
-Cursor: save .agents/skills/octopus/SKILL.md in the project, check Customize > Skills, then use /octopus in Agent chat. Remote agents need their own available CLI and login.
+        text: `Claude Code: save .claude/skills/mergwell/SKILL.md in the project; start a new session and use /mergwell. The separately packaged MCP plugin has its own setup at https://mergwell.ai/docs/cli/claude-code-integration.
+Codex: save .agents/skills/mergwell/SKILL.md in the project and invoke $mergwell or ask Codex to use the skill.
+OpenCode: save .agents/skills/mergwell/SKILL.md (or .opencode/skills/mergwell/SKILL.md); start in that project and ask it to use the mergwell skill.
+Hermes Agent by Nous Research: save .agents/skills/mergwell/SKILL.md; review the project's skills and run hermes skills trust from its root before starting Hermes. Use /skills to check discovery, then /mergwell. The CLI and login must exist inside the configured terminal backend, including Docker or SSH.
+OpenClaw: save .agents/skills/mergwell/SKILL.md in the configured agent workspace, or skills/mergwell/SKILL.md. Run openclaw skills info mergwell to check discovery, then use /mergwell in a new session. The configured workspace and execution host/node/sandbox may differ from your shell's current checkout.
+Cursor: save .agents/skills/mergwell/SKILL.md in the project, check Customize > Skills, then use /mergwell in Agent chat. Remote agents need their own available CLI and login.
 Each tool's ordinary terminal permissions and trust controls still apply.`,
       },
       {
@@ -578,7 +578,7 @@ Webhook: An HTTP callback from GitHub, GitLab, Bitbucket, or Forgejo that notifi
     sections: [
       {
         heading: "Overview",
-        text: `The downloadable workflow command files on /docs/skills target Claude Code. The native CLI installs them under the project's .claude/commands directory, not as Codex plugins. For a shared Mergwell review skill covering Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw and Cursor, follow https://mergwell.ai/docs/cli/ai-agents and download /skills/octopus/SKILL.md.
+        text: `The downloadable workflow command files on /docs/skills target Claude Code. The native CLI installs them under the project's .claude/commands directory, not as Codex plugins. For a shared Mergwell review skill covering Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw and Cursor, follow https://mergwell.ai/docs/cli/ai-agents and download /skills/mergwell/SKILL.md.
 Features: Smart categorization of changes, automatic PR creation, full traceability from issue to PR.`,
       },
       {
@@ -592,7 +592,7 @@ Rules: Each file belongs to exactly one category. User confirms before proceedin
         heading: "Mergwell Fix",
         text: `The Mergwell Fix skill discovers open PRs with review comments, presents a summary, and applies fixes.
 Workflow: 1) Discover open PRs 2) Check reviews (fetch comments/threads; automatically skip PRs whose latest bot review shows 0 findings) 3) Present summary and get confirmation 4) Apply fixes (checkout branch, minimal changes, commit, push) 5) Report.
-Review handling: Thumbs up for valid suggestions (fixed with a reply describing the change), thumbs down for false positives (with an explanation). Review threads are resolved after fixes, and a final PR comment tags @octopusreview to signal updates are ready.
+Review handling: Thumbs up for valid suggestions (fixed with a reply describing the change), thumbs down for false positives (with an explanation). Review threads are resolved after fixes, and a final PR comment tags @mergwell to signal updates are ready.
 Rules: Never force-push. Show proposed fixes and get confirmation before committing. Make minimal changes. Ask on unclear comments. Stop on merge conflicts. Preserve git history — no squash, rebase, or amend.`,
       },
       {

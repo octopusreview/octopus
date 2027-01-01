@@ -329,20 +329,20 @@ mergwell agent serve --verbose`}</CodeBlock>
         />
         <CodeBlock>{`$ mergwell skills list
 
-  Skill        Description
-  octopus-fix  Check open PRs for review comments, apply fixes, and push updates`}</CodeBlock>
+  Skill         Description
+  mergwell-fix  Check open PRs for review comments, apply fixes, and push updates`}</CodeBlock>
 
         <CommandCard
           command="mergwell skills install <name>"
           description="Install a named command into this project's .claude/commands directory."
         />
         <CodeBlock>{`# Install one command
-mergwell skills install octopus-fix
+mergwell skills install mergwell-fix
 
 # Install the whole command library
 mergwell skills install --all`}</CodeBlock>
         <Paragraph>
-          Use <Mono>/octopus-fix</Mono> in Claude Code after installation. For
+          Use <Mono>/mergwell-fix</Mono> in Claude Code after installation. For
           Codex and other agents, use the separate{" "}
           <Link href="/docs/cli/ai-agents" className="text-white underline">
             AI agent setup guide

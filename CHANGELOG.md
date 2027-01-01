@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.47] - 2027-01-01
+
 ### Changed
 
 - GitHub Action docs: the example workflow file is now `.github/workflows/mergwell.yml`. An existing workflow file keeps working under any name.
+- The agent skill is now named `mergwell` (folder `skills/mergwell/`, used as `/mergwell`), and the Claude Code commands are `mergwell-fix` and `mergwell-changelog`. The old download addresses redirect. A skill or command you already saved keeps working under its old name until you replace it.
+- CLI 0.7.2: `mergwell skills install octopus-fix` installs `mergwell-fix`, and `mergwell skills update` moves a command installed under an earlier name to the new one (the command becomes `/mergwell-fix`).
+- The fix command now asks for a re-review by mentioning `@mergwell`.
 
 ## [1.4.46] - 2027-01-01
 

@@ -1,19 +1,25 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": [
     {
-      "name": "octopus-changelog",
+      "name": "mergwell-changelog",
       "title": "Mergwell Changelog",
       "description": "Update CHANGELOG.md for a new release based on git history",
-      "filename": "octopus-changelog.md",
-      "hash": "8cb1a803d5985b29a33ec3f4e2d5b858aa59a929802db07892b31ddc0d144b1f"
+      "filename": "mergwell-changelog.md",
+      "hash": "8cb1a803d5985b29a33ec3f4e2d5b858aa59a929802db07892b31ddc0d144b1f",
+      "aliases": [
+        "octopus-changelog"
+      ]
     },
     {
-      "name": "octopus-fix",
+      "name": "mergwell-fix",
       "title": "Mergwell Fix",
       "description": "Check open PRs for review comments, apply fixes, and push updates",
-      "filename": "octopus-fix.md",
-      "hash": "b69210b233a01e4ef2d21a4ac42ddc79f062e1b6a7fc944968616ada146fc216"
+      "filename": "mergwell-fix.md",
+      "hash": "37cac45fb0f156653dcbd4b72f7489fdb848d813f51cfb3fc1d26365b45d1b96",
+      "aliases": [
+        "octopus-fix"
+      ]
     },
     {
       "name": "split-and-ship",

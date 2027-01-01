@@ -12,7 +12,7 @@ Follow the local validation checklist in [CONTRIBUTING.md](CONTRIBUTING.md#testi
 
 ```
 apps/web/                     Next.js 16 web app + API routes (the bulk of the code)
-apps/cli/                     octp CLI (onboarding, review, agent serve, doctor)
+apps/cli/                     mergwell CLI (onboarding, review, agent serve, doctor)
 packages/db/                  Prisma schema, migrations, and shared client
 packages/package-analyzer/    Package metadata + safety analyzer
 tools/{tsconfig,eslint-config}/  Shared dev config

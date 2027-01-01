@@ -176,7 +176,7 @@ export default async function BrandPage() {
             Aa
           </p>
           <p className="mt-4 text-2xl font-semibold text-white">Geist Sans</p>
-          <p className="mt-4 font-mono text-sm text-primary">Geist Mono · octp review</p>
+          <p className="mt-4 font-mono text-sm text-primary">Geist Mono · mergwell review</p>
           <p className="mt-4 break-all text-sm text-[#888] sm:text-lg">
             ABCDEFGHIJKLMNOPQRSTUVWXYZ
           </p>

@@ -65,7 +65,7 @@ const steps = [
     n: "2",
     title: "Connect your account",
     description:
-      "For the CLI, run octp login in your agent’s execution environment. For the Claude plugin, configure its organization API token. Check the connection before reviewing.",
+      "For the CLI, run mergwell login in your agent’s execution environment. For the Claude plugin, configure its organization API token. Check the connection before reviewing.",
   },
   {
     n: "3",

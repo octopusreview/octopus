@@ -56,7 +56,7 @@ export type LocalReviewParams = {
   prNumber?: number;
   /**
    * Explicit model override — wins over getReviewModel(orgId, repoId). Used
-   * by `octp review` to honour the local wizard's per-machine model choice
+   * by `mergwell review` to honour the local wizard's per-machine model choice
    * (eg. "ollama:qwen2.5-coder:32b") without mutating the org's default.
    * Validation against the AvailableModel table is the caller's
    * responsibility; an unknown model name falls through to ai-router's
@@ -693,7 +693,7 @@ export type BareLocalReviewParams = {
 };
 
 /**
- * Stripped-down local review for the `octp review` CLI when the user's
+ * Stripped-down local review for the `mergwell review` CLI when the user's
  * working directory isn't connected to Mergwell yet. Same LLM call +
  * findings-parser as `generateLocalReview`, but skips the steps that need
  * an indexed repository:

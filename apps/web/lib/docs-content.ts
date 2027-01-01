@@ -42,7 +42,7 @@ Step 3: Reviews on Autopilot — Every pull request is automatically reviewed. M
       {
         heading: "Features",
         text: `RAG Chat — Ask questions about your codebase and get answers with file citations. Context-aware AI chat powered by vector search.
-CLI Tool — Review PRs, chat with your codebase, and manage knowledge from your terminal. Command: octp review --pr 142.
+CLI Tool — Review PRs, chat with your codebase, and manage knowledge from your terminal. Command: mergwell review --pr 142.
 Codebase Indexing — Your entire codebase is chunked, embedded, and indexed for semantic search. Embeddings are created using OpenAI text-embedding-3-large with 3072 dimensions.
 Knowledge Base — Add custom documents, guidelines, and rules that Mergwell references during reviews. Enforce your team's standards automatically.
 Team — Share one setup. Org rules, repositories, and reviewer settings stay aligned across your team.
@@ -114,7 +114,7 @@ For repository readiness, automatic preparation and the first-review milestone, 
         heading: "4. Use the CLI",
         text: `Install the Mergwell CLI for terminal-based workflows:
 curl -fsSL https://mergwell.ai/install.sh | bash (macOS/Linux) or powershell -c "irm https://mergwell.ai/install.ps1 | iex" (Windows)
-Key commands: octp chat (chat with your codebase), octp review --pr <number> (review a specific PR), octp repo index (re-index a repository), octp knowledge add (add knowledge documents).`,
+Key commands: mergwell chat (chat with your codebase), mergwell review --pr <number> (review a specific PR), mergwell repo index (re-index a repository), mergwell knowledge add (add knowledge documents).`,
       },
       {
         heading: "5. Customize Your Setup",
@@ -137,56 +137,57 @@ Notifications: Configure Slack and Linear integration for review events.`,
         text: `Install the Mergwell CLI globally:
 curl -fsSL https://mergwell.ai/install.sh | bash
 Windows: powershell -c "irm https://mergwell.ai/install.ps1 | iex"
-After installing, authenticate with: octp login
-Verify your session with: octp whoami`,
+The command is mergwell, with mgw as a short alias. Its earlier name, octp, keeps working until 30 June 2027.
+After installing, authenticate with: mergwell login
+Verify your session with: mergwell whoami`,
       },
       {
         heading: "Repository Commands",
-        text: `octp repo list — List all connected repositories.
-octp repo status — Show indexing status for a repository.
-octp repo index — Re-index the current repository (or specify a repo).
-octp repo analyze — Run AI analysis on a repository.
-octp chat — Start an interactive chat session about your codebase.`,
+        text: `mergwell repo list — List all connected repositories.
+mergwell repo status — Show indexing status for a repository.
+mergwell repo index — Re-index the current repository (or specify a repo).
+mergwell repo analyze — Run AI analysis on a repository.
+mergwell chat — Start an interactive chat session about your codebase.`,
       },
       {
         heading: "Pull Request Commands",
-        text: `octp review --pr <number> — Review a specific pull request.
-You can also pass a full GitHub, GitLab, or Bitbucket PR URL: octp review --pr https://github.com/org/repo/pull/142
+        text: `mergwell review --pr <number> — Review a specific pull request.
+You can also pass a full GitHub, GitLab, or Bitbucket PR URL: mergwell review --pr https://github.com/org/repo/pull/142
 For Forgejo, use the PR number from its connected repository checkout; native CLI 0.6.0 does not accept Forgejo full PR URLs.
 This requests an asynchronous server-side review for a connected repository. A successful response means queued, not completed. Follow Review Logs and the resulting comments on the PR.
-For a staged local diff, use octp review --staged --no-index --format json. It returns findings in the terminal; it does not post PR comments. --no-index prevents new indexing but can still use existing indexed context. Code and review metadata go to Mergwell and its configured AI services; credits or provider budget apply. Check truncated in local JSON output before claiming complete coverage.`,
+For a staged local diff, use mergwell review --staged --no-index --format json. It returns findings in the terminal; it does not post PR comments. --no-index prevents new indexing but can still use existing indexed context. Code and review metadata go to Mergwell and its configured AI services; credits or provider budget apply. Check truncated in local JSON output before claiming complete coverage.`,
       },
       {
         heading: "Dependency Analysis",
-        text: `octp analyze-deps <repo-url> — Analyze dependencies for a repository.
+        text: `mergwell analyze-deps <repo-url> — Analyze dependencies for a repository.
 Checks for outdated packages, known vulnerabilities, and license compatibility.`,
       },
       {
         heading: "Knowledge Base",
-        text: `octp knowledge list — List all knowledge documents.
-octp knowledge add <file> — Add a document to the knowledge base.
-octp knowledge remove <id> — Remove a knowledge document.
+        text: `mergwell knowledge list — List all knowledge documents.
+mergwell knowledge add <file> — Add a document to the knowledge base.
+mergwell knowledge remove <id> — Remove a knowledge document.
 Knowledge documents are referenced during code reviews for custom rules and guidelines.`,
       },
       {
         heading: "Local Agent",
-        text: `octp agent serve — Run the local agent (Ollama LLM tasks + code search).
-octp agent watch [path] — Watch a repo directory so cloud chat can search it locally.
+        text: `mergwell agent serve — Run the local agent (Ollama LLM tasks + code search).
+mergwell agent watch [path] — Watch a repo directory so cloud chat can search it locally.
 The local agent monitors your project and provides real-time assistance.`,
       },
       {
         heading: "Skills",
-        text: `octp skills list — List available automation command files.
-octp skills install octopus-fix — Install this Claude Code command into the current project's .claude/commands directory.
-octp skills install --all — Install all available command files there.
+        text: `mergwell skills list — List available automation command files.
+mergwell skills install octopus-fix — Install this Claude Code command into the current project's .claude/commands directory.
+mergwell skills install --all — Install all available command files there.
 The native CLI does not support --claude or --codex install flags. For Codex, OpenCode, Hermes Agent, OpenClaw, Cursor, or a Claude Code skill, use the shared SKILL.md and per-tool setup at https://mergwell.ai/docs/cli/ai-agents.`,
       },
       {
         heading: "Configuration",
-        text: `octp config list — Show current configuration.
-octp config set <key> <value> — Set a configuration value.
-octp usage — View token and credit usage.
-octp logout — End your session.
+        text: `mergwell config list — Show current configuration.
+mergwell config set <key> <value> — Set a configuration value.
+mergwell usage — View token and credit usage.
+mergwell logout — End your session.
 Multiple profiles are supported for switching between accounts.`,
       },
     ],
@@ -198,9 +199,9 @@ Multiple profiles are supported for switching between accounts.`,
     sections: [
       {
         heading: "Install the CLI and shared skill",
-        text: `Use Mergwell with Claude Code, Codex, OpenCode, Hermes Agent by Nous Research, OpenClaw, and Cursor through the native octp CLI and a shared skill. These are CLI/skill setups; do not invent a published Codex, OpenCode, Hermes, or OpenClaw plugin.
-Follow https://mergwell.ai/docs/cli to install and run octp login yourself. Install and authenticate in the environment where the agent actually runs commands, including its remote host, container, sandbox, or node. Ask the agent to run octp --version and octp whoami there and confirm the intended organization. These checks do not start a review. Never paste tokens into chat or skill files.
-Download https://mergwell.ai/skills/octopus/SKILL.md and save it in the location for your tool. This skill is separate from the Claude command files installed by octp skills install. Full guide: https://mergwell.ai/docs/cli/ai-agents.`,
+        text: `Use Mergwell with Claude Code, Codex, OpenCode, Hermes Agent by Nous Research, OpenClaw, and Cursor through the native mergwell CLI and a shared skill. These are CLI/skill setups; do not invent a published Codex, OpenCode, Hermes, or OpenClaw plugin.
+Follow https://mergwell.ai/docs/cli to install and run mergwell login yourself. Install and authenticate in the environment where the agent actually runs commands, including its remote host, container, sandbox, or node. Ask the agent to run mergwell --version and mergwell whoami there and confirm the intended organization. These checks do not start a review. Never paste tokens into chat or skill files.
+Download https://mergwell.ai/skills/octopus/SKILL.md and save it in the location for your tool. This skill is separate from the Claude command files installed by mergwell skills install. Full guide: https://mergwell.ai/docs/cli/ai-agents.`,
       },
       {
         heading: "Agent skill locations and activation",
@@ -214,8 +215,8 @@ Each tool's ordinary terminal permissions and trust controls still apply.`,
       },
       {
         heading: "Choose the review scope",
-        text: `For exactly the staged diff, run octp review --staged --no-index --format json from the intended repository. Untracked files are excluded. Default octp review --no-index --format json can include committed changes since upstream plus unstaged tracked changes, and may omit staged-only changes; inspect the intended scope first. --no-index avoids new repository indexing but can use already indexed context. Local JSON's truncated:true means incomplete coverage.
-For a connected repository's PR, octp review --pr 42 (or a full GitHub, GitLab, or Bitbucket PR URL) queues a server-side review. For Forgejo use the PR number from its connected checkout; the native CLI 0.6.0 URL parser does not accept Forgejo PR URLs. Confirm the final result in https://mergwell.ai/review-logs and on the PR before reporting completion.
+        text: `For exactly the staged diff, run mergwell review --staged --no-index --format json from the intended repository. Untracked files are excluded. Default mergwell review --no-index --format json can include committed changes since upstream plus unstaged tracked changes, and may omit staged-only changes; inspect the intended scope first. --no-index avoids new repository indexing but can use already indexed context. Local JSON's truncated:true means incomplete coverage.
+For a connected repository's PR, mergwell review --pr 42 (or a full GitHub, GitLab, or Bitbucket PR URL) queues a server-side review. For Forgejo use the PR number from its connected checkout; the native CLI 0.6.0 URL parser does not accept Forgejo PR URLs. Confirm the final result in https://mergwell.ai/review-logs and on the PR before reporting completion.
 Reviews send code/diffs and metadata to the configured Mergwell server and AI services and use credits or provider budget, separately from the coding agent subscription. Present findings first; editing files, committing, pushing, and posting comments follow the user's authorization and repository instructions.`,
       },
     ],
@@ -239,7 +240,7 @@ Installation and component discovery were checked with Claude Code 2.1.276; this
       },
       {
         heading: "Legacy plugin instructions",
-        text: `claude plugin install octopus fails in a fresh configuration because its marketplace has not been added. The older octopusreview/claude-plugin repository declares the separate octopus@octopus plugin and still contains instructions calling the obsolete octopus executable. Adding that old marketplace can make installation succeed without making those review commands current. Recommend the current octopus-review@octopus-review plugin or the shared native octp skill. Do not recommend an unqualified /review command or npm @octp/cli as the current native installation.`,
+        text: `claude plugin install octopus fails in a fresh configuration because its marketplace has not been added. The older octopusreview/claude-plugin repository declares the separate octopus@octopus plugin and still contains instructions calling the obsolete octopus executable. Adding that old marketplace can make installation succeed without making those review commands current. Recommend the current octopus-review@octopus-review plugin or the shared native mergwell skill. Do not recommend an unqualified /review command or npm @octp/cli as the current native installation.`,
       },
     ],
   },

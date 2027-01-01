@@ -64,7 +64,7 @@ claude plugin install octopus-review@octopus-review`}</CodeBlock>
         </dl>
       </Section>
       <Section id="cli-alternative" title="Prefer the CLI, or use another coding agent?">
-        <p>The <Link className={linkClass} href="/docs/cli/ai-agents">AI coding agents guide</Link> provides a CLI and skill setup for Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, and Cursor. Use that path for the native <code>octp</code> workflow or your configured self-hosted Mergwell server.</p>
+        <p>The <Link className={linkClass} href="/docs/cli/ai-agents">AI coding agents guide</Link> provides a CLI and skill setup for Claude Code, Codex, OpenCode, Hermes Agent, OpenClaw, and Cursor. Use that path for the native <code>mergwell</code> workflow or your configured self-hosted Mergwell server.</p>
         <p className="mt-3">The legacy <a className={linkClass} href="https://github.com/octopusreview/claude-plugin">claude-plugin repository</a> installs after adding its separate marketplace, but its review instructions still call the old <code>octopus</code> executable. Use the current plugin above or the CLI guide instead.</p>
       </Section>
       <details className="mb-8 border border-white/10 p-4">

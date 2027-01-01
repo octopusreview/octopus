@@ -265,19 +265,19 @@ export default function GettingStartedPage() {
         </Paragraph>
         <div className="mb-4 space-y-2">
           <CommandRow
-            command="octp chat"
+            command="mergwell chat"
             description="Start an interactive chat session about your codebase. Ask questions, explore architecture."
           />
           <CommandRow
-            command="octp review --pr 42"
+            command="mergwell review --pr 42"
             description="Trigger an AI review on any pull request by number or URL."
           />
           <CommandRow
-            command="octp repo index"
+            command="mergwell repo index"
             description="Index your repository for code search and review context."
           />
           <CommandRow
-            command="octp knowledge add docs/api.md"
+            command="mergwell knowledge add docs/api.md"
             description="Add custom documents to your org's knowledge base for richer reviews."
           />
         </div>
@@ -289,18 +289,18 @@ export default function GettingStartedPage() {
         </Paragraph>
         <div className="mb-4 space-y-2">
           <CommandRow
-            command="octp agent watch"
+            command="mergwell agent watch"
             description="Add the current repo to the agent's watch list. Detects the repo from the git remote URL."
           />
           <CommandRow
-            command="octp agent serve"
+            command="mergwell agent serve"
             description="Start the local agent. Listens for search requests from Mergwell Chat and responds with real-time code results."
           />
         </div>
         <Paragraph>
           Install with{" "}
           <Code>curl -fsSL https://mergwell.ai/install.sh | bash</Code> and run{" "}
-          <Code>octp login</Code> to get started. See the full{" "}
+          <Code>mergwell login</Code> to get started. See the full{" "}
           <DocLink href="/docs/cli">CLI reference</DocLink> for all commands.
         </Paragraph>
       </Section>

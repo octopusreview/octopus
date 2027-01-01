@@ -79,7 +79,7 @@ export default async function AiAgentsPage() {
               Open your project in the agent and ask it to run these commands in
               its own terminal. Confirm the expected Mergwell account before continuing.
             </p>
-            <CodeBlock title="Check the CLI and account">{`octp --version\noctp whoami`}</CodeBlock>
+            <CodeBlock title="Check the CLI and account">{`mergwell --version\nmergwell whoami`}</CodeBlock>
             <p className="text-sm leading-relaxed text-[#a0a0a0]">
               These checks do not start a review. Your agent needs permission to
               execute shell commands and reach your Mergwell instance.
@@ -93,7 +93,7 @@ export default async function AiAgentsPage() {
                   <Link href="/skills/octopus/SKILL.md" download="SKILL.md" className={linkStyle}>Download SKILL.md</Link> or
                   copy it below. Save it at the location shown for your tool, keeping
                   the filename <Mono>SKILL.md</Mono>. The skill gives your agent
-                  instructions; the installed <Mono>octp</Mono> CLI performs the work.
+                  instructions; the installed <Mono>mergwell</Mono> CLI performs the work.
                 </p>
                 <details className="mt-4 rounded-lg border border-white/10">
                   <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-white">View and copy the skill</summary>
@@ -148,7 +148,7 @@ export default async function AiAgentsPage() {
           <AgentCard id="openclaw" title="OpenClaw" docs="https://docs.openclaw.ai/tools/skills">
             <p>Save the file as <Mono>.agents/skills/octopus/SKILL.md</Mono> inside the configured agent workspace. The native alternative is <Mono>skills/octopus/SKILL.md</Mono>.</p>
             <p>Check discovery with <Mono>openclaw skills info octopus</Mono>, then start a new session and invoke <Mono>/octopus</Mono>.</p>
-            <p>The <Mono>octp</Mono> binary and login must be available on the host, node, or sandbox where OpenClaw executes commands.</p>
+            <p>The <Mono>mergwell</Mono> binary and login must be available on the host, node, or sandbox where OpenClaw executes commands.</p>
           </AgentCard>
           <AgentCard id="cursor" title="Cursor" docs="https://cursor.com/docs/skills">
             <p>Save the file as <Mono>.agents/skills/octopus/SKILL.md</Mono>, then open the project in Cursor.</p>
@@ -164,7 +164,7 @@ export default async function AiAgentsPage() {
           In your repository, stage the changes you want reviewed. Ask your agent
           to use the Mergwell skill to review that staged diff, or run:
         </p>
-        <CodeBlock title="Review staged changes">octp review --staged --no-index --format json</CodeBlock>
+        <CodeBlock title="Review staged changes">mergwell review --staged --no-index --format json</CodeBlock>
         <p className="mb-5 text-sm leading-relaxed text-[#a0a0a0]">
           <Mono>--staged</Mono> selects the staged diff. <Mono>--no-index</Mono> prevents
           starting a new index; existing indexed context may still be used.{" "}
@@ -172,25 +172,25 @@ export default async function AiAgentsPage() {
           before suggesting fixes.
         </p>
         <h3 className="mb-2 font-semibold text-white">Review an existing pull request</h3>
-        <CodeBlock title="Request a PR review">octp review --pr 42</CodeBlock>
+        <CodeBlock title="Request a PR review">mergwell review --pr 42</CodeBlock>
         <p className="text-sm leading-relaxed text-[#a0a0a0]">
           Run this from the matching repository and replace <Mono>42</Mono> with
-          your PR number. Use the number for Forgejo too; native CLI 0.6.0 does
+          your PR number. Use the number for Forgejo too; native CLI 0.7.0 does
           not accept Forgejo PR URLs. It queues a review and posts the result to the PR when
           finished. A queued response is not a completed review. Follow progress
           in <Link href="/review-logs" className={linkStyle}>Review Logs</Link>.
         </p>
       </section>
 
-      <p className="mb-6 text-xs leading-relaxed text-[#888]">CLI commands checked against native octp 0.6.0. Agent setup paths follow each tool&apos;s linked documentation; confirm skill discovery and the connection in your own session before reviewing code.</p>
+      <p className="mb-6 text-xs leading-relaxed text-[#888]">CLI commands checked against native mergwell 0.7.0. Agent setup paths follow each tool&apos;s linked documentation; confirm skill discovery and the connection in your own session before reviewing code.</p>
 
       <details className="mb-10 rounded-xl border border-white/10">
         <summary className="cursor-pointer px-5 py-4 font-semibold text-white">The skill or CLI is not showing up</summary>
         <ul className="list-disc space-y-3 px-9 pb-5 text-sm leading-relaxed text-[#a0a0a0]">
           <li>Check the file&apos;s location, uppercase filename, and <Mono>name: octopus</Mono> frontmatter. Start a new agent session after saving it.</li>
-          <li>Ask the agent to run <Mono>octp --version</Mono> in its terminal. If the command is missing, install it on that host or in that sandbox and make it available on <Mono>PATH</Mono>.</li>
-          <li>If <Mono>octp whoami</Mono> fails, complete <Mono>octp login</Mono> in the same execution environment.</li>
-          <li>If a command differs from this guide, inspect <Mono>octp --help</Mono> and update using the <Link href="/docs/cli" className={linkStyle}>CLI guide</Link>. Agent skill discovery also depends on your tool&apos;s version and permissions.</li>
+          <li>Ask the agent to run <Mono>mergwell --version</Mono> in its terminal. If the command is missing, install it on that host or in that sandbox and make it available on <Mono>PATH</Mono>.</li>
+          <li>If <Mono>mergwell whoami</Mono> fails, complete <Mono>mergwell login</Mono> in the same execution environment.</li>
+          <li>If a command differs from this guide, inspect <Mono>mergwell --help</Mono> and update using the <Link href="/docs/cli" className={linkStyle}>CLI guide</Link>. Agent skill discovery also depends on your tool&apos;s version and permissions.</li>
         </ul>
       </details>
     </article>

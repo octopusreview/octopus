@@ -7,7 +7,7 @@ import { OfflineLocalAgentError } from "../provider-failure";
 
 /**
  * Local-agent bridge provider. Dispatches the LLM call to a developer's
- * laptop (running `octp agent serve`) instead of calling a provider API
+ * laptop (running `mergwell agent serve`) instead of calling a provider API
  * directly. Lets cloud Mergwell route reviews through a local Ollama, a
  * subscription-mode Claude Code CLI, or anything else the agent can run.
  *
@@ -17,7 +17,7 @@ import { OfflineLocalAgentError } from "../provider-failure";
  *
  * Cloud caveat: at least one online agent must be registered for the
  * organisation. If no agent is online, this provider times out and
- * surfaces "no agent available" so the user knows to start `octp agent
+ * surfaces "no agent available" so the user knows to start `mergwell agent
  * serve`.
  */
 

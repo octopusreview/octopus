@@ -42,7 +42,7 @@ function AuthorizeContent() {
       .then(async (res) => {
         if (!res.ok) {
           const body = await res.json().catch(() => ({})) as { error?: string };
-          throw new Error(body.error ?? "Could not load CLI approval. Run octp login again.");
+          throw new Error(body.error ?? "Could not load CLI approval. Run mergwell login again.");
         }
         return res.json() as Promise<{ organizations: Organization[]; scope?: string; user?: { email: string } }>;
       })
@@ -97,7 +97,7 @@ function AuthorizeContent() {
           <CardHeader>
             <CardTitle>Invalid Request</CardTitle>
             <CardDescription>
-              Missing device code. Please run <code>octp login</code> from your terminal.
+              Missing device code. Please run <code>mergwell login</code> from your terminal.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -143,7 +143,7 @@ function AuthorizeContent() {
           ) : userScope ? (
             <div className="space-y-3 text-sm">
               <p className="break-words font-medium">{userEmail}</p>
-              <p className="text-muted-foreground">Allow this CLI session to access the organisations you belong to. Your current permissions apply, and you can revoke the session with <code>octp logout</code>.</p>
+              <p className="text-muted-foreground">Allow this CLI session to access the organisations you belong to. Your current permissions apply, and you can revoke the session with <code>mergwell logout</code>.</p>
             </div>
           ) : orgs.length === 0 ? (error ? null : (
             <p className="text-muted-foreground text-center text-sm">

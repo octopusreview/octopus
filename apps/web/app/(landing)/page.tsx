@@ -175,7 +175,7 @@ export default async function LandingPage() {
       </section>
 
       <section className="relative z-10 mx-auto max-w-3xl px-6 pb-12" aria-label="Example AI setup session">
-        <p className="mb-4 text-center text-sm text-[#a0a0a0]">An example of your AI handling setup through octp</p>
+        <p className="mb-4 text-center text-sm text-[#a0a0a0]">An example of your AI handling setup through mergwell</p>
         <LandingTerminalHero />
       </section>
 
@@ -204,7 +204,7 @@ export default async function LandingPage() {
                 step="01"
                 icon={<IconPlugConnected className="size-5" />}
                 title="Share the prompt"
-                description="Your AI reads the GitHub remote in your current project and installs octp. No need to paste your code into the prompt."
+                description="Your AI reads the GitHub remote in your current project and installs mergwell. No need to paste your code into the prompt."
               >
               </StepCard>
               <StepCard

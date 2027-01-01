@@ -7,7 +7,7 @@ import { prisma } from "@octopus/db";
  *
  * Resolves a git remote URL (eg. `git@github.com:octopusreview/octopus.git`
  * or `https://github.com/octopusreview/octopus`) to the matching
- * Repository row for the authenticated org. Used by `octp review` so the
+ * Repository row for the authenticated org. Used by `mergwell review` so the
  * CLI can find the right `repoId` without making the user pick from a
  * picker.
  *

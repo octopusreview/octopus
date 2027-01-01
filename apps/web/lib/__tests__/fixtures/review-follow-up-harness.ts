@@ -565,7 +565,7 @@ if (localClassification) {
     localFailure = { provider: "openai", message: "synthetic-secret", throwValue: true };
     await assert.rejects(run, (error: Error) => error.message === "Review generation failed");
     localFailure = { provider: "local", message: "" };
-    await assert.rejects(run, (error: Error) => !(error instanceof ReviewConfigError) && error.message === "No local agent is online for this organisation. Run `octp agent serve` on a machine with the API token.");
+    await assert.rejects(run, (error: Error) => !(error instanceof ReviewConfigError) && error.message === "No local agent is online for this organisation. Run `mergwell agent serve` on a machine with the API token.");
     localFailure = { provider: "openai", message: "synthetic-secret" };
     await assert.rejects(run, (error: Error) => !(error instanceof ReviewConfigError) && !error.message.includes("synthetic-secret"));
     localFailure = null;

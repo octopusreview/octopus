@@ -34,7 +34,7 @@ describe("AI agent guide skill availability", () => {
         expect(html.includes('href="/skills/octopus/SKILL.md"')).toBe(available);
         expect(html.includes("View and copy the skill")).toBe(available);
         expect(html.includes("The skill file is temporarily unavailable")).toBe(!available);
-        expect(html).toContain("octp review --staged --no-index --format json");
+        expect(html).toContain("mergwell review --staged --no-index --format json");
         if (available) expect(html).toContain("# Fixture skill");
       } finally {
         rmSync(directory, { recursive: true, force: true });

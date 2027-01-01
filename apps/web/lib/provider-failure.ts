@@ -2,7 +2,7 @@ import type { AiProvider } from "./providers";
 import { EmbeddingDimensionError, MissingEmbeddingKeyError, OllamaEmbeddingResponseError, OllamaEmbeddingUrlError } from "./embedding-error";
 
 export type KeyOwner = "platform" | "organization" | "unknown";
-const OFFLINE_LOCAL_AGENT_MESSAGE = "No local agent is online for this organisation. Run `octp agent serve` on a machine with the API token.";
+const OFFLINE_LOCAL_AGENT_MESSAGE = "No local agent is online for this organisation. Run `mergwell agent serve` on a machine with the API token.";
 
 export class OfflineLocalAgentError extends Error {
   constructor() { super(OFFLINE_LOCAL_AGENT_MESSAGE); }

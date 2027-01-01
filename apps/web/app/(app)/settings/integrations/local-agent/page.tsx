@@ -12,7 +12,7 @@ import { LocalAgentTable } from "./local-agent-table";
  * machine info, and a revoke action. Also shows the install one-liner so
  * a new agent can be spun up without leaving the page.
  *
- * The agent itself ships in `apps/cli/` (`octp agent serve`) — see PR #91.
+ * The agent itself ships in `apps/cli/` (`mergwell agent serve`) — see PR #91.
  * Background on what a local agent does: PR #90 + the bridge dispatch in
  * the `local` provider.
  */
@@ -90,9 +90,9 @@ export default async function LocalAgentSettingsPage() {
       <section className="mb-8 rounded border border-[#222] p-4">
         <h2 className="mb-2 text-sm font-semibold text-white">How it works</h2>
         <ol className="list-decimal space-y-1 pl-5 text-sm text-[#888]">
-          <li>Install <code>octp</code> via the curl/irm one-liner (<a href="/docs/cli" className="text-cyan-400 underline">docs</a>).</li>
+          <li>Install <code>mergwell</code> via the curl/irm one-liner (<a href="/docs/cli" className="text-cyan-400 underline">docs</a>).</li>
           <li>Create an API token at <a href="/settings/api-tokens" className="text-cyan-400 underline">Settings → Auth Tokens</a> ({tokenCount} active).</li>
-          <li>Start the agent: <code className="rounded bg-[#0a0a0a] px-1.5 py-0.5">octp agent serve</code></li>
+          <li>Start the agent: <code className="rounded bg-[#0a0a0a] px-1.5 py-0.5">mergwell agent serve</code></li>
           <li>Set a repo&apos;s review model to <code>local:&lt;model-id&gt;</code> at <a href="/settings/models" className="text-cyan-400 underline">Models</a>.</li>
           <li>Open a PR — Mergwell routes the review through your machine.</li>
         </ol>

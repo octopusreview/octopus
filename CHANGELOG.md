@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.41] - 2027-01-01
+
+### Changed
+
+- The website, docs, in-app instructions, `llms.txt` and the agent skill now show the CLI command as `mergwell` (for example `mergwell login`, `mergwell review --pr 42`). The earlier name, `octp`, keeps working until 30 June 2027.
+
 ## [1.4.40] - 2027-01-01
 
 ### Changed

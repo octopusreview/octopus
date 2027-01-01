@@ -60,3 +60,22 @@ jobs:
           $out = & pwsh -NoProfile -File apps/cli/install/install.ps1
           $out | Write-Host
           if (-not ($out -match "^Latest release: octp-v")) { throw "install.ps1 did not resolve an octp-v* release" }
+      # Full installs: the command must work under its name and both aliases.
+      - name: install.sh installs mergwell with its aliases
+        env:
+          OCTOPUS_INSTALL_RESOLVE_ONLY: "0"
+          OCTOPUS_INSTALL_DIR: /tmp/mergwell-sh
+        run: |
+          bash apps/cli/install/install.sh
+          for name in mergwell mgw octp; do /tmp/mergwell-sh/$name --version; done
+      # The Windows binary cannot run here, so compare the three files instead.
+      - name: install.ps1 installs mergwell with its aliases
+        shell: pwsh
+        env:
+          OCTOPUS_INSTALL_RESOLVE_ONLY: "0"
+          OCTOPUS_INSTALL_DIR: /tmp/mergwell-ps
+        run: |
+          & pwsh -NoProfile -File apps/cli/install/install.ps1
+          if ($LASTEXITCODE -ne 0) { throw "install.ps1 failed" }
+          $hashes = "mergwell.exe", "mgw.exe", "octp.exe" | ForEach-Object { (Get-FileHash "/tmp/mergwell-ps/$_").Hash }
+          if (@($hashes | Select-Object -Unique).Count -ne 1) { throw "an alias differs from mergwell.exe" }

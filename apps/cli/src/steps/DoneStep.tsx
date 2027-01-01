@@ -5,6 +5,7 @@ import { loadCredentials } from "../lib/credentials.js";
 import { loadByok } from "../lib/byok.js";
 import { isCloudBaseUrl } from "../lib/hosting.js";
 import { displayNameFor } from "../lib/providers.js";
+import { homeLabel } from "../lib/paths.js";
 
 export type DoneStepProps = {
   answers: Partial<OctopusConfig>;
@@ -75,7 +76,7 @@ export function DoneStep({ answers }: DoneStepProps) {
         <Text color="red" bold>Could not save preferences:</Text>
         <Text color="red">{error}</Text>
         <Text> </Text>
-        <Text dimColor>Check that ~/.octopus is writable, then re-run the wizard.</Text>
+        <Text dimColor>Check that {homeLabel()} is writable, then re-run the wizard.</Text>
       </Box>
     );
   }
@@ -88,7 +89,7 @@ export function DoneStep({ answers }: DoneStepProps) {
       <Text>
         {"  Server:   "}
         {summary.baseUrl ? (
-          <Text color="cyan">{isCloudBaseUrl(summary.baseUrl) ? "Cloud (octopus-review.ai)" : summary.baseUrl}</Text>
+          <Text color="cyan">{isCloudBaseUrl(summary.baseUrl) ? "Cloud (mergwell.ai)" : summary.baseUrl}</Text>
         ) : (
           <Text dimColor>not signed in</Text>
         )}
@@ -109,9 +110,9 @@ export function DoneStep({ answers }: DoneStepProps) {
       ) : null}
       <Text> </Text>
       <Text bold>Next steps</Text>
-      <Text>  • Run <Text color="cyan">octp review</Text> in any git repo to review your local changes before committing.</Text>
-      <Text>  • Connect a repo at <Text color="cyan">{`${summary.baseUrl ?? "https://octopus-review.ai"}/settings/integrations`}</Text> for reviews on every PR, and for richer context-aware <Text color="cyan">octp review</Text> output.</Text>
-      <Text>  • Re-run this wizard any time with <Text color="cyan">octp onboard --reset</Text>.</Text>
+      <Text>  • Run <Text color="cyan">mergwell review</Text> in any git repo to review your local changes before committing.</Text>
+      <Text>  • Connect a repo at <Text color="cyan">{`${summary.baseUrl ?? "https://mergwell.ai"}/settings/integrations`}</Text> for reviews on every PR, and for richer context-aware <Text color="cyan">mergwell review</Text> output.</Text>
+      <Text>  • Re-run this wizard any time with <Text color="cyan">mergwell onboard --reset</Text>.</Text>
     </Box>
   );
 }

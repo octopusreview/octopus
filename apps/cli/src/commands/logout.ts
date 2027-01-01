@@ -3,10 +3,10 @@ import { loadCredentials, clearCredentials } from "../lib/credentials.js";
 import { hasFlag } from "../lib/args.js";
 import { success, error, info, sanitizeTerminal } from "../lib/output.js";
 
-/** `octp logout` — remove saved credentials (~/.octopus/credentials). */
+/** `mergwell logout` — remove saved credentials (~/.mergwell/credentials). */
 export async function logoutCommand(argv: string[]): Promise<number> {
   if (hasFlag(argv, "--help", "-h")) {
-    console.log("octp logout — remove saved credentials (~/.octopus/credentials)");
+    console.log("mergwell logout — remove saved credentials (~/.mergwell/credentials)");
     return 0;
   }
   const creds = await loadCredentials();

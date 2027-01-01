@@ -19,19 +19,21 @@
 #   1. Detects your OS + CPU architecture
 #   2. Fetches the latest `octp-v*` release from GitHub
 #   3. Downloads the matching native binary
-#   4. Installs it to ~/.octopus/bin/mergwell (or $OCTOPUS_INSTALL_DIR), with
+#   4. Installs it to ~/.mergwell/bin/mergwell (or $MERGWELL_INSTALL_DIR), with
 #      `mgw` as a short alias and `octp`, the previous command name, as an
 #      alias until 30 June 2027
-#   5. Prints a one-line instruction to add ~/.octopus/bin to your PATH (if not already there)
+#   5. Prints a one-line instruction to add ~/.mergwell/bin to your PATH (if not already there)
+#
+# A machine that already has ~/.octopus from before the rename keeps using it.
 #
 # After install, run `mergwell` to launch the first-run onboarding wizard.
 #
-# Environment variables:
-#   OCTOPUS_INSTALL_DIR  Override install directory (default: $HOME/.octopus/bin)
-#   OCTOPUS_INSTALL_REPO Override the GitHub repo (default: octopusreview/octopus)
-#   OCTOPUS_INSTALL_TAG  Install a specific tag instead of latest (e.g. octp-v0.2.0)
-#   OCTOPUS_INSTALL_API  Override the GitHub API base URL (default: https://api.github.com)
-#   OCTOPUS_INSTALL_RESOLVE_ONLY=1  Print the resolved tag and exit without downloading
+# Environment variables (the earlier OCTOPUS_INSTALL_* names are still read):
+#   MERGWELL_INSTALL_DIR  Override install directory (default: $HOME/.mergwell/bin)
+#   MERGWELL_INSTALL_REPO Override the GitHub repo (default: octopusreview/octopus)
+#   MERGWELL_INSTALL_TAG  Install a specific tag instead of latest (e.g. octp-v0.2.0)
+#   MERGWELL_INSTALL_API  Override the GitHub API base URL (default: https://api.github.com)
+#   MERGWELL_INSTALL_RESOLVE_ONLY=1  Print the resolved tag and exit without downloading
 #   GITHUB_TOKEN         Optional; authenticates the release lookup (higher API rate limit)
 #
 # Exit codes:
@@ -40,15 +42,25 @@
 
 set -euo pipefail
 
-REPO="${OCTOPUS_INSTALL_REPO:-octopusreview/octopus}"
-INSTALL_DIR="${OCTOPUS_INSTALL_DIR:-$HOME/.octopus/bin}"
+REPO="${MERGWELL_INSTALL_REPO:-${OCTOPUS_INSTALL_REPO:-octopusreview/octopus}}"
+# A machine with ~/.octopus from before the rename keeps it: the CLI reads its
+# settings there, and its bin folder is already on PATH.
+if [ -d "$HOME/.octopus" ] && [ ! -d "$HOME/.mergwell" ]; then
+  default_dir="$HOME/.octopus/bin"
+else
+  default_dir="$HOME/.mergwell/bin"
+fi
+INSTALL_DIR="${MERGWELL_INSTALL_DIR:-${OCTOPUS_INSTALL_DIR:-$default_dir}}"
+PINNED_TAG="${MERGWELL_INSTALL_TAG:-${OCTOPUS_INSTALL_TAG:-}}"
+RESOLVE_ONLY="${MERGWELL_INSTALL_RESOLVE_ONLY:-${OCTOPUS_INSTALL_RESOLVE_ONLY:-0}}"
+SKIP_VERIFY="${MERGWELL_INSTALL_SKIP_VERIFY:-${OCTOPUS_INSTALL_SKIP_VERIFY:-0}}"
 BINARY_NAME="mergwell"
 # Same binary under these names. `octp` is the previous command name: drop it
 # after 30 June 2027.
 ALIASES="mgw octp"
 # Release tags and assets keep the `octp` prefix.
 ASSET_PREFIX="octp"
-API_BASE="${OCTOPUS_INSTALL_API:-https://api.github.com}"
+API_BASE="${MERGWELL_INSTALL_API:-${OCTOPUS_INSTALL_API:-https://api.github.com}}"
 # Releases are listed newest-first, 100 per page; MAX_PAGES bounds the walk.
 # 10 x 100 is also GitHub's listing cap (page 11 returns HTTP 422), so don't
 # raise it — an octp release older than 1000 platform releases needs a re-cut.
@@ -87,8 +99,8 @@ asset="${ASSET_PREFIX}-${os}-${arch}"
 
 # ── Step 2: resolve the release tag ──────────────────────────────────────────
 
-if [ -n "${OCTOPUS_INSTALL_TAG:-}" ]; then
-  tag="$OCTOPUS_INSTALL_TAG"
+if [ -n "$PINNED_TAG" ]; then
+  tag="$PINNED_TAG"
   echo "Installing pinned version: $tag"
 else
   echo "Looking up latest octp release on $REPO ..."
@@ -107,7 +119,7 @@ else
   # which both GNU and BSD sed interpret as a newline. The `[[:space:]]`
   # POSIX class is used everywhere else for the same portability reason
   # (GNU `\s` would silently match "s" on busybox grep / BSD sed).
-  # Users testing prerelease tags can still override via OCTOPUS_INSTALL_TAG.
+  # Users testing prerelease tags can still override via MERGWELL_INSTALL_TAG.
   #
   # Platform releases (v1.0.x) are cut far more often than octp releases, so
   # the newest octp-v* tag is usually NOT on the first page. Walk the pages
@@ -148,14 +160,14 @@ else
   done
   if [ -z "$tag" ]; then
     echo "Error: could not find any non-prerelease octp-v* on $REPO." >&2
-    echo "If you are testing a prerelease, pin a tag with OCTOPUS_INSTALL_TAG=octp-v0.X.Y" >&2
+    echo "If you are testing a prerelease, pin a tag with MERGWELL_INSTALL_TAG=octp-v0.X.Y" >&2
     exit 1
   fi
   echo "Latest release: $tag"
 fi
 
-if [ "${OCTOPUS_INSTALL_RESOLVE_ONLY:-0}" = "1" ]; then
-  echo "Resolved $tag (OCTOPUS_INSTALL_RESOLVE_ONLY=1: nothing downloaded)."
+if [ "$RESOLVE_ONLY" = "1" ]; then
+  echo "Resolved $tag (MERGWELL_INSTALL_RESOLVE_ONLY=1: nothing downloaded)."
   exit 0
 fi
 
@@ -183,18 +195,18 @@ fi
 #     download but the asset chain is still worth re-checking).
 #   - Truncated downloads (curl exit code is the only signal otherwise).
 # If sums file is missing on a release (older builds), we abort with a clear
-# message — passing OCTOPUS_INSTALL_SKIP_VERIFY=1 documents the trade-off
+# message — passing MERGWELL_INSTALL_SKIP_VERIFY=1 documents the trade-off
 # explicitly when the user knowingly accepts the risk (e.g. CI pinning a tag
 # pre-dating the sums-generation workflow).
 
-if [ "${OCTOPUS_INSTALL_SKIP_VERIFY:-0}" = "1" ]; then
-  echo "SKIPPING SHA256 verification (OCTOPUS_INSTALL_SKIP_VERIFY=1)."
+if [ "$SKIP_VERIFY" = "1" ]; then
+  echo "SKIPPING SHA256 verification (MERGWELL_INSTALL_SKIP_VERIFY=1)."
 else
   if curl -fsSL -o "$sums_file" "$sums_url"; then
     expected=$(grep -F "  $asset" "$sums_file" | awk '{print $1}' | tr '[:upper:]' '[:lower:]')
     if [ -z "$expected" ]; then
       echo "Error: no SHA256SUMS.txt entry for $asset on $tag." >&2
-      echo "Run with OCTOPUS_INSTALL_SKIP_VERIFY=1 to bypass (NOT recommended)." >&2
+      echo "Run with MERGWELL_INSTALL_SKIP_VERIFY=1 to bypass (NOT recommended)." >&2
       exit 1
     fi
     if command -v sha256sum >/dev/null 2>&1; then
@@ -203,7 +215,7 @@ else
       actual=$(shasum -a 256 "$tmp_file" | awk '{print $1}' | tr '[:upper:]' '[:lower:]')
     else
       echo "Error: neither sha256sum nor shasum found; cannot verify the download." >&2
-      echo "Run with OCTOPUS_INSTALL_SKIP_VERIFY=1 to bypass (NOT recommended)." >&2
+      echo "Run with MERGWELL_INSTALL_SKIP_VERIFY=1 to bypass (NOT recommended)." >&2
       exit 1
     fi
     if [ "$expected" != "$actual" ]; then
@@ -217,7 +229,7 @@ else
   else
     echo "Error: could not download SHA256SUMS.txt from $tag." >&2
     echo "Older releases pre-date the sums workflow — re-run with" >&2
-    echo "OCTOPUS_INSTALL_SKIP_VERIFY=1 if you accept that risk." >&2
+    echo "MERGWELL_INSTALL_SKIP_VERIFY=1 if you accept that risk." >&2
     exit 1
   fi
 fi

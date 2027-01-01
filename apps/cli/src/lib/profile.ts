@@ -11,8 +11,8 @@ import type { Credentials } from "./credentials.js";
 
 /**
  * Multi-profile ("account") support. Each profile is a directory under
- * ~/.octopus/profiles/<name>/ holding that profile's `credentials` + `byok.json`
- * (per-profile secrets). A small, secret-free index (~/.octopus/profiles.json)
+ * ~/.mergwell/profiles/<name>/ holding that profile's `credentials` + `byok.json`
+ * (per-profile secrets). A small, secret-free index (~/.mergwell/profiles.json)
  * records the known profiles and which one is active.
  *
  * Path resolution (which profile dir credentials/byok live in) is in paths.ts
@@ -99,7 +99,7 @@ async function saveProfilesIndex(index: ProfilesIndex): Promise<void> {
 /**
  * One-time migration from the legacy single-context layout to per-profile dirs.
  * Idempotent: returns immediately once profiles.json exists. Otherwise moves
- * any existing ~/.octopus/credentials + byok.json into profiles/default/ via
+ * any existing ~/.mergwell/credentials + byok.json into profiles/default/ via
  * `rename` (atomic on the same filesystem, preserves the exact 0600 bytes) so
  * the user is NOT logged out, then writes the index with active="default".
  *

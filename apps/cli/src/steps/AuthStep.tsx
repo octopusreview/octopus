@@ -6,6 +6,7 @@ import { getJson, normalizeBaseUrl, postJson } from "../lib/api.js";
 import { openBrowser } from "../lib/auth.js";
 import { saveCredentials, type Credentials } from "../lib/credentials.js";
 import { HOSTED_BASE_URL, buildHostingPatch } from "../lib/hosting.js";
+import { homeLabel } from "../lib/paths.js";
 
 const POLL_INTERVAL_MS = 2000;
 
@@ -201,7 +202,7 @@ export function AuthStep({ onNext }: AuthStepProps) {
         <Text> </Text>
         <SelectInput
           items={[
-            { label: "Cloud (Mergwell hosted) - octopus-review.ai", value: "hosted" },
+            { label: "Cloud (Mergwell hosted) - mergwell.ai", value: "hosted" },
             { label: "Self-hosted - I run my own instance", value: "self-hosted" },
             { label: "Skip - I'll sign in later", value: "skip" },
           ]}
@@ -286,7 +287,7 @@ export function AuthStep({ onNext }: AuthStepProps) {
     return (
       <Box flexDirection="column">
         <Text color="green" bold>Signed in.</Text>
-        <Text>Credentials saved to ~/.octopus/credentials.</Text>
+        <Text>Credentials saved to {homeLabel()}/credentials.</Text>
       </Box>
     );
   }

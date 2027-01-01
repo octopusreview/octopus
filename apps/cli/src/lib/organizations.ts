@@ -38,7 +38,7 @@ export async function resolveOrganization(creds: Credentials, explicit?: string,
   { ok: false; state: "organization_required" | "authentication_required" | "failed"; message: string; organizations?: OrganizationChoice[] }
 > {
   if (creds.kind !== "user") {
-    if (explicit && explicit !== creds.orgId && explicit !== creds.orgSlug) return { ok: false, state: "authentication_required", message: "This saved token is bound to another organisation. Run octp login once to enable --org switching." };
+    if (explicit && explicit !== creds.orgId && explicit !== creds.orgSlug) return { ok: false, state: "authentication_required", message: "This saved token is bound to another organisation. Run mergwell login once to enable --org switching." };
     return { ok: true, credentials: creds, userSession: false };
   }
   const response = await listOrganizations(creds, repo);

@@ -6,12 +6,12 @@ import { positionals, flagValue, hasFlag } from "../lib/args.js";
 import { error, success, info, table, c, sanitizeTerminal } from "../lib/output.js";
 import type { KnowledgeDocument } from "../lib/types.js";
 
-const USAGE = `octp knowledge — manage knowledge base documents
+const USAGE = `mergwell knowledge — manage knowledge base documents
 
 Usage:
-  octp knowledge list                      List knowledge base documents
-  octp knowledge add <file> [--title <t>]  Add a file (title defaults to filename)
-  octp knowledge remove <id>               Remove a knowledge document`;
+  mergwell knowledge list                      List knowledge base documents
+  mergwell knowledge add <file> [--title <t>]  Add a file (title defaults to filename)
+  mergwell knowledge remove <id>               Remove a knowledge document`;
 
 // Sent as a JSON string in the request body, so cap the content size to keep
 // the payload sane and give a clear error instead of a vague server reject.
@@ -25,7 +25,7 @@ export async function knowledgeCommand(argv: string[]): Promise<number> {
 
   const creds = await loadCredentials();
   if (!creds) {
-    error("Not signed in. Run `octp login`.");
+    error("Not signed in. Run `mergwell login`.");
     return 2;
   }
 
@@ -53,7 +53,7 @@ async function listKnowledge(baseUrl: string, token: string): Promise<number> {
   });
   if (!res.ok) {
     if (res.status === 401) {
-      error("Session expired or token revoked. Run `octp login` again.");
+      error("Session expired or token revoked. Run `mergwell login` again.");
       return 1;
     }
     error(`Could not list documents (HTTP ${res.status}: ${res.error})`);
@@ -62,7 +62,7 @@ async function listKnowledge(baseUrl: string, token: string): Promise<number> {
 
   const { documents } = res.data;
   if (documents.length === 0) {
-    info("No knowledge documents found. Use `octp knowledge add <file>` to add one.");
+    info("No knowledge documents found. Use `mergwell knowledge add <file>` to add one.");
     return 0;
   }
 
@@ -117,7 +117,7 @@ async function addKnowledge(
   );
   if (!res.ok) {
     if (res.status === 401) {
-      error("Session expired or token revoked. Run `octp login` again.");
+      error("Session expired or token revoked. Run `mergwell login` again.");
       return 1;
     }
     error(`Could not add document (HTTP ${res.status}: ${res.error})`);
@@ -142,7 +142,7 @@ async function removeKnowledge(
   const res = await del<unknown>(`${baseUrl}/api/cli/knowledge/${encodeURIComponent(id)}`, token);
   if (!res.ok) {
     if (res.status === 401) {
-      error("Session expired or token revoked. Run `octp login` again.");
+      error("Session expired or token revoked. Run `mergwell login` again.");
       return 1;
     }
     error(`Could not remove document (HTTP ${res.status}: ${res.error})`);

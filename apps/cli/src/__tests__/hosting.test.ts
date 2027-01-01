@@ -6,6 +6,7 @@ describe("hosting", () => {
     expect(isCloudBaseUrl(HOSTED_BASE_URL)).toBe(true);
     expect(isCloudBaseUrl(`${HOSTED_BASE_URL}/`)).toBe(true);
     expect(isCloudBaseUrl(undefined)).toBe(true);
+    expect(isCloudBaseUrl("https://octopus-review.ai")).toBe(true); // Cloud's previous address
     expect(isCloudBaseUrl("https://octopus.internal.acme.com")).toBe(false);
   });
 

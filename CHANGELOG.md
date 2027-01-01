@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.39] - 2027-01-01
+
+### Changed
+
+- CLI 0.7.0: help and messages now say `mergwell`, and the CLI talks to `mergwell.ai`. New installs keep settings in `~/.mergwell`, and the variables are named `MERGWELL_*` (for example `MERGWELL_HOME`, `MERGWELL_INSTALL_DIR`). Nothing changes on a machine that already has `~/.octopus`: the folder stays in use, and the earlier `OCTOPUS_*` names are still read.
+
 ## [1.4.38] - 2027-01-01
 
 ### Changed

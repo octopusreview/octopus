@@ -2,16 +2,16 @@ import { loadConfig, isOnboarded, DEFAULT_OLLAMA_BASE_URL } from "../lib/config.
 import { loadCredentials } from "../lib/credentials.js";
 import { loadByok } from "../lib/byok.js";
 import { getJson } from "../lib/api.js";
-import { getOctopusHome } from "../lib/paths.js";
+import { getOctopusHome, homeLabel } from "../lib/paths.js";
 import { loadProfilesIndex } from "../lib/profile.js";
 import { sanitizeTerminal } from "../lib/output.js";
 
 /**
- * `octp doctor` — environment + auth health check. Prints one line per
+ * `mergwell doctor` — environment + auth health check. Prints one line per
  * check: ✓ ok, ⚠ degraded, ✗ broken, · skipped (not configured).
  *
  * Designed for two audiences:
- *   - Developers troubleshooting their CLI install ("why doesn't `octp`
+ *   - Developers troubleshooting their CLI install ("why doesn't `mergwell`
  *     work" — doctor names the broken link)
  *   - Bug reports ("paste the doctor output" lets us see config without
  *     leaking the actual credential values)
@@ -28,7 +28,7 @@ export async function doctorCommand(_argv: string[]): Promise<number> {
     if (status === "error") hadError = true;
   };
 
-  console.log("octp doctor");
+  console.log("mergwell doctor");
   console.log("─".repeat(40));
 
   // ── Config ─────────────────────────────────────────────────────────────────
@@ -36,11 +36,11 @@ export async function doctorCommand(_argv: string[]): Promise<number> {
   const config = await loadConfig();
   line("ok", `${getOctopusHome()}/config.json`, isOnboarded(config) ? "onboarded" : "not yet onboarded");
   if (config.provider) line("ok", "provider", config.provider);
-  else line("warn", "provider", "not chosen — run `octp onboard`");
+  else line("warn", "provider", "not chosen — run `mergwell onboard`");
   if (config.model) line("ok", "model", config.model);
   else line("warn", "model", "not chosen");
   if (config.selfHostedBaseUrl) line("ok", "self-hosted base URL", config.selfHostedBaseUrl);
-  else line("skip", "self-hosted base URL", "using Cloud (Mergwell hosted, octopus-review.ai)");
+  else line("skip", "self-hosted base URL", "using Cloud (Mergwell hosted, mergwell.ai)");
 
   // ── Credentials ────────────────────────────────────────────────────────────
   console.log("\nAuth:");
@@ -53,11 +53,11 @@ export async function doctorCommand(_argv: string[]): Promise<number> {
       `${sanitizeTerminal(profilesIndex.active)} (${profileCount} account${profileCount === 1 ? "" : "s"} total)`,
     );
   } else {
-    line("warn", "active account", "none — run `octp login`");
+    line("warn", "active account", "none — run `mergwell login`");
   }
   const creds = await loadCredentials();
   if (!creds) {
-    line("warn", "credentials", "no ~/.octopus/credentials — run `octp` to sign in");
+    line("warn", "credentials", `no ${homeLabel()}/credentials — run \`mergwell\` to sign in`);
   } else {
     line(
       "ok",
@@ -70,13 +70,13 @@ export async function doctorCommand(_argv: string[]): Promise<number> {
       headers: { authorization: `Bearer ${creds.token}` },
     });
     if (res.ok) line("ok", "token", "accepted by server");
-    else if (res.status === 401) line("error", "token", "rejected (401) — re-sign in with `octp onboard`");
+    else if (res.status === 401) line("error", "token", "rejected (401) — re-sign in with `mergwell onboard`");
     else if (res.status === 0) line("error", "token", `network error: ${res.error}`);
     else line("warn", "token", `unexpected HTTP ${res.status}`);
   }
 
   // ── BYOK keys ──────────────────────────────────────────────────────────────
-  console.log("\nBYOK keys (~/.octopus/byok.json):");
+  console.log(`\nBYOK keys (${homeLabel()}/byok.json):`);
   const byok = await loadByok();
   const keys = Object.keys(byok.keys);
   if (keys.length === 0) {
@@ -126,7 +126,7 @@ export async function doctorCommand(_argv: string[]): Promise<number> {
     if (!res.ok) {
       line("warn", "agent status unavailable", res.error);
     } else if (res.data.agents.length === 0) {
-      line("skip", "no agents registered", "run `octp agent serve` to register one");
+      line("skip", "no agents registered", "run `mergwell agent serve` to register one");
     } else {
       for (const a of res.data.agents) {
         line("ok", a.name, `online${a.lastSeenAt ? ` (last seen ${a.lastSeenAt})` : ""}`);

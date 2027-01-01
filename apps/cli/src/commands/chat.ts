@@ -7,10 +7,10 @@ import { resolveRepo } from "../lib/repo-resolver.js";
 import { error, info, c, sanitizeTerminal } from "../lib/output.js";
 import { renderWizard } from "../OnboardWizard.js";
 
-const USAGE = `octp chat — chat with Mergwell about a repository
+const USAGE = `mergwell chat — chat with Mergwell about a repository
 
 Usage:
-  octp chat [repo] [-p|--print <message>] [-g|--global]
+  mergwell chat [repo] [-p|--print <message>] [-g|--global]
 
 Arguments:
   repo                 Repository name or full name (auto-detects from git remote)
@@ -36,7 +36,7 @@ async function readStdin(): Promise<string> {
   return Buffer.concat(chunks).toString("utf8").trim();
 }
 
-/** `octp chat` — interactive or pipeline chat backed by /api/cli/chat. */
+/** `mergwell chat` — interactive or pipeline chat backed by /api/cli/chat. */
 export async function chatCommand(argv: string[]): Promise<number> {
   if (hasFlag(argv, "--help", "-h")) {
     console.log(USAGE);
@@ -45,7 +45,7 @@ export async function chatCommand(argv: string[]): Promise<number> {
 
   const creds = await loadCredentials();
   if (!creds) {
-    error("Not signed in. Run `octp login`.");
+    error("Not signed in. Run `mergwell login`.");
     return 2;
   }
 
@@ -130,7 +130,7 @@ export async function chatCommand(argv: string[]): Promise<number> {
         }
         // Slash-command dispatch. Currently just '/onboard': cleanly leave
         // chat and hand off to the onboarding wizard (same component as
-        // `octp onboard`), pre-seeding existing config via the reset path.
+        // `mergwell onboard`), pre-seeding existing config via the reset path.
         if (message.toLowerCase() === "/onboard") {
           launchOnboard = true;
           finish(0);

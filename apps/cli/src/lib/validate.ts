@@ -93,12 +93,12 @@ async function validateGoogle(key: string | undefined): Promise<ValidateResult> 
 async function validateOllama(): Promise<ValidateResult> {
   // URL precedence (matches config.ts:20-28 + agent-serve.ts:79-80):
   //   1. OLLAMA_BASE_URL env (wins)
-  //   2. ollamaBaseUrl in ~/.octopus/config.json (set by the wizard)
+  //   2. ollamaBaseUrl in ~/.mergwell/config.json (set by the wizard)
   //   3. Built-in default
   // The previous version skipped step 2, so a user who pointed the wizard
   // at a non-default Ollama URL got `validate` and `doctor` probing
-  // localhost — `octp doctor` then printed a hard ✗ error even though
-  // `octp agent serve` worked fine against the configured URL.
+  // localhost — `mergwell doctor` then printed a hard ✗ error even though
+  // `mergwell agent serve` worked fine against the configured URL.
   const config = await loadConfig();
   const base =
     process.env.OLLAMA_BASE_URL ?? config.ollamaBaseUrl ?? DEFAULT_OLLAMA_BASE_URL;

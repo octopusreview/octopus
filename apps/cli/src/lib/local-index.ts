@@ -7,7 +7,7 @@ import { type Credentials } from "./credentials.js";
 /**
  * CLI-driven local indexing. Talks to /api/cli/repos/index-local in
  * byte-budgeted batches, then polls until the server flips the repo's
- * indexStatus to "indexed" (or "failed"). Shared by `octp review` when the
+ * indexStatus to "indexed" (or "failed"). Shared by `mergwell review` when the
  * working-tree repo isn't yet connected to Mergwell.
  *
  * Why batches: even a moderate codebase produces a few MB of raw content,
@@ -58,7 +58,7 @@ const IGNORE_BASENAMES = new Set([
  *     code path applies; we just skipped the upload.
  *   - `ok: false, reason: "timeout"` — polling hit POLL_MAX_MS without the server settling.
  *     Distinct from `failed` so the CLI can suggest "indexing is still running on the server,
- *     try `octp review` again in a few minutes."
+ *     try `mergwell review` again in a few minutes."
  *   - `ok: false, reason: "failed"` — explicit server-reported failure or upload error.
  */
 export type EnsureRepoIndexedResult =

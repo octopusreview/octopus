@@ -7,7 +7,7 @@ import { resolveWatchedRepos } from "../lib/agent-watch.js";
 import { runCodeSearch } from "../lib/code-search.js";
 
 /**
- * `octp agent serve` — register this machine as a local agent for the
+ * `mergwell agent serve` — register this machine as a local agent for the
  * authenticated organisation and run a polling loop that claims LLM
  * tasks dispatched by cloud Mergwell, runs them against local Ollama,
  * and posts the results back.
@@ -17,7 +17,7 @@ import { runCodeSearch } from "../lib/code-search.js";
  * locally without paying any API cost.
  *
  * Lifecycle:
- *   1. Read ~/.octopus/credentials. Exit with a helpful message if not signed in.
+ *   1. Read ~/.mergwell/credentials. Exit with a helpful message if not signed in.
  *   2. POST /api/agent/register → get agentId (or reuse existing by name).
  *   3. Heartbeat every 30s.
  *   4. Poll /api/agent/llm-tasks every 2s. For each claimed task:
@@ -25,7 +25,7 @@ import { runCodeSearch } from "../lib/code-search.js";
  *   5. On SIGINT: POST /api/agent/disconnect, exit 0.
  *
  * Ollama URL precedence: OLLAMA_BASE_URL env (wins) → ollamaBaseUrl in
- * ~/.octopus/config.json (set by the wizard) → built-in default
+ * ~/.mergwell/config.json (set by the wizard) → built-in default
  * http://localhost:11434.
  */
 
@@ -93,7 +93,7 @@ export async function agentServeCommand(argv: string[]): Promise<number> {
   const creds = await loadCredentials();
   if (!creds) {
     console.error(
-      "No credentials. Run `octp` to sign in first, or `octp onboard` to redo the wizard.",
+      "No credentials. Run `mergwell` to sign in first, or `mergwell onboard` to redo the wizard.",
     );
     return 2;
   }
@@ -140,7 +140,7 @@ export async function agentServeCommand(argv: string[]): Promise<number> {
   if (!doLlm && !doSearch) {
     console.error(
       `Nothing to serve: Ollama is unreachable at ${ollamaBaseUrl} AND no repos are watched.\n` +
-        "Start Ollama (`ollama serve`) for LLM tasks, and/or `octp agent watch <dir>` for code-search.",
+        "Start Ollama (`ollama serve`) for LLM tasks, and/or `mergwell agent watch <dir>` for code-search.",
     );
     return 2;
   }
@@ -151,7 +151,7 @@ export async function agentServeCommand(argv: string[]): Promise<number> {
   ];
 
   console.log(
-    `octp agent serve — ${sanitizeTerminal(creds.orgName)} as ${sanitizeTerminal(agentName)} (${sanitizeTerminal(creds.baseUrl)})`,
+    `mergwell agent serve — ${sanitizeTerminal(creds.orgName)} as ${sanitizeTerminal(agentName)} (${sanitizeTerminal(creds.baseUrl)})`,
   );
   console.log(`  capabilities: ${capabilities.join(", ")}`);
   console.log(
@@ -162,7 +162,7 @@ export async function agentServeCommand(argv: string[]): Promise<number> {
   console.log(
     doSearch
       ? `✓ watching ${repoFullNames.length} repo(s): ${repoFullNames.map((r) => sanitizeTerminal(r)).join(", ")}`
-      : "· no watched repos — code-search disabled (`octp agent watch <dir>`)",
+      : "· no watched repos — code-search disabled (`mergwell agent watch <dir>`)",
   );
   for (const w of warnings) console.log(`  ! ${sanitizeTerminal(w)}`);
 
@@ -211,7 +211,7 @@ export async function agentServeCommand(argv: string[]): Promise<number> {
   // revoked/expired token doesn't spin forever.
   const onAuthError = (e: AuthError) => {
     console.error(`\nAuthentication rejected (HTTP ${e.status}): ${sanitizeTerminal(e.message)}`);
-    console.error("Run `octp` to re-authenticate, then start the agent again.");
+    console.error("Run `mergwell` to re-authenticate, then start the agent again.");
     exitCode = 2;
     shuttingDown = true;
   };
@@ -335,7 +335,7 @@ async function fetchLlmTasks(creds: Credentials, agentId: string): Promise<LlmTa
     if (res.status === 404) {
       throw new AuthError(
         res.status,
-        "This agent was revoked from the dashboard. Re-running `octp agent serve` " +
+        "This agent was revoked from the dashboard. Re-running `mergwell agent serve` " +
           "creates a fresh registration (it is not retrying the failed call) — confirm in the " +
           "dashboard's Local Agents page that the revocation was intentional first; otherwise " +
           "the new registration will be revoked again.",

@@ -7,30 +7,49 @@
 #   1. Detects your CPU architecture
 #   2. Fetches the latest `octp-v*` release from GitHub
 #   3. Downloads the matching native .exe
-#   4. Installs it to $env:USERPROFILE\.octopus\bin\mergwell.exe (or $env:OCTOPUS_INSTALL_DIR),
+#   4. Installs it to $env:USERPROFILE\.mergwell\bin\mergwell.exe (or $env:MERGWELL_INSTALL_DIR),
 #      with `mgw` as a short alias and `octp`, the previous command name, as an
 #      alias until 30 June 2027
 #   5. Adds the install directory to your user PATH (idempotent)
 #
 # After install, run `mergwell` to launch the first-run onboarding wizard.
 #
-# Environment variables:
-#   $env:OCTOPUS_INSTALL_DIR   Override install directory
-#   $env:OCTOPUS_INSTALL_REPO  Override the GitHub repo (default: octopusreview/octopus)
-#   $env:OCTOPUS_INSTALL_TAG   Install a specific tag instead of latest
-#   $env:OCTOPUS_INSTALL_API   Override the GitHub API base URL (default: https://api.github.com)
-#   $env:OCTOPUS_INSTALL_RESOLVE_ONLY=1  Print the resolved tag and exit without downloading
+# A machine that already has .octopus from before the rename keeps using it.
+#
+# Environment variables (the earlier OCTOPUS_INSTALL_* names are still read):
+#   $env:MERGWELL_INSTALL_DIR   Override install directory
+#   $env:MERGWELL_INSTALL_REPO  Override the GitHub repo (default: octopusreview/octopus)
+#   $env:MERGWELL_INSTALL_TAG   Install a specific tag instead of latest
+#   $env:MERGWELL_INSTALL_API   Override the GitHub API base URL (default: https://api.github.com)
+#   $env:MERGWELL_INSTALL_RESOLVE_ONLY=1  Print the resolved tag and exit without downloading
 #   $env:GITHUB_TOKEN          Optional; authenticates the release lookup (higher API rate limit)
 
 $ErrorActionPreference = "Stop"
 
-$Repo        = if ($env:OCTOPUS_INSTALL_REPO) { $env:OCTOPUS_INSTALL_REPO } else { "octopusreview/octopus" }
-$InstallDir  = if ($env:OCTOPUS_INSTALL_DIR)  { $env:OCTOPUS_INSTALL_DIR }  else { Join-Path $env:USERPROFILE ".octopus\bin" }
+# $env:MERGWELL_INSTALL_<name>, or $env:OCTOPUS_INSTALL_<name>, its name before the rename.
+function Get-InstallOption([string]$Name) {
+  $value = [Environment]::GetEnvironmentVariable("MERGWELL_INSTALL_$Name")
+  if ($value) { return $value }
+  return [Environment]::GetEnvironmentVariable("OCTOPUS_INSTALL_$Name")
+}
+
+$Repo        = Get-InstallOption "REPO"
+if (-not $Repo) { $Repo = "octopusreview/octopus" }
+$InstallDir  = Get-InstallOption "DIR"
+if (-not $InstallDir) {
+  # A machine with .octopus from before the rename keeps it: the CLI reads its
+  # settings there, and its bin folder is already on PATH.
+  $previous = Join-Path $env:USERPROFILE ".octopus"
+  $current  = Join-Path $env:USERPROFILE ".mergwell"
+  $base = if ((Test-Path $previous) -and -not (Test-Path $current)) { $previous } else { $current }
+  $InstallDir = Join-Path $base "bin"
+}
 $BinaryName  = "mergwell.exe"
 # Same binary under these names. `octp` is the previous command name: drop it
 # after 30 June 2027.
 $Aliases     = @("mgw.exe", "octp.exe")
-$ApiBase     = if ($env:OCTOPUS_INSTALL_API) { $env:OCTOPUS_INSTALL_API } else { "https://api.github.com" }
+$ApiBase     = Get-InstallOption "API"
+if (-not $ApiBase) { $ApiBase = "https://api.github.com" }
 $ApiHeaders  = @{ "User-Agent" = "octp-installer" }
 if ($env:GITHUB_TOKEN) { $ApiHeaders["Authorization"] = "Bearer $($env:GITHUB_TOKEN)" }
 
@@ -43,13 +62,13 @@ $asset = "octp-windows-${arch}.exe"
 
 # ── Step 2: resolve release tag ──────────────────────────────────────────────
 
-if ($env:OCTOPUS_INSTALL_TAG) {
-  $tag = $env:OCTOPUS_INSTALL_TAG
+if (Get-InstallOption "TAG") {
+  $tag = Get-InstallOption "TAG"
   Write-Host "Installing pinned version: $tag"
 } else {
   Write-Host "Looking up latest octp release on $Repo ..."
   # Find the most recent NON-DRAFT, NON-PRERELEASE octp-v* tag.
-  # Users testing prerelease tags can override via $env:OCTOPUS_INSTALL_TAG.
+  # Users testing prerelease tags can override via $env:MERGWELL_INSTALL_TAG.
   # Platform releases (v1.0.x) are cut far more often than octp releases, so
   # the newest octp-v* tag is usually NOT on the first page. Walk the pages
   # (newest first, 100 per request) until one turns up or the list ends (#775).
@@ -73,14 +92,14 @@ if ($env:OCTOPUS_INSTALL_TAG) {
     $page++
   }
   if (-not $tag) {
-    Write-Error "Could not find any non-prerelease octp-v* on $Repo. Pin a tag with `$env:OCTOPUS_INSTALL_TAG = 'octp-v0.X.Y'`."
+    Write-Error "Could not find any non-prerelease octp-v* on $Repo. Pin a tag with `$env:MERGWELL_INSTALL_TAG = 'octp-v0.X.Y'`."
     exit 1
   }
   Write-Host "Latest release: $tag"
 }
 
-if ($env:OCTOPUS_INSTALL_RESOLVE_ONLY -eq "1") {
-  Write-Host "Resolved $tag (OCTOPUS_INSTALL_RESOLVE_ONLY=1: nothing downloaded)."
+if ((Get-InstallOption "RESOLVE_ONLY") -eq "1") {
+  Write-Host "Resolved $tag (MERGWELL_INSTALL_RESOLVE_ONLY=1: nothing downloaded)."
   exit 0
 }
 
@@ -103,11 +122,11 @@ try {
 # ── Step 3b: verify SHA256 checksum ──────────────────────────────────────────
 # octp-release.yml generates SHA256SUMS.txt and attaches it to every release.
 # Verifying the binary against the published sum protects against in-flight
-# tampering and truncated downloads. Set $env:OCTOPUS_INSTALL_SKIP_VERIFY="1"
+# tampering and truncated downloads. Set $env:MERGWELL_INSTALL_SKIP_VERIFY="1"
 # to bypass (only do this when pinning a tag pre-dating the sums workflow).
 
-if ($env:OCTOPUS_INSTALL_SKIP_VERIFY -eq "1") {
-  Write-Host "SKIPPING SHA256 verification (OCTOPUS_INSTALL_SKIP_VERIFY=1)."
+if ((Get-InstallOption "SKIP_VERIFY") -eq "1") {
+  Write-Host "SKIPPING SHA256 verification (MERGWELL_INSTALL_SKIP_VERIFY=1)."
 } else {
   $sumsTmp = New-TemporaryFile
   try {
@@ -115,13 +134,13 @@ if ($env:OCTOPUS_INSTALL_SKIP_VERIFY -eq "1") {
       Invoke-WebRequest -Uri $sumsUrl -OutFile $sumsTmp -UseBasicParsing
     } catch {
       Remove-Item $target -Force -ErrorAction SilentlyContinue
-      Write-Error "Could not download SHA256SUMS.txt from $tag. Older releases pre-date the sums workflow — set `$env:OCTOPUS_INSTALL_SKIP_VERIFY='1' if you accept that risk."
+      Write-Error "Could not download SHA256SUMS.txt from $tag. Older releases pre-date the sums workflow — set `$env:MERGWELL_INSTALL_SKIP_VERIFY='1' if you accept that risk."
       exit 1
     }
     $expectedLine = Get-Content $sumsTmp | Where-Object { $_ -match "  $([Regex]::Escape($asset))$" } | Select-Object -First 1
     if (-not $expectedLine) {
       Remove-Item $target -Force -ErrorAction SilentlyContinue
-      Write-Error "No SHA256SUMS.txt entry for $asset on $tag. Set `$env:OCTOPUS_INSTALL_SKIP_VERIFY='1' to bypass (NOT recommended)."
+      Write-Error "No SHA256SUMS.txt entry for $asset on $tag. Set `$env:MERGWELL_INSTALL_SKIP_VERIFY='1' to bypass (NOT recommended)."
       exit 1
     }
     $expected = ($expectedLine -split "\s+")[0]

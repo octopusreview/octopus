@@ -1,19 +1,33 @@
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { mkdir } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+
+/** `MERGWELL_<name>`, or `OCTOPUS_<name>`, the variable's name before the rename. */
+export function envVar(name: string): string | undefined {
+  return process.env[`MERGWELL_${name}`] || process.env[`OCTOPUS_${name}`];
+}
 
 /**
  * Resolve the Mergwell home directory.
- * Override via `OCTOPUS_HOME` (trusted operator/test config) for non-standard
+ * Override via `MERGWELL_HOME` (trusted operator/test config) for non-standard
  * installs. The override is resolved to an absolute path so a relative or
  * `..`-containing value can't land config/credentials somewhere surprising
  * relative to the current working directory.
  */
 export function getOctopusHome(): string {
-  const override = process.env.OCTOPUS_HOME;
+  const override = envVar("HOME");
   if (override) return resolve(override);
-  return join(homedir(), ".octopus");
+  const home = join(homedir(), ".mergwell");
+  const previous = join(homedir(), ".octopus");
+  // An install from before the rename keeps its folder: nothing is moved.
+  return !existsSync(home) && existsSync(previous) ? previous : home;
+}
+
+/** The home directory as shown in messages: `~/.mergwell`, or the real path when it is elsewhere. */
+export function homeLabel(): string {
+  const home = getOctopusHome();
+  return home.startsWith(homedir()) ? `~${home.slice(homedir().length)}` : home;
 }
 
 /**
@@ -97,7 +111,7 @@ export function getByokPath(): string {
 }
 
 /**
- * Per-account watch-list for `octp agent serve` code-search (dir → repo). Lives
+ * Per-account watch-list for `mergwell agent serve` code-search (dir → repo). Lives
  * under the active profile so a work repo is only ever served to the work org.
  */
 export function getAgentWatchPath(): string {

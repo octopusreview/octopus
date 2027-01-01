@@ -10,7 +10,7 @@ export type ApiOk<T> = { ok: true; data: T };
 export type ApiErr = { ok: false; status: number; error: string };
 export type ApiResult<T> = ApiOk<T> | ApiErr;
 
-const USER_AGENT = "octp-cli/0.1";
+const USER_AGENT = "mergwell-cli/0.1";
 
 export type PostJsonOptions = {
   /**

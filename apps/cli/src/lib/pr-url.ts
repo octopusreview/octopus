@@ -5,7 +5,7 @@ export function reviewPrArgument(argv: string[]): string | undefined {
 }
 
 /**
- * Parse a PR/MR identifier for `octp review --pr`. Accepts a bare number or a
+ * Parse a PR/MR identifier for `mergwell review --pr`. Accepts a bare number or a
  * GitHub / Bitbucket / GitLab (incl. self-hosted, nested subgroups) URL.
  * Ported from the standalone CLI; returns a discriminated result instead of
  * throwing, matching apps/cli's style.

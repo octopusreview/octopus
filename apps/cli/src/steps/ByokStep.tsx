@@ -5,6 +5,7 @@ import TextInput from "ink-text-input";
 import { setByokKey } from "../lib/byok.js";
 import { hintFor } from "../lib/keys.js";
 import { displayNameFor } from "../lib/providers.js";
+import { homeLabel } from "../lib/paths.js";
 
 export type ByokStepProps = {
   provider: string;
@@ -116,7 +117,7 @@ export function ByokStep({ provider, onNext }: ByokStepProps) {
   if (mode === "saving") {
     return (
       <Box flexDirection="column">
-        <Text>Saving key to ~/.octopus/byok.json …</Text>
+        <Text>Saving key to {homeLabel()}/byok.json …</Text>
       </Box>
     );
   }

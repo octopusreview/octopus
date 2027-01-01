@@ -1,4 +1,5 @@
 import { chmod, readFile, writeFile, unlink } from "node:fs/promises";
+import { currentBaseUrl } from "./hosting.js";
 import { ensureOctopusHome, getCredentialsPath } from "./paths.js";
 
 /**
@@ -6,12 +7,12 @@ import { ensureOctopusHome, getCredentialsPath } from "./paths.js";
  * same device-flow endpoints). Stored as a separate file from prefs and BYOK
  * keys so it can be revoked / deleted in isolation.
  *
- * File: ~/.octopus/credentials, mode 0600.
+ * File: ~/.mergwell/credentials, mode 0600.
  */
 export type Credentials = {
   /** User login is unbound; org fields stay empty until command-local resolution. */
   kind?: "user";
-  /** API base URL — `https://octopus-review.ai` for hosted, custom for self-hosted. */
+  /** API base URL — `https://mergwell.ai` for hosted, custom for self-hosted. */
   baseUrl: string;
   /** User-session secret or organisation token; never log this value. */
   token: string;
@@ -42,7 +43,7 @@ export async function loadStoredCredentials(): Promise<Credentials | null> {
   try {
     const raw = await readFile(getCredentialsPath(), "utf8");
     const parsed = JSON.parse(raw) as unknown;
-    if (isCredentials(parsed)) return parsed;
+    if (isCredentials(parsed)) return { ...parsed, baseUrl: currentBaseUrl(parsed.baseUrl) };
     return null;
   } catch {
     return null;

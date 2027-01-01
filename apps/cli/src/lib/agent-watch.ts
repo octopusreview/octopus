@@ -6,7 +6,7 @@ import { getAgentWatchPath, ensureOctopusHome } from "./paths.js";
 import { parseGitRemote } from "./repo-resolver.js";
 
 /**
- * Per-account watch-list backing `octp agent serve`'s code-search loop. Maps a
+ * Per-account watch-list backing `mergwell agent serve`'s code-search loop. Maps a
  * local directory to the `owner/repo` its git origin points at, so the daemon
  * can register those repos and serve code-search tasks the cloud routes to
  * them. Stored at profiles/<account>/agent-watch.json.

@@ -12,7 +12,7 @@ import {
 } from "../lib/output.js";
 
 /**
- * `octp analyze-deps <repo-url>` — scan a GitHub repo's npm dependencies for
+ * `mergwell analyze-deps <repo-url>` — scan a GitHub repo's npm dependencies for
  * supply-chain risk. Ported from the old commander-based CLI; same server
  * endpoint (`/api/analyze-deps`), same SSE event names, same CI exit-code
  * contract:
@@ -93,10 +93,10 @@ function toReport(v: unknown): RiskReport {
 }
 
 function printHelp(): void {
-  console.log(`octp analyze-deps — scan a GitHub repo's npm dependencies for supply-chain risk
+  console.log(`mergwell analyze-deps — scan a GitHub repo's npm dependencies for supply-chain risk
 
 Usage:
-  octp analyze-deps <repo-url>
+  mergwell analyze-deps <repo-url>
 
 Arguments:
   <repo-url>   GitHub repository URL (e.g. https://github.com/owner/repo)
@@ -116,7 +116,7 @@ export async function analyzeDepsCommand(argv: string[]): Promise<number> {
 
   const creds = await loadCredentials();
   if (!creds) {
-    error("Not signed in. Run `octp login`.");
+    error("Not signed in. Run `mergwell login`.");
     return 2;
   }
 

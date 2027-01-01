@@ -8,7 +8,7 @@ import { success, error, info, warn, table, c, sanitizeTerminal } from "../lib/o
 import { getOctopusHome, ensureOctopusHome } from "../lib/paths.js";
 
 /**
- * `octp skills` — manage Mergwell skills (slash-command markdown files) for AI
+ * `mergwell skills` — manage Mergwell skills (slash-command markdown files) for AI
  * coding agents. Ported from the old commander-based CLI to the plain
  * async-function convention. The skill registry lives under the API base URL
  * (`creds.baseUrl`); the manifest + content endpoints need no auth, but we
@@ -85,7 +85,7 @@ async function fetchManifest(baseUrl: string): Promise<SkillsManifest | null> {
  */
 async function fetchSkillContent(baseUrl: string, filename: string): Promise<string> {
   const res = await fetch(`${baseUrl}/skills/${filename}`, {
-    headers: { "user-agent": "octp-cli/0.1" },
+    headers: { "user-agent": "mergwell-cli/0.1" },
   });
   if (!res.ok) {
     throw new Error(`Failed to download skill file: ${res.status} ${res.statusText}`);
@@ -167,7 +167,7 @@ async function installSkills(
     : manifest.skills.filter((s) => s.name === name);
 
   if (toInstall.length === 0) {
-    error(`Skill "${name}" not found. Run \`octp skills list\` to see available skills.`);
+    error(`Skill "${name}" not found. Run \`mergwell skills list\` to see available skills.`);
     return 1;
   }
 
@@ -227,7 +227,7 @@ async function updateSkills(baseUrl: string): Promise<number> {
   const installedNames = Object.keys(state.installed);
 
   if (installedNames.length === 0) {
-    info(`No skills installed. Run ${c.cyan("octp skills install <name>")} first.`);
+    info(`No skills installed. Run ${c.cyan("mergwell skills install <name>")} first.`);
     return 0;
   }
 
@@ -286,7 +286,7 @@ async function updateSkills(baseUrl: string): Promise<number> {
 
 async function removeSkill(baseUrl: string, name: string | undefined): Promise<number> {
   if (!name) {
-    error("Usage: octp skills remove <name>");
+    error("Usage: mergwell skills remove <name>");
     return 2;
   }
 
@@ -321,14 +321,14 @@ async function removeSkill(baseUrl: string, name: string | undefined): Promise<n
 }
 
 function printHelp(): void {
-  console.log(`octp skills — manage Mergwell skills for AI coding agents
+  console.log(`mergwell skills — manage Mergwell skills for AI coding agents
 
 Usage:
-  octp skills list                     List available skills + install status
-  octp skills install <name>           Install a skill into .claude/commands
-  octp skills install --all            Install all available skills
-  octp skills update                   Update all installed skills
-  octp skills remove <name>            Remove an installed skill
+  mergwell skills list                     List available skills + install status
+  mergwell skills install <name>           Install a skill into .claude/commands
+  mergwell skills install --all            Install all available skills
+  mergwell skills update                   Update all installed skills
+  mergwell skills remove <name>            Remove an installed skill
 `);
 }
 
@@ -340,7 +340,7 @@ export async function skillsCommand(argv: string[]): Promise<number> {
 
   const creds = await loadCredentials();
   if (!creds) {
-    error("Not signed in. Run `octp login`.");
+    error("Not signed in. Run `mergwell login`.");
     return 2;
   }
 

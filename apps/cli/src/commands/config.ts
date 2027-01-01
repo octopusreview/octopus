@@ -3,11 +3,12 @@ import { loadCredentials } from "../lib/credentials.js";
 import { normalizeBaseUrl } from "../lib/api.js";
 import { positionals, hasFlag } from "../lib/args.js";
 import { success, error, info, heading, table, c, sanitizeTerminal } from "../lib/output.js";
+import { homeLabel } from "../lib/paths.js";
 
 /**
- * `octp config` — read/write ~/.octopus/config.json prefs non-interactively.
+ * `mergwell config` — read/write ~/.mergwell/config.json prefs non-interactively.
  * Replaces the previous stub. Writable keys are the OctopusConfig prefs;
- * baseUrl/org are read-only here (managed by `octp login`).
+ * baseUrl/org are read-only here (managed by `mergwell login`).
  */
 
 const WRITABLE = ["provider", "model", "ollamaBaseUrl", "selfHostedBaseUrl"] as const;
@@ -29,7 +30,7 @@ export async function configCommand(argv: string[]): Promise<number> {
 async function listConfig(): Promise<number> {
   const cfg = await loadConfig();
   const creds = await loadCredentials();
-  heading("Config (~/.octopus/config.json)");
+  heading(`Config (${homeLabel()}/config.json)`);
   table([
     ["provider", cfg.provider ?? c.dim("(unset)")],
     ["model", cfg.model ?? c.dim("(unset)")],
@@ -37,7 +38,7 @@ async function listConfig(): Promise<number> {
     ["selfHostedBaseUrl", cfg.selfHostedBaseUrl ?? c.dim("(unset)")],
   ]);
   if (creds) {
-    heading("Session (~/.octopus/credentials)");
+    heading(`Session (${homeLabel()}/credentials)`);
     table([
       ["baseUrl", sanitizeTerminal(creds.baseUrl)],
       ["org", `${sanitizeTerminal(creds.orgName)} (${sanitizeTerminal(creds.orgSlug)})`],
@@ -49,14 +50,14 @@ async function listConfig(): Promise<number> {
       ],
     ]);
   } else {
-    info(c.dim("\nNot signed in. Run `octp login`."));
+    info(c.dim("\nNot signed in. Run `mergwell login`."));
   }
   return 0;
 }
 
 async function getConfig(key?: string): Promise<number> {
   if (!key) {
-    error("Usage: octp config get <key>");
+    error("Usage: mergwell config get <key>");
     return 2;
   }
   const cfg = await loadConfig();
@@ -87,12 +88,12 @@ async function getConfig(key?: string): Promise<number> {
 
 async function setConfig(key?: string, value?: string): Promise<number> {
   if (!key || value === undefined || value === "") {
-    error("Usage: octp config set <key> <value>");
+    error("Usage: mergwell config set <key> <value>");
     return 2;
   }
   if (!(WRITABLE as readonly string[]).includes(key)) {
     error(
-      `Cannot set "${key}". Writable keys: ${WRITABLE.join(", ")}. (baseUrl/org are managed by \`octp login\`.)`,
+      `Cannot set "${key}". Writable keys: ${WRITABLE.join(", ")}. (baseUrl/org are managed by \`mergwell login\`.)`,
     );
     return 2;
   }
@@ -113,14 +114,14 @@ async function setConfig(key?: string, value?: string): Promise<number> {
 }
 
 function printHelp(): void {
-  console.log(`octp config — read/write CLI configuration
+  console.log(`mergwell config — read/write CLI configuration
 
 Usage:
-  octp config list                 Show config + current session
-  octp config get <key>            Print a single value
-  octp config set <key> <value>    Set a writable pref
+  mergwell config list                 Show config + current session
+  mergwell config get <key>            Print a single value
+  mergwell config set <key> <value>    Set a writable pref
 
 Writable keys:  provider, model, ollamaBaseUrl, selfHostedBaseUrl
-Readable keys:  + baseUrl, orgSlug, orgId  (managed by \`octp login\`)
+Readable keys:  + baseUrl, orgSlug, orgId  (managed by \`mergwell login\`)
 `);
 }

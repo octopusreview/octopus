@@ -26,7 +26,7 @@ import { buildSequence } from "./lib/sequence.js";
  * Full flow: Welcome → Auth → Org → Provider → Model → BYOK → Validate →
  * Repo → Done.
  *
- * When `reset` is true (invoked via `octp onboard --reset`) the wizard
+ * When `reset` is true (invoked via `mergwell onboard --reset`) the wizard
  * pre-seeds answers from the saved config so the user only fixes what's
  * wrong instead of re-entering everything. Filesystem state (credentials,
  * byok) is preserved — only prefs are re-prompted.
@@ -176,7 +176,7 @@ export function OnboardWizard({ reset = false }: OnboardWizardProps = {}) {
 
 /**
  * Render the wizard and resolve once the user exits it. Shared by the
- * `octp onboard` entry point and the chat `/onboard` slash command so both
+ * `mergwell onboard` entry point and the chat `/onboard` slash command so both
  * launch the exact same component. Pass `reset` to pre-seed answers from the
  * saved config.
  */

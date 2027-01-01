@@ -49,7 +49,7 @@ function visibleLen(s: string): number {
 
 /**
  * Strip terminal control sequences from UNTRUSTED text (e.g. streamed LLM
- * output in `octp chat`) before printing — defends against terminal-injection
+ * output in `mergwell chat`) before printing — defends against terminal-injection
  * via ANSI/OSC escapes (cursor moves, title rewrites, clipboard writes, etc.).
  * Preserves the visible characters plus newline / carriage-return / tab.
  */

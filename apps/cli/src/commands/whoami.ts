@@ -8,22 +8,22 @@ type Me = {
   organization: { name: string; slug: string; memberCount?: number; repoCount?: number };
 };
 
-/** `octp whoami` — show the signed-in user + org (live check via /api/cli/me). */
+/** `mergwell whoami` — show the signed-in user + org (live check via /api/cli/me). */
 export async function whoamiCommand(argv: string[]): Promise<number> {
   if (hasFlag(argv, "--help", "-h")) {
-    console.log("octp whoami — show the signed-in user and organization");
+    console.log("mergwell whoami — show the signed-in user and organization");
     return 0;
   }
   const creds = await loadCredentials();
   if (!creds) {
-    error("Not signed in. Run `octp login`.");
+    error("Not signed in. Run `mergwell login`.");
     return 2;
   }
   if (creds.kind === "user") {
     const identity = await getJson<{ user: { name: string; email: string } }>(`${creds.baseUrl}/api/cli/auth/user`, { headers: { authorization: `Bearer ${creds.token}` }, signal: AbortSignal.timeout(15_000) });
-    if (!identity.ok) { error("Session expired or unavailable. Run octp login again."); return 1; }
+    if (!identity.ok) { error("Session expired or unavailable. Run mergwell login again."); return 1; }
     info(`${sanitizeTerminal(identity.data.user.name)} <${sanitizeTerminal(identity.data.user.email)}>`);
-    info("User session. Use octp org list or --org <slug> for an organisation.");
+    info("User session. Use mergwell org list or --org <slug> for an organisation.");
     return 0;
   }
   const res = await getJson<Me>(`${creds.baseUrl}/api/cli/me`, {
@@ -31,7 +31,7 @@ export async function whoamiCommand(argv: string[]): Promise<number> {
   });
   if (!res.ok) {
     if (res.status === 401) {
-      error("Session expired or token revoked. Run `octp login` again.");
+      error("Session expired or token revoked. Run `mergwell login` again.");
       return 1;
     }
     if (res.status === 0) {

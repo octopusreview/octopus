@@ -22,16 +22,16 @@ function num(n: number): string {
   return n.toLocaleString("en-US");
 }
 
-/** `octp usage` — show monthly spend, credit balances, and a per-model breakdown. */
+/** `mergwell usage` — show monthly spend, credit balances, and a per-model breakdown. */
 export async function usageCommand(argv: string[]): Promise<number> {
   if (hasFlag(argv, "--help", "-h")) {
-    console.log("octp usage — show monthly usage, credit balance, and a per-model cost breakdown");
+    console.log("mergwell usage — show monthly usage, credit balance, and a per-model cost breakdown");
     return 0;
   }
 
   const creds = await loadCredentials();
   if (!creds) {
-    error("Not signed in. Run `octp login`.");
+    error("Not signed in. Run `mergwell login`.");
     return 2;
   }
 
@@ -40,7 +40,7 @@ export async function usageCommand(argv: string[]): Promise<number> {
   });
   if (!res.ok) {
     if (res.status === 401) {
-      error("Session expired or token revoked. Run `octp login` again.");
+      error("Session expired or token revoked. Run `mergwell login` again.");
       return 1;
     }
     error(`Could not fetch usage (HTTP ${res.status}: ${res.error})`);

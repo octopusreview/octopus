@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 const valid: Credentials = {
-  baseUrl: "https://octopus-review.ai",
+  baseUrl: "https://mergwell.ai",
   token: "secret-token-123",
   orgId: "org_xyz",
   orgSlug: "acme",
@@ -28,6 +28,13 @@ const valid: Credentials = {
 };
 
 describe("loadCredentials", () => {
+  it("points a session saved with Cloud's previous address at the current one", async () => {
+    await saveCredentials({ ...valid, baseUrl: "https://octopus-review.ai" });
+    expect((await loadCredentials())?.baseUrl).toBe("https://mergwell.ai");
+    await saveCredentials({ ...valid, baseUrl: "https://reviews.acme.example" });
+    expect((await loadCredentials())?.baseUrl).toBe("https://reviews.acme.example");
+  });
+
   it("returns null when the file does not exist", async () => {
     expect(await loadCredentials()).toBeNull();
   });

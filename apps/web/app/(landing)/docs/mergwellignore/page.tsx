@@ -4,40 +4,45 @@ import { CodeBlock } from "../self-hosting/code-block";
 import { DocsJsonLd } from "../docs-json-ld";
 
 export const metadata = {
-  title: ".octopusignore",
+  title: ".mergwellignore",
   description:
-    "Control what Mergwell reviews. Exclude generated files, vendor folders, and secrets from AI code review and indexing with a simple .octopusignore file.",
+    "Control what Mergwell reviews. Exclude generated files, vendor folders, and secrets from AI code review and indexing with a simple .mergwellignore file.",
   alternates: {
-    canonical: "https://mergwell.ai/docs/octopusignore",
+    canonical: "https://mergwell.ai/docs/mergwellignore",
   },
 };
 
-export default function OctopusIgnorePage() {
+export default function MergwellIgnorePage() {
   return (
     <article className="max-w-3xl">
-      <DocsJsonLd title={metadata.title} description={metadata.description} path="/docs/octopusignore" crumb={metadata.title} />
+      <DocsJsonLd title={metadata.title} description={metadata.description} path="/docs/mergwellignore" crumb={metadata.title} />
       <div className="mb-8">
         <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#555]">
           <IconFileText className="size-4" />
           Configuration
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          .octopusignore
+          .mergwellignore
         </h1>
         <p className="mt-3 text-lg text-[#888]">
           Control which files Mergwell reviews and indexes. Same syntax as{" "}
           <Mono>.gitignore</Mono>.
+        </p>
+        <p className="mt-3 text-sm text-[#888]">
+          The file&apos;s earlier name, <Mono>.octopusignore</Mono>, keeps
+          working, and nothing needs to change in your repository. If a
+          repository has both files, the rules in both apply.
         </p>
       </div>
 
       {/* Quick start */}
       <Section title="Quick Start">
         <Paragraph>
-          Create a <Mono>.octopusignore</Mono> file at the root of your
+          Create a <Mono>.mergwellignore</Mono> file at the root of your
           repository:
         </Paragraph>
         <CodeBlock
-          title=".octopusignore"
+          title=".mergwellignore"
         >{`# Generated documentation
 docs/generated/**
 
@@ -65,7 +70,7 @@ vendor/**
             target="_blank"
             rel="noopener noreferrer"
             event="docs_external_click"
-            eventParams={{ label: "npm_ignore_package", page: "octopusignore" }}
+            eventParams={{ label: "npm_ignore_package", page: "mergwellignore" }}
             className="text-white underline decoration-white/30 underline-offset-2 transition-colors hover:decoration-white"
           >ignore</TrackedAnchor>{" "}
           npm package.
@@ -123,21 +128,21 @@ vendor/**
         </h3>
         <Paragraph>
           When Mergwell indexes your repository, it checks for a{" "}
-          <Mono>.octopusignore</Mono> file. Matched files are never chunked or
+          <Mono>.mergwellignore</Mono> file. Matched files are never chunked or
           embedded — they won&apos;t appear in code search results or be used as
           review context.
         </Paragraph>
         <Paragraph>
           After a GitHub pull request merges, Mergwell reads the rules from the
           default branch before indexing changed files. If GitHub returns 404 for{" "}
-          <Mono>.octopusignore</Mono>, the update proceeds without custom rules.
+          <Mono>.mergwellignore</Mono>, the update proceeds without custom rules.
           If the read fails for any other reason, Mergwell stops the update and
           marks the existing index stale for a full re-index.
         </Paragraph>
         <FlowDiagram
           steps={[
             "Repository tree fetched",
-            ".octopusignore parsed",
+            ".mergwellignore parsed",
             "Matched files skipped",
             "Remaining files chunked & embedded",
           ]}
@@ -154,18 +159,43 @@ vendor/**
         <FlowDiagram
           steps={[
             "PR diff fetched",
-            ".octopusignore parsed",
+            ".mergwellignore parsed",
             "Ignored file diffs removed",
             "AI reviews clean diff",
           ]}
         />
       </Section>
 
+      {/* Where it applies */}
+      <Section title="Where It Applies">
+        <Paragraph>
+          The same file covers every way a review can start:
+        </Paragraph>
+        <ul className="mb-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#888]">
+          <li>
+            <span className="text-white">Connected repositories.</span> The
+            rules are read from the pull request&apos;s base branch.
+          </li>
+          <li>
+            <span className="text-white">GitHub Action.</span> The rules are
+            read from the repository&apos;s default branch. If the file
+            can&apos;t be read, the review stops.
+          </li>
+          <li>
+            <span className="text-white">CLI, version 0.7.1 or later.</span>{" "}
+            <Mono>mergwell review</Mono>, local indexing and the agent&apos;s
+            code search read the file from your working copy and leave
+            excluded files out before anything is uploaded. Update with{" "}
+            <Mono>mergwell update</Mono>.
+          </li>
+        </ul>
+      </Section>
+
       {/* Build artifact detection */}
       <Section title="Build Artifact Detection">
         <Paragraph>
           Mergwell automatically detects committed build artifacts and dependency
-          folders — even without a <Mono>.octopusignore</Mono> file. If your PR
+          folders — even without a <Mono>.mergwellignore</Mono> file. If your PR
           includes files from these directories, a critical finding is created:
         </Paragraph>
         <div className="mb-4 flex flex-wrap gap-2">
@@ -193,7 +223,7 @@ vendor/**
         <Paragraph>
           This automatically triggers <Mono>REQUEST_CHANGES</Mono> on GitHub,
           blocking the PR until the artifacts are removed. This check runs on
-          the raw diff before <Mono>.octopusignore</Mono> filtering, so it
+          the raw diff before <Mono>.mergwellignore</Mono> filtering, so it
           can&apos;t be bypassed.
         </Paragraph>
       </Section>
@@ -240,7 +270,7 @@ models/**/*.bin`}
       {/* Providers */}
       <Section title="Provider Support">
         <Paragraph>
-          <Mono>.octopusignore</Mono> works across your connected code
+          <Mono>.mergwellignore</Mono> works across your connected code
           providers:
         </Paragraph>
         <div className="mb-4 grid gap-3 sm:grid-cols-3">
@@ -265,7 +295,7 @@ models/**/*.bin`}
           </div>
         </div>
         <Paragraph>
-          If <Mono>.octopusignore</Mono> is absent from the base branch or
+          If <Mono>.mergwellignore</Mono> is absent from the base branch or
           reads as an empty file, the review proceeds without custom rules.
           If the repository tree lists the file and Mergwell can&apos;t read it,
           Mergwell stops the review before sending the diff to the model.

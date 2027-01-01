@@ -77,7 +77,7 @@ const integrationFaqs = [
   },
   {
     q: "Can I use Mergwell with a monorepo?",
-    a: <>Yes. Mergwell indexes the entire repository and understands cross-package dependencies. You can use <Link href="/docs/octopusignore" className="text-white underline decoration-white/30 underline-offset-2 hover:decoration-white">.octopusignore</Link> to exclude directories that shouldn&apos;t be reviewed (build outputs, vendor code, etc.).</>,
+    a: <>Yes. Mergwell indexes the entire repository and understands cross-package dependencies. You can use <Link href="/docs/mergwellignore" className="text-white underline decoration-white/30 underline-offset-2 hover:decoration-white">.mergwellignore</Link> to exclude directories that shouldn&apos;t be reviewed (build outputs, vendor code, etc.).</>,
   },
   {
     q: "Is there a CLI?",
@@ -119,7 +119,7 @@ const technicalFaqs = [
   },
   {
     q: "Can I customize what Mergwell reviews?",
-    a: <>Yes. Create a <code className="rounded bg-white/[0.06] px-1.5 py-0.5 text-xs text-[#ccc]">.octopusignore</code> file at the root of your repository to exclude files and directories — it uses the same syntax as .gitignore. You can also configure severity thresholds and focus areas through your organization settings. See the <Link href="/docs/octopusignore" className="text-white underline decoration-white/30 underline-offset-2 hover:decoration-white">.octopusignore reference</Link> for details.</>,
+    a: <>Yes. Create a <code className="rounded bg-white/[0.06] px-1.5 py-0.5 text-xs text-[#ccc]">.mergwellignore</code> file at the root of your repository to exclude files and directories — it uses the same syntax as .gitignore. You can also configure severity thresholds and focus areas through your organization settings. See the <Link href="/docs/mergwellignore" className="text-white underline decoration-white/30 underline-offset-2 hover:decoration-white">.mergwellignore reference</Link> for details.</>,
   },
   {
     q: "Does Mergwell support real-time updates?",

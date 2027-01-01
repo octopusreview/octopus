@@ -83,8 +83,8 @@ const docsPages = [
     keywords: ["claude", "plugin", "marketplace", "mcp", "octopus-review", "token"],
   },
   {
-    href: "/docs/octopusignore",
-    label: ".octopusignore",
+    href: "/docs/mergwellignore",
+    label: ".mergwellignore",
     description: "Exclude files and directories from code review.",
     icon: IconFileText,
     keywords: ["ignore", "exclude", "filter", "pattern", "glob"],

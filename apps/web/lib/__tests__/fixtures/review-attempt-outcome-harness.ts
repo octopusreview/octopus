@@ -72,7 +72,7 @@ try {
     const c = coverage({ ...input, expected: input.files.length });
     c.files.forEach((file, index) => {
       file.path = `fixture-${index}.ts`;
-      if (file.state === "excluded") file.reason = "Repository .octopusignore policy";
+      if (file.state === "excluded") file.reason = "Repository ignore file policy";
     });
     if (!input.state) delete c.assessment;
     assert.equal(reviewKind(c), input.expected);

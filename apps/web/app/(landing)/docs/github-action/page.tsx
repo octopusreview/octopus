@@ -499,10 +499,10 @@ export default function GitHubActionPage() {
           specific finding categories, and add knowledge documents that guide
           the reviewer. See the{" "}
           <Link
-            href="/docs/octopusignore"
+            href="/docs/mergwellignore"
             className="text-white underline decoration-white/30 underline-offset-2 transition-colors hover:decoration-white"
           >
-            .octopusignore reference
+            .mergwellignore reference
           </Link>{" "}
           to exclude files from review and indexing.
         </Faq>
@@ -539,8 +539,8 @@ export default function GitHubActionPage() {
             description="Run reviews and index repos from the terminal."
           />
           <RelatedLink
-            href="/docs/octopusignore"
-            title=".octopusignore"
+            href="/docs/mergwellignore"
+            title=".mergwellignore"
             description="Exclude files from indexing and review."
           />
         </div>

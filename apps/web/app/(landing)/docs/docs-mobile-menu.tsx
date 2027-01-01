@@ -51,7 +51,7 @@ const sections: MenuSection[] = [
         href: "/docs/cli/claude-code-integration",
         label: "Claude Code Integration",
       },
-      { href: "/docs/octopusignore", label: ".octopusignore" },
+      { href: "/docs/mergwellignore", label: ".mergwellignore" },
     ],
   },
   {

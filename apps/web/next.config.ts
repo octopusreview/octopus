@@ -56,6 +56,8 @@ const nextConfig: NextConfig = {
       // Common guesses for pages that live under /docs.
       { source: "/pricing", destination: "/docs/pricing", permanent: true },
       { source: "/about", destination: "/docs/about", permanent: true },
+      // The ignore file's page under its earlier name.
+      { source: "/docs/octopusignore", destination: "/docs/mergwellignore", permanent: true },
     ];
   },
 };

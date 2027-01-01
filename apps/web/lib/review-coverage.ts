@@ -148,7 +148,7 @@ export function prepareReviewInput(input: ReviewInput, options: { maxChars: numb
     if (binaryEvidence) record.binaryEvidence = binaryEvidence;
     if (options.ignored?.ignores(file.path) || (options.generated?.ignores(file.path) && (!isProtectedReviewSource(file.path) || defaultGenerated.ignores(file.path)))) {
       record.state = "excluded";
-      record.reason = options.ignored?.ignores(file.path) ? "Repository .octopusignore policy" : "Generated-file policy";
+      record.reason = options.ignored?.ignores(file.path) ? "Repository ignore file policy" : "Generated-file policy";
       continue;
     }
     const fileHeader = header(file);

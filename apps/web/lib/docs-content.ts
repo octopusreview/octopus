@@ -120,7 +120,7 @@ Key commands: mergwell chat (chat with your codebase), mergwell review --pr <num
         heading: "5. Customize Your Setup",
         text: `AI Provider: Choose between Claude (Anthropic), OpenAI, Google Gemini, and Qwen (Alibaba Cloud Model Studio) for reviews and chat. Or bring your own API keys.
 Knowledge Base: Upload documents, coding guidelines, and architecture decisions. Mergwell references these during reviews.
-.octopusignore: Exclude files and directories from indexing and review (same syntax as .gitignore).
+.mergwellignore: Exclude files and directories from indexing and review (same syntax as .gitignore).
 Spend Limits: Set monthly spending caps per organization to control costs.
 Notifications: Configure Slack and Linear integration for review events.`,
       },
@@ -523,7 +523,7 @@ Q: How long does a review take?
 A: Most reviews complete in under 2 minutes, depending on the size of the diff and the amount of context retrieved.
 
 Q: Can I customize reviews?
-A: Yes. Upload knowledge documents, configure .octopusignore to exclude files, choose your AI provider, and set severity thresholds.
+A: Yes. Upload knowledge documents, configure .mergwellignore to exclude files, choose your AI provider, and set severity thresholds.
 
 Q: How do real-time updates work?
 A: Mergwell uses WebSocket connections (via Pubby SDK) to push real-time updates: review progress, chat messages, indexing status, and team activity.`,
@@ -554,7 +554,7 @@ Knowledge Base: Custom documents uploaded to an organization (coding guidelines,
 
 LLM (Large Language Model): AI models like Claude (Anthropic), GPT (OpenAI), Gemini (Google), Grok (xAI) and Qwen (Alibaba) that analyze code and generate review findings.
 
-.octopusignore: A file in your repository root (same syntax as .gitignore) that tells Mergwell which files to skip during indexing and review.
+.mergwellignore: A file in your repository root (same syntax as .gitignore) that tells Mergwell which files to skip during indexing and review.
 
 Qdrant: The vector database used by Mergwell to store and search code embeddings. Collections: code_chunks, knowledge_chunks, review_chunks, chat_chunks, flowchart_chunks.
 
@@ -641,14 +641,14 @@ Plugin system for custom review rules and integrations.`,
     ],
   },
 
-  // ─── .octopusignore ─────────────────────────────────────────────
+  // ─── .mergwellignore ─────────────────────────────────────────────
   {
-    page: "octopusignore",
-    title: ".octopusignore Configuration",
+    page: "mergwellignore",
+    title: ".mergwellignore Configuration",
     sections: [
       {
         heading: "Overview",
-        text: `.octopusignore is a file in your repository root that tells Mergwell which files and directories to skip during indexing and review. It uses the same syntax as .gitignore.`,
+        text: `.mergwellignore is a file in your repository root that tells Mergwell which files and directories to skip during indexing and review. It uses the same syntax as .gitignore. Its earlier name, .octopusignore, keeps working; if a repository has both files, the rules in both apply.`,
       },
       {
         heading: "Syntax",
@@ -659,8 +659,9 @@ Comments: Lines starting with # are ignored.`,
       },
       {
         heading: "How It Works",
-        text: `During indexing: Files matching .octopusignore patterns are skipped. They are not chunked or embedded.
+        text: `During indexing: Files matching .mergwellignore patterns are skipped. They are not chunked or embedded.
 During review: Diffs for ignored files are removed from the review context. The AI won't comment on ignored files.
+Where it applies: reviews of connected repositories (rules from the pull request's base branch), reviews run by the GitHub Action (rules from the default branch), and the CLI from version 0.7.1 (mergwell review, local indexing and the agent's code search leave excluded files out before anything is uploaded).
 Mergwell also auto-detects common build artifacts (node_modules/, .next/, dist/, build/, vendor/, __pycache__/).`,
       },
       {

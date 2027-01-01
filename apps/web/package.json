@@ -1,6 +1,6 @@
 {
   "name": "@octopus/web",
-  "version": "1.4.43",
+  "version": "1.4.44",
   "private": true,
   "scripts": {
     "dev": "next dev",

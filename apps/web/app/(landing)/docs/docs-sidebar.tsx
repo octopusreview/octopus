@@ -60,7 +60,7 @@ const sections: SidebarSection[] = [
           },
         ],
       },
-      { href: "/docs/octopusignore", label: ".octopusignore" },
+      { href: "/docs/mergwellignore", label: ".mergwellignore" },
     ],
   },
   {

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.43] - 2027-01-01
+
 ### Changed
 
 - An ignore file spelt `.mergewellignore`, with an extra "e", is read as well, so a typo in the file name does not leave a repository without its rules.

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.45] - 2027-01-01
+
+### Fixed
+
+- Ask: refreshing the docs the chat answers from no longer leaves a second copy of some sections, or sections of a page that was renamed.
+- Reviews on GitHub: a file that was only renamed or moved, with no changed lines, no longer makes the review "incomplete" and fails the check. The reviewer is told about the rename and the file counts as covered.
+
 ## [1.4.44] - 2027-01-01
 
 ### Changed

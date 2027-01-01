@@ -1204,7 +1204,8 @@ export async function deleteAllDocsChunks() {
   const qdrant = getQdrantClient();
   try {
     await qdrant.delete(DOCS_COLLECTION_NAME, {
-      filter: { must: [{ key: "page", match: { any: ["landing", "getting-started", "cli", "pricing", "integrations", "self-hosting", "faq", "glossary", "skills", "about", "mergwellignore"] } }] },
+      // Every section, whatever its page: a fixed page list left renamed and newer pages behind, and each re-seed then added a second copy.
+      filter: { must_not: [{ is_empty: { key: "page" } }] },
     });
   } catch {
     // Collection may not exist yet

@@ -3,6 +3,7 @@ import type { Ignore } from "ignore";
 import { buildGeneratedMatcher } from "@/lib/generated-files";
 import { validateBinaryAssetEvidence, type BinaryAssetEvidence } from "@/lib/review-binary-assets";
 import { validateEmptyFileEvidence, type EmptyFileEvidence } from "@/lib/github-empty-files";
+import { validateRenamedFileEvidence, type RenamedFileEvidence } from "@/lib/github-renamed-files";
 import { isSafeFailureCode } from "@/lib/provider-failure";
 
 const defaultGenerated = buildGeneratedMatcher();
@@ -18,6 +19,7 @@ export type ReviewFileInput = {
   unavailable?: string;
   binaryEvidence?: BinaryAssetEvidence;
   emptyEvidence?: EmptyFileEvidence;
+  renamedEvidence?: RenamedFileEvidence;
 };
 
 export type ReviewInput = {
@@ -37,6 +39,7 @@ export type FileCoverage = {
   blobSha?: string;
   binaryEvidence?: BinaryAssetEvidence;
   emptyEvidence?: EmptyFileEvidence;
+  renamedEvidence?: RenamedFileEvidence;
   state: "supplied" | "partial" | "omitted" | "excluded" | "unavailable";
   reason?: string;
   patchSha256: string | null;
@@ -164,6 +167,13 @@ export function prepareReviewInput(input: ReviewInput, options: { maxChars: numb
       record.emptyEvidence = emptyEvidence;
       record.patchSha256 = emptyEvidence.rawSectionSha256;
       candidates.push({ file, record, header: emptyEvidence.rawSection + "Empty file (0 bytes)\n", hunks: [], complete: true });
+      continue;
+    }
+    const renamedEvidence = validateRenamedFileEvidence(file, input, file.renamedEvidence);
+    if (fileHeader && renamedEvidence) {
+      record.renamedEvidence = renamedEvidence;
+      record.patchSha256 = renamedEvidence.rawSectionSha256;
+      candidates.push({ file, record, header: renamedEvidence.rawSection + "Renamed without content changes\n", hunks: [], complete: true });
       continue;
     }
     if (!fileHeader || file.patch === undefined || file.unavailable) {

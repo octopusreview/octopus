@@ -2,6 +2,7 @@ import { reviewFilePriority, type ReviewInput, type ReviewFileInput } from "@/li
 import { createBinaryAssetEvidence, indexGitHubBinarySections } from "@/lib/review-binary-assets";
 import { indexGitHubDiffSections } from "@/lib/github-diff-sections";
 import { createEmptyFileEvidence } from "@/lib/github-empty-files";
+import { createRenamedFileEvidence } from "@/lib/github-renamed-files";
 import { recoverAddedGitHubTextPatch } from "@/lib/github-text-patches";
 
 type PullMetadata = { head?: { sha?: string }; base?: { sha?: string }; changed_files?: number };
@@ -52,6 +53,7 @@ export async function fetchGitHubReviewInput(options: {
       reviewFile.unavailable = typeof availablePatch === "string" && patch === undefined ? "File exceeds retained patch budget" : undefined;
       if (file.patch === undefined) reviewFile.binaryEvidence = createBinaryAssetEvidence(reviewFile, revision, binarySections.get(file.filename));
       if (file.patch == null) reviewFile.emptyEvidence = createEmptyFileEvidence(reviewFile, revision, textSections.get(file.filename));
+      if (file.patch == null) reviewFile.renamedEvidence = createRenamedFileEvidence(reviewFile, revision, textSections.get(file.filename));
       files.push(reviewFile);
     }
     if (response.length < 100 || (expectedFiles !== null && files.length >= expectedFiles)) {

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Updated Next.js from 16.4.6 to 16.5.3. This brings in the fixes from the Next.js security release of 15 December 2026. If you self-host, update to this version.
+
 ## [1.4.35] - 2026-12-29
 
 ### Changed

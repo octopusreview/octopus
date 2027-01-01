@@ -35,7 +35,7 @@ BETTER_AUTH_URL=${DEFAULT_ENV.BETTER_AUTH_URL}
 # Data encryption key (32 bytes hex). Encrypts OAuth tokens and per-org AI
 # provider keys at rest. Decoupled from BETTER_AUTH_SECRET so the auth secret
 # can rotate without invalidating encrypted data.
-OCTOPUS_DATA_KEY=${dataKey || "GENERATING_IN_BROWSER"}
+MERGWELL_DATA_KEY=${dataKey || "GENERATING_IN_BROWSER"}
 
 # AI Providers
 OPENAI_API_KEY=
@@ -55,7 +55,7 @@ NEXT_PUBLIC_GITHUB_APP_SLUG=
 # Comma-separated exact HTTPS origins without paths or wildcards.
 # Runtime server flag for custom/prebuilt images. The official self-host image
 # already has NEXT_PUBLIC_OCTOPUS_SELF_HOSTED=true baked in at build time.
-OCTOPUS_SELF_HOSTED=true
+MERGWELL_SELF_HOSTED=true
 FORGEJO_ALLOWED_PRIVATE_ORIGINS=
 # Mounted trusted PEM CA file for internal certificates, if needed.
 # Never disable TLS verification.

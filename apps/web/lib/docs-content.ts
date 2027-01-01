@@ -367,8 +367,8 @@ All modes use a dedicated Forgejo account with repository admin access, not inst
         heading: "Forgejo private connector setup",
         text: `The Forgejo connector is a small Docker container you run on a machine with access to your private Forgejo instance. Docker downloads it automatically when you run the setup command; no separate installer is needed. Install Docker at https://docs.docker.com/get-started/get-docker/. The published connector image is ghcr.io/octopusreview/octopus-selfhost:forgejo-connector-1.2.0, available at https://github.com/orgs/octopusreview/packages/container/octopus-selfhost/1269975499.
 1. In your dedicated Forgejo account, open Settings > Applications and create a personal access token with read:user, write:repository and write:issue, choosing All (public, private, and limited). Keep this separate token on your connector machine as FORGEJO_TOKEN. Give the account admin access only to the intended repositories; instance administrator access is unnecessary.
-2. As a Mergwell organization owner or admin, open /settings/integrations#forgejo in Mergwell Cloud. Choose Private network connector, enter the exact HTTPS Forgejo origin and click Create connector, then Copy connector token. Save this one-time token as OCTOPUS_CONNECTOR_TOKEN.
-3. On that machine, create a protected connector.env file with OCTOPUS_URL=https://mergwell.ai, OCTOPUS_CONNECTOR_TOKEN, FORGEJO_URL and FORGEJO_TOKEN (chmod 600). Start the connector with docker run using --env-file connector.env, --restart unless-stopped, --stop-timeout 120 and --read-only; publish no ports. Copyable commands: /docs/integrations#forgejo-cloud-private. Container DNS/VPN routes must reach Forgejo, not just the host browser. Verified HTTPS is required; localhost, loopback, link-local, metadata addresses, redirects and HTTP are blocked. For an internal CA, set NODE_EXTRA_CA_CERTS to a mounted trusted PEM file and keep certificate verification enabled.
+2. As a Mergwell organization owner or admin, open /settings/integrations#forgejo in Mergwell Cloud. Choose Private network connector, enter the exact HTTPS Forgejo origin and click Create connector, then Copy connector token. Save this one-time token as MERGWELL_CONNECTOR_TOKEN.
+3. On that machine, create a protected connector.env file with MERGWELL_URL=https://mergwell.ai, MERGWELL_CONNECTOR_TOKEN, FORGEJO_URL and FORGEJO_TOKEN (chmod 600). Start the connector with docker run using --env-file connector.env, --restart unless-stopped, --stop-timeout 120 and --read-only; publish no ports. Copyable commands: /docs/integrations#forgejo-cloud-private. Container DNS/VPN routes must reach Forgejo, not just the host browser. Verified HTTPS is required; localhost, loopback, link-local, metadata addresses, redirects and HTTP are blocked. For an internal CA, set NODE_EXTRA_CA_CERTS to a mounted trusted PEM file and keep certificate verification enabled.
 4. Return to Mergwell Settings > Integrations > Forgejo, click Refresh status and wait for Connector online, then click Sync repositories.
 5. In each Forgejo repository, open Settings > Webhooks > Add Webhook > Forgejo. Copy Target URL and Webhook secret from Mergwell; use POST and application/json. Under Trigger on choose Custom events… > Pull request events, selecting Modification and Synchronized. Also select Comments in that same group for PR commands. Keep Active checked and save the webhook. Forgejo sends these webhooks directly to Mergwell Cloud.
 6. Follow /docs/integrations#forgejo-cloud-private for repository readiness and your first PR, with automatic preparation. Keep the connector running for indexing and reviews.
@@ -410,11 +410,11 @@ Anthropic API key for Claude (reviews and chat).`,
       {
         heading: "Quick Start with Docker",
         text: `1. Clone the repository: git clone https://github.com/octopusreview/octopus.git
-2. Create a .env file with your configuration (an auto-generator is provided on the docs page). Pin OCTOPUS_VERSION to the release tag you want to run.
+2. Create a .env file with your configuration (an auto-generator is provided on the docs page). Pin MERGWELL_VERSION to the release tag you want to run.
 3. Pull the prebuilt self-host image: docker compose -f docker-compose.selfhost.yml pull
 4. Start the stack: docker compose -f docker-compose.selfhost.yml up -d
-5. Run database migrations from a repo checkout matching OCTOPUS_VERSION (the runtime image does not ship the Prisma CLI or migration files): cd packages/db && DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma migrate deploy
-6. Access Mergwell at http://localhost:43300 (set OCTOPUS_PORT to override the default 43300).
+5. Run database migrations from a repo checkout matching MERGWELL_VERSION (the runtime image does not ship the Prisma CLI or migration files): cd packages/db && DATABASE_URL=postgresql://octopus:octopus@localhost:43332/octopus bunx prisma migrate deploy
+6. Access Mergwell at http://localhost:43300 (set MERGWELL_PORT to override the default 43300).
 The self-host compose file includes PostgreSQL and Qdrant containers.`,
       },
       {

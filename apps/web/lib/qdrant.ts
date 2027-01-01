@@ -110,7 +110,7 @@ const COLLECTION_NAME = "code_chunks";
 // Dense-vector dim resolved from env via getEmbedConfig() (default 3072 for
 // text-embedding-3-large) so self-hosters can swap to Ollama embeddings (eg.
 // 768 for nomic-embed-text) without source edits. Resolved once at module
-// load; changing OCTOPUS_EMBED_DIM after collections exist requires recreating
+// load; changing MERGWELL_EMBED_DIM after collections exist requires recreating
 // them, since different models produce non-comparable vectors.
 const VECTOR_SIZE = getEmbedConfig().dim;
 /**

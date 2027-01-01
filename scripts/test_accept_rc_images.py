@@ -89,7 +89,7 @@ class AcceptanceTest(unittest.TestCase):
                 if fixture:
                     stdout = json.dumps({"schema": 1, "checks": [] if failure == "fixture" else acceptance.CHECKS})
                 else:
-                    stderr = "wrong error" if failure == "connector" else "Set OCTOPUS_URL and FORGEJO_URL to HTTPS origins\n"
+                    stderr = "wrong error" if failure == "connector" else "Set MERGWELL_URL and FORGEJO_URL to HTTPS origins\n"
                     code = 1
             elif args[0] == "inspect":
                 stdout = "1" if created[args[-1]][0] == "forgejo-connector" else "0"

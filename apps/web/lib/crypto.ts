@@ -4,6 +4,7 @@ import {
   createHash,
   randomBytes,
 } from "node:crypto";
+import { mergwellEnv } from "@/lib/env-name";
 
 const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 12;
@@ -11,51 +12,51 @@ const AUTH_TAG_LENGTH = 16;
 
 // ── Key resolution ───────────────────────────────────────────────────────────
 //
-// Data encryption uses OCTOPUS_DATA_KEY when set, otherwise falls back to the
+// Data encryption uses MERGWELL_DATA_KEY when set, otherwise falls back to the
 // legacy `sha256(BETTER_AUTH_SECRET)` derivation. Splitting the data key off
 // the auth secret means BETTER_AUTH_SECRET can be rotated (for session/CSRF
 // reasons) without invalidating every encrypted row in the database.
 //
 // Bootstrap paths for an existing deployment:
 //
-//   1. Zero-migration: set OCTOPUS_DATA_KEY to the hex-encoded current key
+//   1. Zero-migration: set MERGWELL_DATA_KEY to the hex-encoded current key
 //      (i.e. hex(sha256(BETTER_AUTH_SECRET)) of the value already in use).
 //      All existing ciphertext stays readable with bit-identical bytes, and
 //      BETTER_AUTH_SECRET can then rotate freely. Use `scripts/print-data-key.ts`
 //      to compute this value.
 //
-//   2. Fresh key: set OCTOPUS_DATA_KEY=$(openssl rand -hex 32). Existing
+//   2. Fresh key: set MERGWELL_DATA_KEY=$(openssl rand -hex 32). Existing
 //      ciphertext is still readable because decryption falls back to the legacy
 //      key when the primary key fails. New writes use the new key. Run a
 //      re-encrypt migration to flip remaining rows over the new key.
 //
-// OCTOPUS_DATA_KEY is hex-encoded 32 bytes (64 lowercase hex characters).
+// MERGWELL_DATA_KEY is hex-encoded 32 bytes (64 lowercase hex characters).
 
 function parseDataKey(raw: string): Buffer {
   const trimmed = raw.trim();
   if (!/^[0-9a-fA-F]{64}$/.test(trimmed)) {
     throw new Error(
-      "OCTOPUS_DATA_KEY must be 64 hex characters (32 bytes). Generate with: openssl rand -hex 32",
+      "MERGWELL_DATA_KEY must be 64 hex characters (32 bytes). Generate with: openssl rand -hex 32",
     );
   }
   return Buffer.from(trimmed, "hex");
 }
 
 function getPrimaryKey(): Buffer {
-  const dataKey = process.env.OCTOPUS_DATA_KEY;
+  const dataKey = mergwellEnv("DATA_KEY");
   if (dataKey) return parseDataKey(dataKey);
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret) {
-    throw new Error("OCTOPUS_DATA_KEY or BETTER_AUTH_SECRET must be set");
+    throw new Error("MERGWELL_DATA_KEY or BETTER_AUTH_SECRET must be set");
   }
   return createHash("sha256").update(secret).digest();
 }
 
 // Returns the legacy BETTER_AUTH_SECRET-derived key only when it differs from
-// the primary key (i.e. OCTOPUS_DATA_KEY is set). Used as a decryption fallback
+// the primary key (i.e. MERGWELL_DATA_KEY is set). Used as a decryption fallback
 // during the transition; returns null when no fallback is needed or available.
 function getLegacyKey(): Buffer | null {
-  if (!process.env.OCTOPUS_DATA_KEY) return null;
+  if (!mergwellEnv("DATA_KEY")) return null;
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret) return null;
   return createHash("sha256").update(secret).digest();

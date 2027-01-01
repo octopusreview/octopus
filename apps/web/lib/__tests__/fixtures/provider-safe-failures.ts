@@ -29,7 +29,7 @@ for (provider of ["openai", "ollama"]) {
     assert.ok(error instanceof EmbeddingDimensionError);
     assert.equal(error.actual, 2);
     assert.equal(error.configured, 3);
-    assert.match(error.message, /returned 2 dimensions; OCTOPUS_EMBED_DIM is 3/);
+    assert.match(error.message, /returned 2 dimensions; MERGWELL_EMBED_DIM is 3/);
     return true;
   });
   vector = [1, 2, 3];

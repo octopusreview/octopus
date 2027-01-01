@@ -17,16 +17,18 @@
  * comparable. The dim-mismatch errors thrown in `embeddings.ts` surface
  * that with an actionable message instead of a cryptic Qdrant 400.
  *
- * `OCTOPUS_EMBED_PROVIDER` (default: openai) — "openai" | "ollama".
- * `OCTOPUS_EMBED_MODEL`    — model id passed to the provider. Sensible
+ * `MERGWELL_EMBED_PROVIDER` (default: openai) — "openai" | "ollama".
+ * `MERGWELL_EMBED_MODEL`    — model id passed to the provider. Sensible
  *                            defaults per provider (see `defaultModel`).
- * `OCTOPUS_EMBED_DIM`      — vector dimension. Defaults match the model.
- * `OCTOPUS_OLLAMA_BASE_URL`— Ollama HTTP endpoint for embeddings (default
+ * `MERGWELL_EMBED_DIM`      — vector dimension. Defaults match the model.
+ * `MERGWELL_OLLAMA_BASE_URL`— Ollama HTTP endpoint for embeddings (default
  *                            `http://localhost:11434`). Kept separate from
  *                            per-org `Organization.ollamaBaseUrl` because
  *                            embedding is a system-level concern that runs
  *                            outside any org context (eg. docs indexing).
  */
+
+import { mergwellEnv } from "@/lib/env-name";
 
 export type EmbedProvider = "openai" | "ollama";
 
@@ -67,15 +69,15 @@ function parseProvider(raw: string | undefined): EmbedProvider {
  * job, called separately at startup). Safe to call on every request.
  */
 export function getEmbedConfig(): EmbedConfig {
-  const provider = parseProvider(process.env.OCTOPUS_EMBED_PROVIDER);
-  const model = process.env.OCTOPUS_EMBED_MODEL?.trim() || defaultModel(provider);
-  const dimEnv = process.env.OCTOPUS_EMBED_DIM?.trim();
+  const provider = parseProvider(mergwellEnv("EMBED_PROVIDER"));
+  const model = mergwellEnv("EMBED_MODEL")?.trim() || defaultModel(provider);
+  const dimEnv = mergwellEnv("EMBED_DIM")?.trim();
   const dim = dimEnv && /^\d+$/.test(dimEnv) ? Number(dimEnv) : defaultDim(provider, model);
 
   const config: EmbedConfig = { provider, model, dim };
   if (provider === "ollama") {
     config.ollamaBaseUrl =
-      process.env.OCTOPUS_OLLAMA_BASE_URL?.trim().replace(/\/+$/, "") ||
+      mergwellEnv("OLLAMA_BASE_URL")?.trim().replace(/\/+$/, "") ||
       "http://localhost:11434";
   }
   return config;

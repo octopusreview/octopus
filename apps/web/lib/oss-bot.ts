@@ -9,21 +9,22 @@
  */
 
 import { getFileContent } from "@/lib/github";
+import { mergwellEnv } from "@/lib/env-name";
 
 /** Maintainer-controlled opt-in marker, under its current name and its earlier one. Either file on the default branch is consent. */
 export const CONSENT_FILE_PATHS = [".github/mergwell.yml", ".github/octopus.yml"];
 
 /** The shared bot account's GitHub token (a classic PAT with public_repo scope). */
 export function getBotToken(): string {
-  const token = process.env.OCTOPUS_BOT_GITHUB_TOKEN;
+  const token = mergwellEnv("BOT_GITHUB_TOKEN");
   if (!token) {
-    throw new Error("OCTOPUS_BOT_GITHUB_TOKEN is not configured");
+    throw new Error("MERGWELL_BOT_GITHUB_TOKEN is not configured");
   }
   return token;
 }
 
 export function isBotAccountConfigured(): boolean {
-  return Boolean(process.env.OCTOPUS_BOT_GITHUB_TOKEN);
+  return Boolean(mergwellEnv("BOT_GITHUB_TOKEN"));
 }
 
 /**

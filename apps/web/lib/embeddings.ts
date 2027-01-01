@@ -43,7 +43,7 @@ function estimateTokens(text: string): number {
 
 /**
  * Embed an array of input texts using the configured provider (OpenAI or
- * Ollama). Provider selection is process-wide via `OCTOPUS_EMBED_PROVIDER`
+ * Ollama). Provider selection is process-wide via `MERGWELL_EMBED_PROVIDER`
  * + friends — see `embed-config.ts`. Returns one vector per input; empty
  * arrays for inputs that were filtered out (whitespace-only, etc.) so
  * callers can keep the input → output positional mapping.
@@ -76,7 +76,7 @@ export async function createEmbeddings(
   // Organization.defaultEmbedModelId → platform default → text-embedding-3-large)
   // ALWAYS returns a non-empty string, so applying it in Ollama mode would send
   // an OpenAI model name to Ollama's /api/embed and fail. In Ollama mode the
-  // env-configured model (OCTOPUS_EMBED_MODEL) always wins; system-level
+  // env-configured model (MERGWELL_EMBED_MODEL) always wins; system-level
   // embeddings (no org context) also use the env model.
   //
   // Caveat: an OpenAI org-level override must produce vectors with the same dim
@@ -192,7 +192,7 @@ async function embedWithOpenAI(
     }
     // Dim-mismatch check lives OUTSIDE the try above so the split-retry
     // catch can't accidentally swallow / retry it. A misconfigured
-    // OCTOPUS_EMBED_DIM should fail loud and bubble to the caller, not
+    // MERGWELL_EMBED_DIM should fail loud and bubble to the caller, not
     // get bisected into smaller and smaller still-wrong batches.
     if (res.data.length > 0) {
       const gotDim = res.data[0].embedding.length;
@@ -239,7 +239,7 @@ async function embedWithOllama(
   signal?: AbortSignal,
 ): Promise<{ vectors: number[][]; promptTokens: number }> {
   if (!config.ollamaBaseUrl) {
-    throw new Error("Ollama embeddings selected but OCTOPUS_OLLAMA_BASE_URL not configured");
+    throw new Error("Ollama embeddings selected but MERGWELL_OLLAMA_BASE_URL not configured");
   }
   // Defense-in-depth: even though the URL is operator-controlled via env
   // (low SSRF risk), route it through the same validator the per-org BYOK

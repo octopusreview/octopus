@@ -14,11 +14,13 @@ class CloudHttpError extends Error {
 
 function configuration(env: NodeJS.ProcessEnv) {
   if (env.NODE_TLS_REJECT_UNAUTHORIZED === "0") throw new Error("TLS verification must remain enabled");
-  if (!env.OCTOPUS_URL || !env.FORGEJO_URL) throw new Error("Set OCTOPUS_URL and FORGEJO_URL to HTTPS origins");
-  const cloud = normalizeForgejoHost(env.OCTOPUS_URL, { allowPrivate: true });
+  // MERGWELL_*, or OCTOPUS_*, the names before the rename.
+  const url = env.MERGWELL_URL || env.OCTOPUS_URL;
+  if (!url || !env.FORGEJO_URL) throw new Error("Set MERGWELL_URL and FORGEJO_URL to HTTPS origins");
+  const cloud = normalizeForgejoHost(url, { allowPrivate: true });
   const host = normalizeForgejoHost(env.FORGEJO_URL, { allowPrivate: true });
-  const token = env.OCTOPUS_CONNECTOR_TOKEN;
-  if (!token || !/^ofc_[a-f0-9]{64}$/.test(token)) throw new Error("Set a valid OCTOPUS_CONNECTOR_TOKEN");
+  const token = env.MERGWELL_CONNECTOR_TOKEN || env.OCTOPUS_CONNECTOR_TOKEN;
+  if (!token || !/^ofc_[a-f0-9]{64}$/.test(token)) throw new Error("Set a valid MERGWELL_CONNECTOR_TOKEN");
   const forgejoToken = env.FORGEJO_TOKEN;
   if (!forgejoToken || forgejoToken.length > 4096 || /[\r\n]/.test(forgejoToken)) throw new Error("Set FORGEJO_TOKEN to the local Forgejo access token");
   return { cloud, host, token, forgejoToken };

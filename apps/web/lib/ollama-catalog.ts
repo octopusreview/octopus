@@ -50,7 +50,7 @@ export const OLLAMA_CATALOG: OllamaCatalogEntry[] = [
     category: "embedding",
     sizeGb: 0.28,
     ramHint: "2 GB RAM",
-    blurb: "768-dimension code/text embeddings for retrieval (OCTOPUS_EMBED_DIM=768).",
+    blurb: "768-dimension code/text embeddings for retrieval (MERGWELL_EMBED_DIM=768).",
   },
 ];
 

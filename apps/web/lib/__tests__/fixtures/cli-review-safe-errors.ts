@@ -52,7 +52,7 @@ for (const call of calls) {
   assert.deepEqual(logs.at(-1)?.[1], { name: "Error", category: "embedding_dimension_mismatch" });
   assert.equal(dimensionResponse.status, 500);
   assert.deepEqual(await dimensionResponse.json(), { error: process.env.NODE_ENV === "development"
-    ? "Embedding returned 2 dimensions; OCTOPUS_EMBED_DIM is 3. Check the embedding model and configured dimension."
+    ? "Embedding returned 2 dimensions; MERGWELL_EMBED_DIM is 3. Check the embedding model and configured dimension."
     : "Review generation failed" });
   failure = new MissingEmbeddingKeyError();
   failure.message = "synthetic-provider-secret";
@@ -89,7 +89,7 @@ for (const call of calls) {
   failure = new EmbeddingDimensionError(Number.MAX_SAFE_INTEGER, 3);
   const invalidResponse = await call();
   assert.deepEqual(await invalidResponse.json(), { error: process.env.NODE_ENV === "development"
-    ? "Embedding dimensions do not match OCTOPUS_EMBED_DIM. Check the embedding model and configured dimension."
+    ? "Embedding dimensions do not match MERGWELL_EMBED_DIM. Check the embedding model and configured dimension."
     : "Review generation failed" });
   assert.ok(!inspect(logs, { depth: 10 }).includes("synthetic-provider-secret"));
   failure = new ReviewConfigError("Safe configuration advice");

@@ -17,7 +17,7 @@ import { generateSparseVector } from "@/lib/sparse-vector";
 import { getEmbedConfig } from "@/lib/embed-config";
 
 // Match the dim the app uses (env-resolved via getEmbedConfig, default 3072)
-// so a self-hoster on a non-default OCTOPUS_EMBED_DIM recreates collections
+// so a self-hoster on a non-default MERGWELL_EMBED_DIM recreates collections
 // at the right size instead of a hardcoded 3072.
 const VECTOR_SIZE = getEmbedConfig().dim;
 const SPARSE_VECTOR_NAME = "sparse";

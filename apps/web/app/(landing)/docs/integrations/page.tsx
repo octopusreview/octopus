@@ -258,17 +258,17 @@ export default function IntegrationsPage() {
             <ForgejoSetupStep number={2} location="In Mergwell Cloud" title="Create the connector token">
               <a href="/settings/integrations#forgejo" className="inline-flex min-h-10 items-center rounded-lg bg-cyan-400 px-4 py-2 font-medium text-black transition-colors hover:bg-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400">Open Forgejo settings</a>
               <p>In <strong className="text-white">Settings → Integrations → Forgejo</strong>, select <strong className="text-white">Private network connector</strong>. Enter your exact HTTPS Forgejo address and click <strong className="text-white">Create connector</strong>.</p>
-              <p>Click <strong className="text-white">Copy connector token</strong> and save it securely; it is shown only once. This separate token pairs your local connector with Mergwell and becomes <code className="break-all">OCTOPUS_CONNECTOR_TOKEN</code> below.</p>
+              <p>Click <strong className="text-white">Copy connector token</strong> and save it securely; it is shown only once. This separate token pairs your local connector with Mergwell and becomes <code className="break-all">MERGWELL_CONNECTOR_TOKEN</code> below.</p>
             </ForgejoSetupStep>
 
             <ForgejoSetupStep number={3} location="On the connector machine" title="Create your configuration file">
               <p>Create a file named <code>connector.env</code> and paste this template. Replace the example address and both token placeholders.</p>
-              <CodeBlock title="connector.env">{`OCTOPUS_URL=https://mergwell.ai
-OCTOPUS_CONNECTOR_TOKEN=YOUR_CONNECTOR_CREDENTIAL
+              <CodeBlock title="connector.env">{`MERGWELL_URL=https://mergwell.ai
+MERGWELL_CONNECTOR_TOKEN=YOUR_CONNECTOR_CREDENTIAL
 FORGEJO_URL=https://forgejo.internal.example
 FORGEJO_TOKEN=YOUR_FORGEJO_PERSONAL_ACCESS_TOKEN`}</CodeBlock>
               <dl className="space-y-3 rounded-lg bg-white/[0.04] p-3">
-                <div><dt className="font-medium text-white"><code className="break-all">OCTOPUS_CONNECTOR_TOKEN</code></dt><dd>The one-time token from Mergwell in step 2.</dd></div>
+                <div><dt className="font-medium text-white"><code className="break-all">MERGWELL_CONNECTOR_TOKEN</code></dt><dd>The one-time token from Mergwell in step 2.</dd></div>
                 <div><dt className="font-medium text-white"><code>FORGEJO_TOKEN</code></dt><dd>The personal access token from Forgejo in step 1.</dd></div>
               </dl>
               <p>Keep this file private and out of your Git repositories.</p>

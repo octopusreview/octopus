@@ -13,9 +13,9 @@
 # To use Ollama for embeddings too (not just the review LLM), also set in .env
 # BEFORE first indexing — switching providers later needs a re-index because
 # different models produce non-comparable vectors:
-#   OCTOPUS_EMBED_PROVIDER=ollama
-#   OCTOPUS_EMBED_MODEL=nomic-embed-text
-#   OCTOPUS_EMBED_DIM=768
+#   MERGWELL_EMBED_PROVIDER=ollama
+#   MERGWELL_EMBED_MODEL=nomic-embed-text
+#   MERGWELL_EMBED_DIM=768
 services:
   ollama:
     image: ollama/ollama:latest
@@ -25,10 +25,10 @@ services:
     # anyone who can reach the host. The web service reaches Ollama over the
     # compose network regardless of this mapping — the host port is only for
     # direct access (e.g. `ollama pull` from the host). Override with
-    # OCTOPUS_OLLAMA_BIND=0.0.0.0 in `.env` only if you genuinely need remote
+    # MERGWELL_OLLAMA_BIND=0.0.0.0 in `.env` only if you genuinely need remote
     # access AND have auth / a proxy in front.
     ports:
-      - "${OCTOPUS_OLLAMA_BIND:-127.0.0.1}:43311:11434"
+      - "${MERGWELL_OLLAMA_BIND:-${OCTOPUS_OLLAMA_BIND:-127.0.0.1}}:43311:11434"
     volumes:
       - ollama_data:/root/.ollama
     healthcheck:
@@ -53,10 +53,12 @@ services:
   web:
     # Point the app at the in-cluster Ollama. These override .env so the
     # service hostname resolves on the compose network. OLLAMA_SERVER_URL is
-    # the review-LLM provider base; OCTOPUS_OLLAMA_BASE_URL is the embeddings
+    # the review-LLM provider base; MERGWELL_OLLAMA_BASE_URL is the embeddings
     # base — set both so either use works without further config.
     environment:
       - OLLAMA_SERVER_URL=http://ollama:11434
+      - MERGWELL_OLLAMA_BASE_URL=http://ollama:11434
+      # Images before 1.4.48 read only the earlier name. Drop this line once none are in use.
       - OCTOPUS_OLLAMA_BASE_URL=http://ollama:11434
     depends_on:
       ollama:

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { mergwellEnv } from "@/lib/env-name";
 
 export const MARKETING_RECEIVER = "https://ads.weezboo.com/api/conversion-events";
 const MAX_BODY_BYTES = 16 * 1024;
@@ -67,7 +68,7 @@ export function registrationVoidEvent(userId: string, bannedAt: Date): Conversio
 export function resolveMarketingConfig(env: Record<string, string | undefined>): MarketingConfig | null {
   if (!env.UNIFIED_ADS_ENABLED || env.UNIFIED_ADS_ENABLED === "false") return null;
   if (env.UNIFIED_ADS_ENABLED !== "true") throw new Error("UNIFIED_ADS_ENABLED must be true or false");
-  if (env.NEXT_PUBLIC_OCTOPUS_SELF_HOSTED === "true" || env.OCTOPUS_SELF_HOSTED === "true") {
+  if (env.NEXT_PUBLIC_OCTOPUS_SELF_HOSTED === "true" || mergwellEnv("SELF_HOSTED", env) === "true") {
     throw new Error("Unified Ads collection is only supported for the hosted application");
   }
   const sourceId = env.UNIFIED_ADS_SOURCE_ID ?? "";

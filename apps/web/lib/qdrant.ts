@@ -784,6 +784,7 @@ export async function searchChatChunks(
   const qdrant = getQdrantClient();
   try {
     // Chunk payloads carry the message author, not the share state, so scope by the conversations this user may open.
+    // shortcut: every visible id goes into the filter, cap by recency if an organization reaches thousands of chats.
     const visible = await prisma.chatConversation.findMany({
       where: { organizationId: orgId, deletedAt: null, OR: [{ userId }, { isShared: true }] },
       select: { id: true },

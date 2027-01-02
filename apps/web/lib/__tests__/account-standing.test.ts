@@ -56,6 +56,7 @@ const client = {
     findMany: mock(() => Promise.resolve(deviceRows)),
     groupBy: mock(() => Promise.resolve(sharedGroups)),
   },
+  organizationMember: { findFirst: mock(async () => ({ id: "m1" })) },
   orgApiToken: {
     findUnique: mock(() => Promise.resolve(apiTokenRow)),
     update: mock(() => Promise.resolve({})),

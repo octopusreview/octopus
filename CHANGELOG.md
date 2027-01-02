@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.49] - 2027-01-02
+
+### Security
+
+- Magic-link sign-in tokens are now stored hashed. This closes a published weakness in the sign-in library (GHSA-965c-763c-88jm) that affected installations using magic links together with Google, GitHub or Microsoft sign-in. If you self-host, update to this version. A magic link requested before the update no longer works; request a new one.
+
 ## [1.4.48] - 2027-01-01
 
 ### Changed

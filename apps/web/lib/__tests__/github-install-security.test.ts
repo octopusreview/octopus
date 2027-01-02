@@ -17,6 +17,11 @@ let installationAccessible = false;
 let clientCredentialsConfigured = true;
 let existingBinding: { id: string; deletedAt: Date | null } | null = null;
 let repositoryListingFails = false;
+let membership: { organizationId: string; role: string; scopes: string[] } | null = null;
+let installationAccount: { id: number; type: string } = { id: 7, type: "User" };
+let githubUserId = 7;
+let installationRepos: Array<{ id: number }> = [];
+let userRepos: Array<{ id: number; permissions: { admin: boolean } }> = [];
 const setupUpdates: Array<Record<string, unknown>> = [];
 
 const TEST_PRIVATE_KEY = crypto
@@ -93,16 +98,22 @@ globalThis.fetch = mock((input: string | URL | Request) => {
   if (url.startsWith("https://api.github.com/user/installations?")) {
     return Promise.resolve(
       Response.json({
-        installations: installationAccessible ? [{ id: 424242 }] : [],
+        installations: installationAccessible ? [{ id: 424242, account: installationAccount }] : [],
       }),
     );
+  }
+  if (url === "https://api.github.com/user") {
+    return Promise.resolve(Response.json({ id: githubUserId }));
+  }
+  if (url.startsWith("https://api.github.com/user/installations/424242/repositories?")) {
+    return Promise.resolve(Response.json({ repositories: userRepos }));
   }
   if (url === "https://api.github.com/app/installations/424242/access_tokens") {
     return Promise.resolve(Response.json({ token: "installation-token" }));
   }
   if (url.startsWith("https://api.github.com/installation/repositories?")) {
     if (repositoryListingFails) return Promise.resolve(new Response("fixture provider error", { status: 500 }));
-    return Promise.resolve(Response.json({ repositories: [] }));
+    return Promise.resolve(Response.json({ repositories: installationRepos }));
   }
   throw new Error(`Unexpected GitHub request in test: ${url}`);
 }) as typeof fetch;
@@ -110,7 +121,7 @@ globalThis.fetch = mock((input: string | URL | Request) => {
 mock.module("@octopus/db", () => ({
   prisma: {
     organizationMember: {
-      findFirst: () => Promise.resolve({ organizationId: "org_victim" }),
+      findFirst: () => Promise.resolve(membership),
     },
     organization: {
       findUnique: ({ where }: { where: { githubInstallationId?: number } }) => Promise.resolve(where.githubInstallationId ? existingBinding : { githubInstallationId: boundInstallationId }),
@@ -160,6 +171,11 @@ beforeEach(() => {
   existingBinding = null;
   repositoryListingFails = false;
   setupUpdates.length = 0;
+  membership = { organizationId: "org_victim", role: "owner", scopes: [] };
+  installationAccount = { id: 7, type: "User" };
+  githubUserId = 7;
+  installationRepos = [];
+  userRepos = [];
   redisSet.mockReset();
   redisSet.mockImplementation(() => Promise.resolve("OK"));
   redisGet.mockReset();
@@ -583,5 +599,96 @@ describe("GitHub installation UI entry points", () => {
     expect(location.searchParams.get("callbackUrl")).toBe(
       "/api/github/install?orgId=org_victim&returnTo=%2Frepositories",
     );
+  });
+});
+
+describe("GitHub connect requires integrations:manage", () => {
+  function verificationState(nonce: string) {
+    requestCookies.set(GITHUB_INSTALL_STATE_COOKIE, nonce);
+    installationAccessible = true;
+    return signInstallationVerificationState({
+      uid: "user_victim", oid: "org_victim", rt: "/settings/integrations", nonce, installationId: 424242,
+    });
+  }
+
+  it("refuses to start the install for a plain member", async () => {
+    membership = { organizationId: "org_victim", role: "member", scopes: [] };
+    const response = await GET_INSTALL(installRequest({ orgId: "org_victim" }));
+    const location = new URL(response.headers.get("location")!);
+    expect(location.origin).toBe("https://app.test");
+    expect(location.searchParams.get("error")).toBe("insufficient_role");
+  });
+
+  it("lets the owner of a new organization start the install", async () => {
+    const response = await GET_INSTALL(installRequest({ orgId: "org_victim" }));
+    const location = new URL(response.headers.get("location")!);
+    expect(location.origin).toBe("https://github.com");
+    expect(location.pathname).toBe("/apps/octopus-review/installations/new");
+  });
+
+  it("lets a member granted integrations:manage start the install", async () => {
+    membership = { organizationId: "org_victim", role: "member", scopes: ["integrations:manage"] };
+    const response = await GET_INSTALL(installRequest({ orgId: "org_victim" }));
+    expect(new URL(response.headers.get("location")!).origin).toBe("https://github.com");
+  });
+
+  it("refuses both callback phases for a plain member and binds nothing", async () => {
+    membership = { organizationId: "org_victim", role: "member", scopes: [] };
+    const nonce = "member-begin-nonce";
+    requestCookies.set(GITHUB_INSTALL_STATE_COOKIE, nonce);
+    const begin = await GET(callbackRequest({
+      state: signInstallState({ uid: "user_victim", oid: "org_victim", rt: "/settings/integrations", nonce }),
+      installation_id: "424242",
+    }));
+    expect(new URL(begin.headers.get("location")!).searchParams.get("error")).toBe("insufficient_role");
+
+    const finish = await GET(callbackRequest({ state: verificationState("member-finish-nonce"), code: "one-time-code" }));
+    expect(new URL(finish.headers.get("location")!).searchParams.get("error")).toBe("insufficient_role");
+    expect(boundInstallationId).toBeNull();
+    expect(organizationUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("GitHub installation ownership proof", () => {
+  async function finish() {
+    const nonce = "ownership-nonce";
+    requestCookies.set(GITHUB_INSTALL_STATE_COOKIE, nonce);
+    installationAccessible = true;
+    const state = signInstallationVerificationState({
+      uid: "user_victim", oid: "org_victim", rt: "/settings/integrations", nonce, installationId: 424242,
+    });
+    const response = await GET(callbackRequest({ state, code: "one-time-code" }));
+    return new URL(response.headers.get("location")!).searchParams.get("error");
+  }
+
+  it("refuses a personal-account installation when the GitHub user is not that account", async () => {
+    githubUserId = 8;
+    expect(await finish()).toBe("installation_not_accessible");
+    expect(boundInstallationId).toBeNull();
+  });
+
+  it("refuses an organization installation when the user administers only some covered repositories", async () => {
+    installationAccount = { id: 900, type: "Organization" };
+    installationRepos = [{ id: 1 }, { id: 2 }];
+    userRepos = [{ id: 1, permissions: { admin: true } }];
+    expect(await finish()).toBe("installation_not_accessible");
+
+    userRepos = [{ id: 1, permissions: { admin: true } }, { id: 2, permissions: { admin: false } }];
+    expect(await finish()).toBe("installation_not_accessible");
+    expect(boundInstallationId).toBeNull();
+  });
+
+  it("refuses an organization installation that covers no repositories", async () => {
+    installationAccount = { id: 900, type: "Organization" };
+    expect(await finish()).toBe("installation_not_accessible");
+    expect(boundInstallationId).toBeNull();
+  });
+
+  it("binds an organization installation when the user administers every covered repository", async () => {
+    installationAccount = { id: 900, type: "Organization" };
+    installationRepos = [{ id: 1 }, { id: 2 }];
+    userRepos = [{ id: 2, permissions: { admin: true } }, { id: 1, permissions: { admin: true } }];
+    expect(await finish()).toBeNull();
+    expect(boundInstallationId).toBe(424242);
   });
 });

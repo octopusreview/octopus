@@ -38,16 +38,19 @@ export async function authenticateApiToken(request: Request) {
     return null;
   }
 
-  // User-session child tokens follow current membership and parent revocation.
+  // User-session child tokens also follow parent revocation.
   if (apiToken.cliUserTokenId) {
     const parent = apiToken.cliUserToken;
-    if (!parent || parent.deletedAt || parent.expiresAt <= new Date() || parent.userId !== apiToken.createdById || apiToken.createdBy.bannedAt) return null;
-    const member = await prisma.organizationMember.findFirst({
-      where: { organizationId: apiToken.organizationId, userId: apiToken.createdById, deletedAt: null },
-      select: { id: true },
-    });
-    if (!member) return null;
+    if (!parent || parent.deletedAt || parent.expiresAt <= new Date() || parent.userId !== apiToken.createdById) return null;
   }
+
+  // Every token acts as its creator, so it follows the creator's ban and current membership.
+  if (apiToken.createdBy.bannedAt) return null;
+  const member = await prisma.organizationMember.findFirst({
+    where: { organizationId: apiToken.organizationId, userId: apiToken.createdById, deletedAt: null },
+    select: { id: true },
+  });
+  if (!member) return null;
 
   // Check if org is banned
   if (apiToken.organization.bannedAt || apiToken.organization.deletedAt) {

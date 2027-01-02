@@ -15,7 +15,8 @@ import {
 import { logAiUsage } from "@/lib/ai-usage";
 import { getReviewModel } from "@/lib/ai-client";
 import { streamChat } from "@/lib/chat-stream";
-import { isOrgOverSpendLimit } from "@/lib/cost";
+import { getOrgSpendLimitStatus } from "@/lib/cost";
+import { CHAT_SPEND_ROUTE, chatSpendLimitMessage } from "@/lib/chat-guard";
 import { generateSparseVector } from "@/lib/sparse-vector";
 
 const STALE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -87,9 +88,10 @@ export async function processNextInQueue(conversationId: string): Promise<void> 
     const message = nextEntry.content;
 
     // Spend limit check
-    if (await isOrgOverSpendLimit(orgId)) {
-      console.warn(`[chat] Org ${orgId} over spend limit — rejecting chat`);
-      const limitMsg = "Your organization has reached its monthly AI usage limit. Please add your own API keys in Settings to continue using chat.";
+    const spendStatus = await getOrgSpendLimitStatus(orgId, undefined, CHAT_SPEND_ROUTE);
+    if (spendStatus.blocked) {
+      console.warn(`[chat] Org ${orgId} over spend limit (${spendStatus.reason}) — rejecting chat`);
+      const limitMsg = chatSpendLimitMessage(spendStatus.reason);
       const savedMsg = await prisma.chatMessage.create({
         data: { role: "assistant", content: limitMsg, conversationId },
       });
@@ -159,7 +161,7 @@ export async function processNextInQueue(conversationId: string): Promise<void> 
       repoIds.length > 0 ? searchCodeChunksAcrossRepos(repoIds, queryVector, 15, embeddingInput) : Promise.resolve([]),
       searchKnowledgeChunks(orgId, queryVector, 8, embeddingInput),
       searchReviewChunks(orgId, queryVector, 5, embeddingInput),
-      searchChatChunks(orgId, queryVector, 5, conversation.id, embeddingInput),
+      searchChatChunks(orgId, nextEntry.userId, queryVector, 5, conversation.id, embeddingInput),
       searchDiagramChunks(orgId, queryVector, 3, embeddingInput),
     ]);
 
@@ -289,6 +291,7 @@ ${chatHistoryContext || "No relevant previous conversations found."}
     // Log usage against the provider that actually served the response.
     await logAiUsage({
       provider: result.provider,
+      usedOwnKey: result.usedOwnKey,
       model: chatModel,
       operation: "chat",
       ...result.usage,

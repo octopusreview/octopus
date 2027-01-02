@@ -219,7 +219,7 @@ function orgOwnsKeyForProvider(
 export async function getOrgSpendLimitStatus(
   orgId: string,
   repoId?: string,
-  resolvedRoute?: { model: string; provider: import("./providers").AiProvider },
+  resolvedRoute?: { model: string; provider: import("./providers").AiProvider; usedOwnKey?: boolean },
 ): Promise<SpendLimitResult> {
   const org = await prisma.organization.findUnique({
     where: { id: orgId },
@@ -262,7 +262,7 @@ export async function getOrgSpendLimitStatus(
       ]);
       return getProviderForModel(await getReviewModel(orgId, repoId));
     })();
-    if (orgOwnsKeyForProvider(org, provider)) return { blocked: false };
+    if (resolvedRoute?.usedOwnKey ?? orgOwnsKeyForProvider(org, provider)) return { blocked: false };
   } catch (err) {
     console.error("[cost] spend-gate provider resolution failed; using strict BYOK check:", safeErrorDetails(err instanceof AiProviderFailure ? err.details : err));
     if (org.anthropicApiKey && org.openaiApiKey && org.googleApiKey) return { blocked: false };

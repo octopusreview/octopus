@@ -136,6 +136,8 @@ suite("CLI user sessions with PostgreSQL", () => {
     const device = await prisma.cliAuthSession.create({ data: { deviceCode, expiresAt: new Date(Date.now() + 60_000), userEmail: `${userId}@example.test` } });
     expect((await approval.POST(request("/api/cli/auth/approve", undefined, { deviceCode }))).status).toBe(400);
     expect((await approval.POST(request("/api/cli/auth/approve", undefined, { deviceCode, organizationId: orgIds[2] }))).status).toBe(403);
+    expect((await approval.POST(request("/api/cli/auth/approve", undefined, { deviceCode, organizationId: orgIds[0] }))).status).toBe(403);
+    await prisma.organizationMember.updateMany({ where: { userId, organizationId: orgIds[0] }, data: { scopes: ["tokens:manage"] } });
     expect((await approval.POST(request("/api/cli/auth/approve", undefined, { deviceCode, organizationId: orgIds[0] }))).status).toBe(200);
     const granted = await (await poll.GET(new NextRequest(`http://localhost/api/cli/auth/poll?device_code=${deviceCode}`))).json();
     expect(granted).toMatchObject({ scope: "organization", organization: { id: orgIds[0] } });

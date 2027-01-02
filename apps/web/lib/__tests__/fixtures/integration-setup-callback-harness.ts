@@ -8,6 +8,8 @@ process.env.BITBUCKET_REDIRECT_URI = "https://octopus.example.test/api/bitbucket
 process.env.GITLAB_CLIENT_SECRET = "fixture-secret";
 process.env.GITLAB_REDIRECT_URI = "https://octopus.example.test/api/gitlab/callback";
 mock.module("server-only", () => ({}));
+// The pinned GitLab transport has its own test; these fixtures intercept fetch.
+mock.module("@/lib/gitlab-http", () => ({ gitlabFetch: (_host: string, url: string, init?: RequestInit) => globalThis.fetch(url, init), normalizeGitlabHost: (value: string) => value, checkGitlabHost: async (value: string) => new URL(value).origin, gitlabCloneOptions: async (origin: string) => ({ origin, gitArgs: [] }) }));
 mock.module("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => ({ value: "fixture-cookie" }), delete: () => {} }) }));
 mock.module("@/lib/auth", () => ({ auth: { api: { getSession: async () => ({ user: { id: "user" } }) } } }));
 mock.module("@/lib/integration-oauth-state", () => ({ integrationOAuthStateCookie: () => "fixture", verifyIntegrationOAuthState: () => ({ ok: true, state: { orgId: "org", userId: "user", context: { workspaceSlug: "workspace" } } }) }));
@@ -143,7 +145,6 @@ try {
       const response = await gitlab(callbackRequest);
       for (const [index, options] of requests.entries()) {
         assert.ok(options?.signal instanceof AbortSignal, `${stage}: ${failure}: signal`);
-        assert.equal(options?.redirect, "error", `${stage}: ${failure}: redirect`);
         assert.equal(deadlines[index]?.milliseconds, 15_000, `${stage}: ${failure}: deadline`);
         assert.equal(options.signal, deadlines[index]?.controller.signal, `${stage}: ${failure}: deadline signal`);
       }

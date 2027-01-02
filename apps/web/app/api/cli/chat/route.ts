@@ -16,11 +16,13 @@ import { buildCliChatSystemPrompt } from "@/lib/cli-chat-prompt";
 import { streamChat } from "@/lib/chat-stream";
 import { getOrgSpendLimitStatus } from "@/lib/cost";
 import {
+  CHAT_SPEND_ROUTE,
   chatScopeGuardEnabled,
   checkChatScope,
   checkFreeChatDailyCap,
   dailyCapMessage,
   OUT_OF_SCOPE_MESSAGE,
+  chatSpendLimitMessage,
 } from "@/lib/chat-guard";
 
 let anthropicClient: Anthropic | null = null;
@@ -48,12 +50,9 @@ export async function POST(request: Request) {
 
   // Spend-limit gate — reject before any AI calls or conversation state
   // changes. Mirrors the gate in /api/chat and lib/chat-queue-processor.
-  const spendStatus = await getOrgSpendLimitStatus(orgId);
+  const spendStatus = await getOrgSpendLimitStatus(orgId, undefined, CHAT_SPEND_ROUTE);
   if (spendStatus.blocked) {
-    const limitMsg =
-      spendStatus.reason === "no_credits"
-        ? "Your organization is out of credits. Top up in Settings or add your own API keys to continue."
-        : "Your organization has reached its monthly AI usage limit. Increase the limit or add your own API keys in Settings to continue.";
+    const limitMsg = chatSpendLimitMessage(spendStatus.reason);
     console.warn(`[chat-cli] Org ${orgId} over spend limit (${spendStatus.reason}) — rejecting chat`);
     return Response.json(
       { blocked: true, reason: spendStatus.reason, message: limitMsg },
@@ -85,7 +84,12 @@ export async function POST(request: Request) {
   let conversation;
   if (conversationId) {
     conversation = await prisma.chatConversation.findFirst({
-      where: { id: conversationId, organizationId: orgId },
+      where: {
+        id: conversationId,
+        organizationId: orgId,
+        deletedAt: null,
+        OR: [{ userId: result.user.id }, { isShared: true }],
+      },
       include: { messages: { orderBy: { createdAt: "asc" } } },
     });
     if (!conversation) {
@@ -156,6 +160,7 @@ export async function POST(request: Request) {
     searchReviewChunks(orgId, queryVector, 6, embeddingInput),
     requestAgentSearch({
       orgId,
+      userId: result.user.id,
       query: message,
       conversationId: conversation.id,
     }),
@@ -231,6 +236,7 @@ export async function POST(request: Request) {
 
         await logAiUsage({
           provider: result.provider,
+          usedOwnKey: result.usedOwnKey,
           model: chatModel,
           operation: "chat",
           ...result.usage,
@@ -263,6 +269,7 @@ export async function POST(request: Request) {
               : "CLI Chat";
             await logAiUsage({
               provider: "anthropic",
+              usedOwnKey: false,
               model: "claude-haiku-4-5-20251001",
               operation: "chat-title",
               inputTokens: titleResponse.usage.input_tokens,

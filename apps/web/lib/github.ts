@@ -224,50 +224,69 @@ export async function exchangeGithubAppUserCode(input: {
 }
 
 /**
- * Prove that a GitHub App user token can access the claimed installation.
- * GitHub explicitly requires this check because setup_url installation_id
- * values are caller-controlled.
+ * Prove that the GitHub user behind a GitHub App user token controls the
+ * claimed installation (setup_url installation_id values are caller-controlled).
+ * Seeing the installation in /user/installations is not enough: GitHub lists it
+ * for anyone who can access a single repository it covers.
  */
 export async function userCanAccessInstallation(
   userAccessToken: string,
   installationId: number,
 ): Promise<boolean> {
-  let page = 1;
-  while (true) {
-    const res = await fetchWithRetry(
-      `${GITHUB_API}/user/installations?per_page=100&page=${page}`,
-      {
-        headers: {
-          Authorization: `Bearer ${userAccessToken}`,
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-        },
-        signal: AbortSignal.timeout(15_000),
+  const getJson = async (path: string) => {
+    const res = await fetchWithRetry(`${GITHUB_API}${path}`, {
+      headers: {
+        Authorization: `Bearer ${userAccessToken}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
       },
-    );
-
+      signal: AbortSignal.timeout(15_000),
+    });
     if (!res.ok) {
       throw new Error(`Failed to verify GitHub installation access: ${res.status}`);
     }
+    return (await res.json()) as Record<string, unknown>;
+  };
 
-    const data = (await res.json()) as { installations?: unknown };
+  let installation: { account?: { id?: unknown; type?: unknown } | null } | undefined;
+  for (let page = 1; !installation; page++) {
+    const data = await getJson(`/user/installations?per_page=100&page=${page}`);
     if (!Array.isArray(data.installations)) {
       throw new Error("GitHub installation verification returned an invalid response");
     }
-    if (
-      data.installations.some(
-        (installation) =>
-          installation !== null &&
-          typeof installation === "object" &&
-          "id" in installation &&
-          (installation as { id?: unknown }).id === installationId,
-      )
-    ) {
-      return true;
-    }
-    if (data.installations.length < 100) return false;
-    page++;
+    installation = data.installations.find(
+      (candidate) =>
+        candidate !== null &&
+        typeof candidate === "object" &&
+        (candidate as { id?: unknown }).id === installationId,
+    );
+    if (!installation && data.installations.length < 100) return false;
   }
+
+  const account = installation.account;
+  if (account?.type === "User") {
+    const user = await getJson("/user");
+    return typeof user.id === "number" && user.id === account.id;
+  }
+
+  // The App has no Members permission, so an organization role cannot be read
+  // with this token: require admin on every repository the installation covers.
+  const covered = await listInstallationRepos(installationId);
+  if (covered.length === 0) return false;
+  const adminRepoIds = new Set<unknown>();
+  for (let page = 1; ; page++) {
+    const data = await getJson(
+      `/user/installations/${installationId}/repositories?per_page=100&page=${page}`,
+    );
+    if (!Array.isArray(data.repositories)) {
+      throw new Error("GitHub installation verification returned an invalid response");
+    }
+    for (const repo of data.repositories as Array<{ id?: unknown; permissions?: { admin?: unknown } } | null>) {
+      if (repo?.permissions?.admin === true) adminRepoIds.add(repo.id);
+    }
+    if (data.repositories.length < 100) break;
+  }
+  return covered.every((repo) => adminRepoIds.has(repo.id));
 }
 
 export async function addCommentReaction(

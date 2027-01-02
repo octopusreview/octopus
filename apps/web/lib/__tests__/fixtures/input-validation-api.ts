@@ -145,7 +145,7 @@ for (const state of [{ shared: false, deletedAt: null }, { shared: true, deleted
   deletedAt = state.deletedAt;
   for (const [handler, body] of [
     [auth, { socket_id: "1.2", channel_name: "presence-chat-chat_1" }],
-    [trigger, { channel: "presence-chat-chat_1", event: "typing" }],
+    [trigger, { channel: "presence-chat-chat_1", event: "chat-typing" }],
   ] as const) {
     effects.length = 0;
     const response = await handler(request(JSON.stringify(body)));
@@ -159,9 +159,9 @@ shared = true;
 for (const channel of ["presence-chat-chat_1", "private-telemetry-org-org_1"]) {
   assert.equal((await auth(request(JSON.stringify({ socket_id: "1.2", channel_name: channel })))).status, 200);
 }
-assert.equal((await trigger(request(JSON.stringify({ channel: "presence-chat-chat_1", event: "typing", data: { text: "🐙" } })))).status, 200);
+assert.equal((await trigger(request(JSON.stringify({ channel: "presence-chat-chat_1", event: "chat-typing", data: { text: "🐙" } })))).status, 200);
 assert.equal((await auth(request(channelBody))).status, 200);
-assert.equal((await trigger(request(triggerBody))).status, 200);
+assert.equal((await trigger(request(triggerBody))).status, 403); // org-wide channels are server-only
 assert.equal((await portal(request('{"orgId":"org_1"}'))).status, 200);
 shared = false;
 assert.equal((await share.POST(request('{"orgId":"org_1"}'), params))?.status, 200);

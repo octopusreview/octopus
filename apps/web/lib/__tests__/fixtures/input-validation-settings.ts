@@ -20,6 +20,8 @@ mock.module("@octopus/db", () => ({ prisma: {
     return where.organizationId === "org_1" ? { role, scopes: [] } : null;
   } },
   repository: { findUnique: async () => { reads.push("repository"); return null; } },
+  // Saved review models must be active catalogue rows.
+  availableModel: { findFirst: async ({ where }: { where: { modelId: string } }) => where.modelId === "review-model" ? { modelId: "review-model" } : null },
   creditTransaction: { findMany: async (args: unknown) => { transactionQueries.push(args); return []; } },
   organization: {
     findUnique: async () => ({ stripeCustomerId: null }),

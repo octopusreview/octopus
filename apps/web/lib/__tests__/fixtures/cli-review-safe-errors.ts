@@ -12,6 +12,8 @@ const review = async () => {
 };
 mock.module("@/lib/api-auth", () => ({ authenticateApiToken: async () => ({ org: { id: "org" }, user: null }) }));
 mock.module("@/lib/cost", () => ({ isOrgOverSpendLimit: async () => false }));
+mock.module("@/lib/review-routing", () => ({ resolveReviewModel: async () => "synthetic" }));
+mock.module("@/lib/ai-router", () => ({ getProviderForModel: async () => "anthropic" }));
 mock.module("@/lib/audit", () => ({ writeAuditLog: async () => {} }));
 mock.module("@/lib/external-review-activity", () => ({ withExternalReviewActivity: async (_input: unknown, fn: () => Promise<Response>) => fn() }));
 mock.module("@/lib/review-core", () => ({ ReviewConfigError, generateLocalReview: review, generateBareLocalReview: review }));

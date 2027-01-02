@@ -9,6 +9,7 @@ import { headers, cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
+import { isActiveCatalogueModel } from "@/lib/ai-client";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@octopus/db";
 import { hasOrgPermission } from "@/lib/org-permissions";
@@ -466,6 +467,7 @@ export async function updateDefaultModels(
   if (rawEffort && reviewEffort === undefined) {
     return { error: "Invalid reasoning effort." };
   }
+  if (defaultModelId && !(await isActiveCatalogueModel(defaultModelId))) return { error: "Invalid model selection." };
 
   await prisma.organization.update({
     where: { id: orgId },

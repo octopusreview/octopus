@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
+import { isActiveCatalogueModel } from "@/lib/ai-client";
 import { prisma } from "@octopus/db";
 import { hasOrgPermission } from "@/lib/org-permissions";
 import { pubby } from "@/lib/pubby";
@@ -566,6 +567,7 @@ export async function updateRepoModels(
   if (!hasOrgPermission(repo.organization.members[0], "repos:manage")) {
     return { error: "Only organization owners and admins can change model settings." };
   }
+  if (reviewModelId && !(await isActiveCatalogueModel(reviewModelId))) return { error: "Invalid model selection." };
 
   await prisma.repository.update({
     where: { id: repoId },

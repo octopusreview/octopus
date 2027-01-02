@@ -157,6 +157,8 @@ try {
       ? mode === "403" ? Response.json({ error: "fixture-hold" }, { status: 403 }) : null
       : { org, user: null } }));
     mock.module("@/lib/cost", () => ({ isOrgOverSpendLimit: async () => overLimit }));
+    mock.module("@/lib/review-routing", () => ({ resolveReviewModel: async () => "fixture" }));
+    mock.module("@/lib/ai-router", () => ({ getProviderForModel: async () => "anthropic" }));
     mock.module("@/lib/review-core", () => ({ generateLocalReview: generate, generateBareLocalReview: generate, ReviewConfigError }));
     mock.module("@/lib/audit", () => ({ writeAuditLog: async () => {} }));
     mock.module("next/headers", () => ({ headers: async () => new Headers() }));

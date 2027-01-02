@@ -16,6 +16,15 @@ async function getPlatformDefault(category: "llm" | "embedding"): Promise<string
   }
 }
 
+/** Only an active catalogue model may run or be saved: every row carries a price, so any other id would run unbilled. */
+export async function isActiveCatalogueModel(modelId: string): Promise<boolean> {
+  try {
+    return !!(await prisma.availableModel.findFirst({ where: { modelId, isActive: true }, select: { modelId: true } }));
+  } catch {
+    return false;
+  }
+}
+
 export interface ResolvedReviewModel {
   model: string;
   /** true when the model came from an explicit repo/org pin (not the platform default). */
@@ -34,14 +43,14 @@ export async function resolveReviewModelPin(orgId: string, repoId?: string): Pro
       where: { id: repoId },
       select: { reviewModelId: true },
     });
-    if (repo?.reviewModelId) return { model: repo.reviewModelId, pinned: true };
+    if (repo?.reviewModelId && await isActiveCatalogueModel(repo.reviewModelId)) return { model: repo.reviewModelId, pinned: true };
   }
 
   const org = await prisma.organization.findUnique({
     where: { id: orgId },
     select: { defaultModelId: true },
   });
-  if (org?.defaultModelId) return { model: org.defaultModelId, pinned: true };
+  if (org?.defaultModelId && await isActiveCatalogueModel(org.defaultModelId)) return { model: org.defaultModelId, pinned: true };
 
   return { model: (await getPlatformDefault("llm")) ?? HARDCODED_REVIEW_MODEL, pinned: false };
 }

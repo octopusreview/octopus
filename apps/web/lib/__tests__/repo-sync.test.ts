@@ -315,6 +315,18 @@ describe("syncOrgRepos", () => {
     expect(setupUpdates.at(-1)?.data.setupStatus.webhook.status).toBe("failed");
   });
 
+  it("releases the welcome credit for gitlab.com projects but not for a self-managed GitLab host", async () => {
+    orgRow = { githubInstallationId: null };
+    glProjects = [{ id: 1, name: "app", path_with_namespace: "acme/app", default_branch: "main" }];
+    gitlab = { id: "gl1", gitlabHost: "https://gitlab.example.test", namespacePath: "acme", webhookSecret: "fixture-secret" };
+    expect((await syncOrgRepos("org_1", { source: "manual" })).synced).toBe(1);
+    expect(grantDeferredWelcomeCredit).not.toHaveBeenCalled();
+
+    gitlab = { id: "gl1", gitlabHost: "https://gitlab.com", namespacePath: "acme", webhookSecret: "fixture-secret" };
+    await syncOrgRepos("org_1", { source: "manual" });
+    expect(grantDeferredWelcomeCredit).toHaveBeenCalledWith("org_1");
+  });
+
   it("syncs Bitbucket repositories from the workspace", async () => {
     orgRow = { githubInstallationId: null };
     bitbucket = { id: "bb1", workspaceSlug: "acme", webhookSecret: "fixture-secret" };

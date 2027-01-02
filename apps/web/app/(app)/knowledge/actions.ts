@@ -15,6 +15,7 @@ import { eventBus } from "@/lib/events";
 import { deleteKnowledgeDocumentChunks } from "@/lib/qdrant";
 import Anthropic from "@anthropic-ai/sdk";
 import { logAiUsage } from "@/lib/ai-usage";
+import { getOrgSpendLimitStatus } from "@/lib/cost";
 import { knowledgeTemplates } from "@/lib/knowledge-templates";
 import { decryptStringMaybeLegacy } from "@/lib/crypto";
 import { hasOrgPermission } from "@/lib/org-permissions";
@@ -556,6 +557,15 @@ export async function enhanceKnowledgeContent(
       where: { id: orgId },
       select: { anthropicApiKey: true },
     });
+
+    const spend = await getOrgSpendLimitStatus(orgId, undefined, { model, provider: "anthropic", usedOwnKey: !!org?.anthropicApiKey });
+    if (spend.blocked) {
+      return {
+        error: spend.reason === "no_credits"
+          ? "Your organization is out of credits. Top up in Settings to continue."
+          : "Your organization has reached its monthly AI usage limit. Increase the limit in Settings to continue.",
+      };
+    }
 
     const client = new Anthropic({
       apiKey: org?.anthropicApiKey

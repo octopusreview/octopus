@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { promisify } from "node:util";
 import { readFileSync, readdirSync, existsSync, statSync, lstatSync, realpathSync } from "node:fs";
 import { join, resolve, extname, relative, sep, dirname } from "node:path";
@@ -323,6 +323,8 @@ export async function fileReadSearch(filePaths: string[], repoDir: string, exclu
     // The rules are asked about the resolved path, so "src/../secrets/key" is judged as "secrets/key".
     const full = containedPath(repoDir, fp);
     if (!full || excluded(relative(resolve(repoDir), full))) continue;
+    // An in-repo symlink to .git/config or .env is judged by what it points at.
+    if (existsSync(full) && excluded(relative(realpathSync(repoDir), realpathSync(full)))) continue;
     const content = readContained(fp, repoDir);
     if (content) {
       parts.push(`### ${fp}\n\`\`\`\n${content.slice(0, 3000)}\n\`\`\``);
@@ -368,6 +370,25 @@ function buildSummary(results: SearchResult[], keywords: string[], repoDir: stri
   return summary.length > MAX_SUMMARY_SIZE ? summary.slice(0, MAX_SUMMARY_SIZE) : summary;
 }
 
+/**
+ * Paths never sent to the cloud whatever the ignore files say: anything under `.git/`,
+ * `.env*` files, and files git ignores (ripgrep skips those by default, but a user's
+ * ripgrep config or the Node fallback would not).
+ */
+function privateCheck(repoDir: string): Excluded {
+  const r = spawnSync("git", ["ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"], {
+    cwd: repoDir,
+    encoding: "utf8",
+  });
+  const ignored = r.status === 0 ? r.stdout.split("\0").filter(Boolean) : [];
+  return (path) => {
+    const p = path.replace(/\\/g, "/").replace(/^\.\//, "");
+    // lower-case: .GIT/config opens .git/config on case-insensitive file systems
+    if (p.toLowerCase().split("/").some((part) => part === ".git" || part.startsWith(".env"))) return true;
+    return ignored.some((e) => (e.endsWith("/") ? p.startsWith(e) : p === e));
+  };
+}
+
 /** Dispatch a search task by its searchType. Throws for "answer" (claude-only,
  *  not supported in this build). "claude" falls back to semantic search. */
 export async function runCodeSearch(
@@ -382,7 +403,9 @@ export async function runCodeSearch(
   const deadline = deadlineFrom(timeoutMs);
   // Results go to the cloud, so files the repository's ignore file excludes are left out.
   // An ignore file that cannot be read throws, and the task fails.
-  const excluded = ignoreCheck(repoDir);
+  const ignored = ignoreCheck(repoDir);
+  const isPrivate = privateCheck(repoDir);
+  const excluded: Excluded = (path) => ignored(path) || isPrivate(path);
   switch (searchType) {
     case "grep": {
       const pattern = typeof params.pattern === "string" ? params.pattern : query;

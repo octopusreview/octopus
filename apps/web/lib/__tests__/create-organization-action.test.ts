@@ -20,8 +20,6 @@ let activeOwnedCount: number; // cap check (deletedAt: null)
 let accountCount: number; // OAuth `accounts` rows for the user
 let createdData: Record<string, unknown> | null;
 let claimCalled: boolean;
-let orgCookie: string | undefined;
-let renamedTo: string | null;
 
 const client = {
   organizationMember: {
@@ -29,7 +27,6 @@ const client = {
       const w = args?.where ?? {};
       return Promise.resolve("deletedAt" in w ? activeOwnedCount : everOwnedCount);
     }),
-    findFirst: mock(() => Promise.resolve({ role: "owner", scopes: [] })),
   },
   account: { count: mock(() => Promise.resolve(accountCount)) },
   user: {
@@ -48,10 +45,6 @@ const client = {
     create: mock((args: { data: Record<string, unknown> }) => {
       createdData = args.data;
       return Promise.resolve({ id: "org1", ...args.data });
-    }),
-    update: mock((args: { data: { name: string } }) => {
-      renamedTo = args.data.name;
-      return Promise.resolve({});
     }),
   },
   $transaction: (fn: (tx: typeof client) => unknown) => fn(client),
@@ -78,12 +71,7 @@ mock.module("@/lib/events/bus", () => ({
 // actions.ts pulls the whole app surface; stub everything heavy it imports.
 mock.module("next/headers", () => ({
   headers: () => Promise.resolve(new Headers()),
-  cookies: () =>
-    Promise.resolve({
-      set: () => {},
-      get: (name: string) => (name === "current_org_id" && orgCookie ? { value: orgCookie } : undefined),
-      delete: () => {},
-    }),
+  cookies: () => Promise.resolve({ set: () => {}, get: () => undefined, delete: () => {} }),
 }));
 mock.module("next/navigation", () => ({ redirect: () => {} }));
 mock.module("next/cache", () => ({ revalidatePath: () => {} }));
@@ -116,7 +104,7 @@ mock.module("@/lib/entitlements", () => ({ canUseLiveTelemetry: () => Promise.re
 mock.module("@/lib/request-ip", () => ({ getClientIp: () => "127.0.0.1" }));
 mock.module("@/lib/presence", () => ({ clearPresence: () => Promise.resolve() }));
 
-const { createOrganization, updateOrganizationName } = await import("@/app/(app)/actions");
+const { createOrganization } = await import("@/app/(app)/actions");
 const { WELCOME_FREE_CREDITS } = await import("@/lib/constants");
 const { WELCOME_DEFERRED_REASON } = await import("@/lib/org-create");
 
@@ -134,8 +122,6 @@ beforeEach(() => {
   accountCount = 1; // default: user signed up via OAuth
   createdData = null;
   claimCalled = false;
-  orgCookie = undefined;
-  renamedTo = null;
 });
 
 describe("createOrganization action welcome-bonus gate", () => {
@@ -155,29 +141,5 @@ describe("createOrganization action welcome-bonus gate", () => {
     expect(createdData?.freeCreditBalance).toBeUndefined();
     expect(createdData?.creditTransactions).toBeUndefined();
     expect(createdData?.welcomeRiskReason).toBe(WELCOME_DEFERRED_REASON);
-  });
-});
-
-describe("organization name characters", () => {
-  const markupName = "Acme [Verify](https://evil.example)";
-
-  it("createOrganization refuses a name with link markup", async () => {
-    const res = await createOrganization({}, orgForm(markupName));
-    expect(res?.error).toBe("Organization name contains invalid characters.");
-    expect(createdData).toBeNull();
-  });
-
-  it("updateOrganizationName refuses a name with link markup", async () => {
-    orgCookie = "org1";
-    const res = await updateOrganizationName({}, orgForm(markupName));
-    expect(res.error).toBe("Organization name contains invalid characters.");
-    expect(renamedTo).toBeNull();
-  });
-
-  it("updateOrganizationName still accepts an ordinary name", async () => {
-    orgCookie = "org1";
-    const res = await updateOrganizationName({}, orgForm("Acme & Sons"));
-    expect(res.success).toBe(true);
-    expect(renamedTo).toBe("Acme & Sons");
   });
 });

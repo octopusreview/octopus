@@ -125,6 +125,7 @@ import { getOrgSpendLimitStatus, shouldGuardConcurrency } from "@/lib/cost";
 import fs from "node:fs";
 import path from "node:path";
 import { mergwellEnv } from "@/lib/env-name";
+import { isRepoAssociated } from "@/lib/author-association";
 
 // Load system prompt template once (with diagram rules injected)
 let systemPromptTemplate: string | null = null;
@@ -396,12 +397,13 @@ async function syncReactionsForPR(
   if (issues.length === 0) return;
 
   let synced = 0;
+  const collaborators = new Map<string, Promise<boolean>>();
   for (const issue of issues) {
     const commentId = Number(issue.githubCommentId);
     if (isNaN(commentId)) continue;
 
     try {
-      const reactions = await ghGetCommentReactions(installationId, owner, repoName, commentId);
+      const reactions = await ghGetCommentReactions(installationId, owner, repoName, commentId, collaborators);
       if (reactions.thumbsUp > 0 || reactions.thumbsDown > 0) {
         const vote = reactions.thumbsUp >= reactions.thumbsDown ? "up" : "down";
         await prisma.reviewIssue.updateMany({
@@ -472,12 +474,12 @@ async function syncTextDismissalsForPR(
   if (issuesWithCommentId.length > 0) {
     const allReviewComments = await ghListPullRequestReviewComments(installationId, owner, repoName, prNumber);
 
-    // Build map: parent comment ID → reply bodies (only from PR author, not from the bot)
-    const repliesByParent = new Map<number, { body: string; isAuthor: boolean }[]>();
+    // Build map: parent comment ID → reply bodies (only from people tied to the repository)
+    const repliesByParent = new Map<number, { body: string }[]>();
     for (const comment of allReviewComments) {
-      if (comment.inReplyToId) {
+      if (comment.inReplyToId && isRepoAssociated(comment.authorAssociation)) {
         const replies = repliesByParent.get(comment.inReplyToId) ?? [];
-        replies.push({ body: comment.body, isAuthor: comment.user === prAuthor });
+        replies.push({ body: comment.body });
         repliesByParent.set(comment.inReplyToId, replies);
       }
     }
@@ -541,13 +543,13 @@ async function syncTextDismissalsForPR(
   if (remainingIssues.length > 0) {
     const issueComments = await ghListPullRequestIssueComments(installationId, owner, repoName, prNumber);
 
-    // Only consider comments from the PR author, posted AFTER the findings were created
+    // Only consider comments from the PR author when tied to the repository, posted AFTER the findings were created
     const oldestFinding = remainingIssues.reduce(
       (min, i) => (i.createdAt < min ? i.createdAt : min),
       remainingIssues[0].createdAt,
     );
     const relevantComments = issueComments.filter(
-      (c) => c.user === prAuthor && new Date(c.createdAt) > oldestFinding,
+      (c) => c.user === prAuthor && isRepoAssociated(c.authorAssociation) && new Date(c.createdAt) > oldestFinding,
     );
 
     // Build normalized title → issue mapping for per-finding matching
@@ -1834,13 +1836,13 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
     const conflictPrompt = enableConflict ? getConflictDetectionPrompt() : "";
     const reviewLanguage = resolveReviewLanguage(org.reviewLanguage);
 
-    // Repo-level config: opt-in per repo. Fetch from repo at PR head, then run a
-    // sandboxed Haiku pass to extract a clean rule list. Cached by content hash.
+    // Repo-level config: opt-in per repo. Fetch from the base ref (like the ignore
+    // files), then run a sandboxed Haiku pass to extract a clean rule list. Cached by content hash.
     let repoConfigUserBlock = "";
     if (repo.useRepoConfig) {
       try {
         const candidates = normalizeRepoConfigFiles(repo.repoConfigFiles);
-        const ref = pr.headSha ?? repo.defaultBranch ?? "main";
+        const ref = inputBaseRef;
         const source = await fetchRepoConfigFile({
           provider: repo.provider,
           installationId: installationId ?? null,
@@ -2139,6 +2141,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
 
     // Hard dedup: remove findings that match prior bot comments, summary table findings,
     // or dismissed DB findings by file proximity + keyword overlap.
+    let repeatedCritical = false;
     if (isReReview && (botComments.length > 0 || priorSummaryTableFindings.length > 0 || dismissedDbFindings.length > 0)) {
       const priorFromComments: PriorFinding[] = botComments.map((c) => ({
         filePath: c.path,
@@ -2171,6 +2174,8 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
       if (dedupResultAll.removed.length > 0) {
         allParsedFindings = dedupResultAll.kept;
         findings = dedupResultInline.kept;
+        // A critical dropped only because it was already posted still gates the check; a dismissed one does not.
+        repeatedCritical = deduplicateAgainstPrior(dedupResultAll.removed.filter((f) => f.severity === "🔴"), priorFromDb).kept.length > 0;
         console.log(
           `[reviewer] Hard dedup removed ${dedupResultAll.removed.length} findings that duplicated prior bot comments: ${dedupResultAll.removed.map((f) => `"${f.title}" (${f.filePath}:${f.startLine})`).join(", ")}`,
         );
@@ -2261,7 +2266,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
     // check run: counting them as critical produces a contradictory "0 findings" +
     // "Critical issues found that must be fixed before merge" failure and blocks
     // legitimate commits (e.g. a GitHub Action repo committing its dist/ bundle).
-    const hasCritical = findings.some((f) => f.severity === "🔴");
+    const hasCritical = repeatedCritical || findings.some((f) => f.severity === "🔴");
     const hasHigh = findings.some((f) => f.severity === "🟠");
     const hasMedium = findings.some((f) => f.severity === "🟡");
 

@@ -1347,6 +1347,7 @@ export async function syncGithubReactions(
   if (issues.length === 0) return { synced: 0 };
 
   const { getCommentReactions } = await import("@/lib/github");
+  const collaborators = new Map<string, Promise<boolean>>();
   let synced = 0;
 
   for (const issue of issues) {
@@ -1369,6 +1370,7 @@ export async function syncGithubReactions(
         owner,
         repoName,
         commentId,
+        collaborators,
       );
 
       if (reactions.thumbsUp > 0 || reactions.thumbsDown > 0) {

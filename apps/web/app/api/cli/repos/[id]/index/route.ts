@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createAbortController } from "@/lib/indexing-abort";
 import { authenticateApiToken } from "@/lib/api-auth";
 import { prisma } from "@octopus/db";
+import { hasOrgPermission } from "@/lib/org-permissions";
 import { runIndexingInBackground } from "@/lib/indexing-runner";
 import { NextRequest } from "next/server";
 
@@ -14,6 +15,14 @@ export async function POST(
   if (result instanceof Response) return result; // account-standing hold (403), pass through
   if (!result) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const member = await prisma.organizationMember.findFirst({
+    where: { organizationId: result.org.id, userId: result.user.id, deletedAt: null },
+    select: { role: true, scopes: true },
+  });
+  if (!hasOrgPermission(member, "repos:manage")) {
+    return Response.json({ error: "Repository management permission required" }, { status: 403 });
   }
 
   const { id } = await params;

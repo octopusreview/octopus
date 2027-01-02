@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@octopus/db";
 import { authenticateApiToken } from "@/lib/api-auth";
+import { hasOrgPermission } from "@/lib/org-permissions";
 import { getGithubAppConfig } from "@/lib/github-app-config";
 import { getInstallationSettingsUrl, listInstallationRepos } from "@/lib/github";
 import { applyRepositoryEvent } from "@/lib/repo-sync";
@@ -12,9 +13,10 @@ export async function POST(request: Request) {
   if (!identity) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const member = await prisma.organizationMember.findFirst({
     where: { organizationId: identity.org.id, userId: identity.user.id, deletedAt: null },
-    select: { id: true },
+    select: { role: true, scopes: true },
   });
   if (!member) return Response.json({ error: "Organisation membership required" }, { status: 403 });
+  if (!hasOrgPermission(member, "repos:manage")) return Response.json({ error: "Repository management permission required" }, { status: 403 });
   const fullName = parseConnectRepository(await request.json().catch(() => null));
   if (!fullName) return Response.json({ error: "Expected only fullName: GitHub owner/repository" }, { status: 400 });
 

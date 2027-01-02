@@ -50,6 +50,7 @@ import {
   listPullRequestIssueComments as ghListPullRequestIssueComments,
   listPullRequestReviews as ghListPullRequestReviews,
   getCommentReactions as ghGetCommentReactions,
+  hasRepoWriteAccess as ghHasRepoWriteAccess,
 } from "@/lib/github";
 import * as bitbucket from "@/lib/bitbucket";
 import * as gitlab from "@/lib/gitlab";
@@ -125,6 +126,7 @@ import { getOrgSpendLimitStatus, shouldGuardConcurrency } from "@/lib/cost";
 import fs from "node:fs";
 import path from "node:path";
 import { mergwellEnv } from "@/lib/env-name";
+import { isRepoAssociated } from "@/lib/author-association";
 
 // Load system prompt template once (with diagram rules injected)
 let systemPromptTemplate: string | null = null;
@@ -371,6 +373,7 @@ async function syncReactionsForPR(
   pullRequestId: string,
   headSha: string | null,
   reviewRequestVersion: number,
+  collaborators: Map<string, Promise<boolean>>,
 ) {
   const issues = await prisma.reviewIssue.findMany({
     where: {
@@ -401,7 +404,7 @@ async function syncReactionsForPR(
     if (isNaN(commentId)) continue;
 
     try {
-      const reactions = await ghGetCommentReactions(installationId, owner, repoName, commentId);
+      const reactions = await ghGetCommentReactions(installationId, owner, repoName, commentId, collaborators);
       if (reactions.thumbsUp > 0 || reactions.thumbsDown > 0) {
         const vote = reactions.thumbsUp >= reactions.thumbsDown ? "up" : "down";
         await prisma.reviewIssue.updateMany({
@@ -440,6 +443,7 @@ async function syncTextDismissalsForPR(
   prAuthor: string,
   headSha: string | null,
   reviewRequestVersion: number,
+  collaborators: Map<string, Promise<boolean>>,
 ) {
   const issues = await prisma.reviewIssue.findMany({
     where: {
@@ -466,18 +470,21 @@ async function syncTextDismissalsForPR(
 
   let synced = 0;
   const dismissedIds = new Set<string>();
+  const isTrusted = async (login: string, association: string) =>
+    isRepoAssociated(association) || ghHasRepoWriteAccess(installationId, owner, repoName, login, collaborators);
 
   // --- Part 1: Scan inline review comment replies (threaded dismissals) ---
   const issuesWithCommentId = issues.filter((i) => i.githubCommentId !== null);
   if (issuesWithCommentId.length > 0) {
     const allReviewComments = await ghListPullRequestReviewComments(installationId, owner, repoName, prNumber);
 
-    // Build map: parent comment ID → reply bodies (only from PR author, not from the bot)
-    const repliesByParent = new Map<number, { body: string; isAuthor: boolean }[]>();
+    // Build map: parent comment ID → reply bodies (only replies to our findings, from people tied to the repository)
+    const trackedCommentIds = new Set(issuesWithCommentId.map((i) => Number(i.githubCommentId)));
+    const repliesByParent = new Map<number, { body: string }[]>();
     for (const comment of allReviewComments) {
-      if (comment.inReplyToId) {
+      if (comment.inReplyToId && trackedCommentIds.has(comment.inReplyToId) && await isTrusted(comment.user, comment.authorAssociation)) {
         const replies = repliesByParent.get(comment.inReplyToId) ?? [];
-        replies.push({ body: comment.body, isAuthor: comment.user === prAuthor });
+        replies.push({ body: comment.body });
         repliesByParent.set(comment.inReplyToId, replies);
       }
     }
@@ -541,14 +548,15 @@ async function syncTextDismissalsForPR(
   if (remainingIssues.length > 0) {
     const issueComments = await ghListPullRequestIssueComments(installationId, owner, repoName, prNumber);
 
-    // Only consider comments from the PR author, posted AFTER the findings were created
+    // Only consider comments from the PR author when tied to the repository, posted AFTER the findings were created
     const oldestFinding = remainingIssues.reduce(
       (min, i) => (i.createdAt < min ? i.createdAt : min),
       remainingIssues[0].createdAt,
     );
-    const relevantComments = issueComments.filter(
-      (c) => c.user === prAuthor && new Date(c.createdAt) > oldestFinding,
-    );
+    const relevantComments: typeof issueComments = [];
+    for (const c of issueComments) {
+      if (c.user === prAuthor && new Date(c.createdAt) > oldestFinding && await isTrusted(c.user, c.authorAssociation)) relevantComments.push(c);
+    }
 
     // Build normalized title → issue mapping for per-finding matching
     const issuesByNormalizedTitle = new Map<string, typeof remainingIssues>();
@@ -997,8 +1005,9 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
   // Pre-review: sync feedback from GitHub before generating new findings
   if (isGitHub && installationId) {
     try {
-      await syncReactionsForPR(installationId, owner, repoName, pr.id, pr.headSha, pr.reviewRequestVersion);
-      await syncTextDismissalsForPR(installationId, owner, repoName, pr.number, pr.id, pr.author, pr.headSha, pr.reviewRequestVersion);
+      const collaborators = new Map<string, Promise<boolean>>();
+      await syncReactionsForPR(installationId, owner, repoName, pr.id, pr.headSha, pr.reviewRequestVersion, collaborators);
+      await syncTextDismissalsForPR(installationId, owner, repoName, pr.number, pr.id, pr.author, pr.headSha, pr.reviewRequestVersion, collaborators);
     } catch (err) {
       console.warn("[reviewer] Pre-review feedback sync failed, continuing:", safeErrorDetails(err));
     }
@@ -1834,13 +1843,13 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
     const conflictPrompt = enableConflict ? getConflictDetectionPrompt() : "";
     const reviewLanguage = resolveReviewLanguage(org.reviewLanguage);
 
-    // Repo-level config: opt-in per repo. Fetch from repo at PR head, then run a
-    // sandboxed Haiku pass to extract a clean rule list. Cached by content hash.
+    // Repo-level config: opt-in per repo. Fetch from the base ref (like the ignore
+    // files), then run a sandboxed Haiku pass to extract a clean rule list. Cached by content hash.
     let repoConfigUserBlock = "";
     if (repo.useRepoConfig) {
       try {
         const candidates = normalizeRepoConfigFiles(repo.repoConfigFiles);
-        const ref = pr.headSha ?? repo.defaultBranch ?? "main";
+        const ref = inputBaseRef;
         const source = await fetchRepoConfigFile({
           provider: repo.provider,
           installationId: installationId ?? null,

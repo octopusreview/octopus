@@ -9,8 +9,10 @@ import {
   getPullRequestDetails,
   createCheckRun,
   updateCheckRun,
+  hasRepoWriteAccess,
 } from "@/lib/github";
 import { startReviewFlow } from "@/lib/webhook-shared";
+import { isRepoAssociated } from "@/lib/author-association";
 import { getGithubAppConfig } from "@/lib/github-app-config";
 import { syncOrgRepos, applyRepositoryEvent } from "@/lib/repo-sync";
 import {
@@ -443,6 +445,15 @@ export async function POST(request: NextRequest) {
       const repoExternalId = String(payload.repository?.id ?? "");
       const [owner, repoName] = repoFullName.split("/");
       const prNumber: number = payload.issue?.number;
+
+      // Anyone who can comment on a private repository already has access to it.
+      const commenterTrusted = payload.repository?.private === true
+        || isRepoAssociated(payload.comment?.author_association)
+        || await hasRepoWriteAccess(installationId, owner, repoName, authorLogin, new Map());
+      if (!commenterTrusted) {
+        console.log(`[webhook] @mention ignored — ${authorLogin} has no write access (${payload.comment?.author_association ?? "unknown"})`);
+        return NextResponse.json({ ok: true });
+      }
 
       console.log(`[webhook] @octopus mention detected — repo: ${repoFullName}, PR #${prNumber}, commentId: ${commentId}, installationId: ${installationId}`);
 

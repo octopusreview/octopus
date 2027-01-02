@@ -159,6 +159,7 @@ export default async function IssuesPage({
       after(async () => {
         try {
           const { getCommentReactions } = await import("@/lib/github");
+          const collaborators = new Map<string, Promise<boolean>>();
           for (const issue of pendingIssues.slice(0, 20)) {
             try {
               const [owner, repoName] = issue.pullRequest.repository.fullName.split("/");
@@ -169,6 +170,7 @@ export default async function IssuesPage({
                 owner,
                 repoName,
                 commentId,
+                collaborators,
               );
               if (reactions.thumbsUp > 0 || reactions.thumbsDown > 0) {
                 const vote = reactions.thumbsUp >= reactions.thumbsDown ? "up" : "down";

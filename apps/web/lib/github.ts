@@ -1068,6 +1068,7 @@ export type PRReviewComment = {
   line: number | null;
   body: string;
   user: string;
+  authorAssociation: string;
   inReplyToId: number | null;
   isOutdated: boolean;
 };
@@ -1102,6 +1103,7 @@ export async function listPullRequestReviewComments(
     position: number | null;
     body: string;
     user: { login: string } | null;
+    author_association?: string;
     in_reply_to_id?: number;
   }[];
 
@@ -1111,6 +1113,7 @@ export async function listPullRequestReviewComments(
     line: c.line ?? c.original_line,
     body: c.body,
     user: c.user?.login ?? "",
+    authorAssociation: c.author_association ?? "NONE",
     inReplyToId: c.in_reply_to_id ?? null,
     isOutdated: c.line === null && c.original_line !== null,
   }));
@@ -1125,7 +1128,7 @@ export async function listPullRequestIssueComments(
   owner: string,
   repo: string,
   prNumber: number,
-): Promise<{ id: number; body: string; createdAt: string; user: string }[]> {
+): Promise<{ id: number; body: string; createdAt: string; user: string; authorAssociation: string }[]> {
   const token = await getInstallationToken(installationId);
   const res = await fetchWithRetry(
     `${GITHUB_API}/repos/${owner}/${repo}/issues/${prNumber}/comments?per_page=100`,
@@ -1142,20 +1145,53 @@ export async function listPullRequestIssueComments(
     return [];
   }
 
-  const comments = (await res.json()) as { id: number; body: string; created_at: string; user: { login: string } }[];
+  const comments = (await res.json()) as { id: number; body: string; created_at: string; user: { login: string }; author_association?: string }[];
   return comments.map((c) => ({
     id: c.id,
     body: c.body,
     createdAt: c.created_at,
     user: c.user.login,
+    authorAssociation: c.author_association ?? "NONE",
   }));
 }
 
+/**
+ * True only when GitHub reports `admin` or `write` permission for `login` on the
+ * repository; any error or other answer is false. Answers are cached in `cache`
+ * by repository and login, so pass one map per run.
+ */
+export function hasRepoWriteAccess(
+  installationId: number,
+  owner: string,
+  repo: string,
+  login: string,
+  cache: Map<string, Promise<boolean>>,
+): Promise<boolean> {
+  const key = `${owner}/${repo}/${login}`.toLowerCase();
+  let answer = cache.get(key);
+  if (!answer) {
+    answer = (async () => {
+      const token = await getInstallationToken(installationId);
+      const res = await fetchWithRetry(
+        `${GITHUB_API}/repos/${owner}/${repo}/collaborators/${encodeURIComponent(login)}/permission`,
+        { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } },
+      );
+      if (res.status !== 200) return false;
+      const { permission } = (await res.json()) as { permission?: string };
+      return permission === "admin" || permission === "write";
+    })().catch(() => false);
+    cache.set(key, answer);
+  }
+  return answer;
+}
+
+/** Counts 👍/👎 only from people with write access (see hasRepoWriteAccess). */
 export async function getCommentReactions(
   installationId: number,
   owner: string,
   repo: string,
   commentId: number,
+  collaborators: Map<string, Promise<boolean>> = new Map(),
 ): Promise<{ thumbsUp: number; thumbsDown: number }> {
   const token = await getInstallationToken(installationId);
   const res = await fetchWithRetry(
@@ -1173,12 +1209,14 @@ export async function getCommentReactions(
     return { thumbsUp: 0, thumbsDown: 0 };
   }
 
-  const reactions = (await res.json()) as { content: string }[];
+  const reactions = (await res.json()) as { content: string; user: { login: string } | null }[];
   let thumbsUp = 0;
   let thumbsDown = 0;
   for (const r of reactions) {
+    if ((r.content !== "+1" && r.content !== "-1") || !r.user?.login) continue;
+    if (!(await hasRepoWriteAccess(installationId, owner, repo, r.user.login, collaborators))) continue;
     if (r.content === "+1") thumbsUp++;
-    if (r.content === "-1") thumbsDown++;
+    else thumbsDown++;
   }
   return { thumbsUp, thumbsDown };
 }

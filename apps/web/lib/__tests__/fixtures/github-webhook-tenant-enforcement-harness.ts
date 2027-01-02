@@ -22,6 +22,8 @@ let legacyRepositoryLookups = 0;
 let autoDiscoverEnabled = true;
 let createdRepository = false;
 let repositoryDismissed = false;
+const writeAccessLogins = new Set(["writer"]);
+const writeAccessLookups: string[] = [];
 const syncCalls: Array<{ organizationId: string; source: string }> = [];
 
 const webhookDeliveryStore = {
@@ -59,6 +61,10 @@ mock.module("@/lib/github", () => ({
   getPullRequestDetails: () => Promise.resolve(null),
   createCheckRun: () => Promise.resolve(1),
   updateCheckRun: () => Promise.resolve(),
+  hasRepoWriteAccess: (_installationId: number, owner: string, repo: string, login: string) => {
+    writeAccessLookups.push(`${owner}/${repo}/${login}`);
+    return Promise.resolve(writeAccessLogins.has(login));
+  },
 }));
 mock.module("@/lib/repo-sync", () => ({
   syncOrgRepos: (organizationId: string, opts: { source: string }) => {
@@ -201,11 +207,11 @@ function mergedPullRequestBody() {
   });
 }
 
-function issueCommentBody() {
+function issueCommentBody(authorAssociation: string | null = "MEMBER", login = "contributor", isPrivate = false) {
   return JSON.stringify({
     action: "created",
     installation: { id: 222 },
-    repository: { id: 9001, full_name: "shared/repository" },
+    repository: { id: 9001, full_name: "shared/repository", private: isPrivate },
     issue: {
       number: 19,
       title: "Mention review",
@@ -216,7 +222,8 @@ function issueCommentBody() {
     comment: {
       id: 88,
       body: "@octopus review this",
-      user: { type: "User", login: "contributor" },
+      user: { type: "User", login },
+      author_association: authorAssociation,
     },
   });
 }
@@ -337,6 +344,36 @@ try {
     "issue comment did not route through the installation-owned repository",
   );
   assert(legacyRepositoryLookups === 0, "legacy repository-only lookup was used");
+
+  assert(writeAccessLookups.length === 0, "a member's mention needed a permission lookup");
+
+  // Public repository: a read-only outsider is ignored whatever GitHub calls them.
+  for (const association of ["CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "NONE", null]) {
+    const reviewsBeforeOutsider = reviewCalls.length;
+    const outsiderResponse = await POST(
+      webhookRequest(issueCommentBody(association, "reader"), {
+        deliveryId: `delivery-mention-${association}`,
+        eventType: "issue_comment",
+      }),
+    );
+    await runAfterCallbacks();
+    assert(outsiderResponse.status === 200, "outsider mention response failed");
+    assert(reviewCalls.length === reviewsBeforeOutsider, `mention from ${association} started a review`);
+  }
+  assert(writeAccessLookups.every((key) => key === "shared/repository/reader"), "lookup used the wrong repository or login");
+
+  // A team member GitHub reports as CONTRIBUTOR (private org membership) but with write access.
+  const reviewsBeforeWriter = reviewCalls.length;
+  await POST(webhookRequest(issueCommentBody("CONTRIBUTOR", "writer"), { deliveryId: "delivery-mention-writer", eventType: "issue_comment" }));
+  await runAfterCallbacks();
+  assert(reviewCalls.length === reviewsBeforeWriter + 1, "mention from a commenter with write access was ignored");
+
+  // Private repository: commenting already requires access, so no lookup is made.
+  const lookupsBeforePrivate = writeAccessLookups.length;
+  await POST(webhookRequest(issueCommentBody("NONE", "reader", true), { deliveryId: "delivery-mention-private", eventType: "issue_comment" }));
+  await runAfterCallbacks();
+  assert(reviewCalls.length === reviewsBeforeWriter + 2, "mention on a private repository was ignored");
+  assert(writeAccessLookups.length === lookupsBeforePrivate, "private repository mention made a permission lookup");
 
   failNextLedgerWrite = true;
   const failureResponse = await POST(
@@ -469,6 +506,7 @@ try {
     trustedRoutingEnforced: true,
     unmappedInstallationDropped: true,
     mergedAndMentionScoped: true,
+    outsiderMentionIgnored: true,
     ledgerFailureNonFatal: true,
     uninstallTenantCaptured: true,
     repositoryCreatedSynced: true,

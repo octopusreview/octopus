@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.54] - 2027-01-02
+
+### Security
+
+- File paths are escaped before they are shown in the repository graph tooltip.
+- Indexing a local repository from the CLI needs the "manage repositories" permission, as connecting a repository already does. Without it, `mergwell review` still runs, without the indexed context.
+- Saving a Linear team or Jira project for a repository checks that the repository belongs to your organization.
+- Names and other values placed into notification emails are shown as plain text and can no longer add links or formatting.
+- Deleting a pull request review is recorded in the audit log.
+
+Thanks to the researchers who reported these privately.
+
 ## [1.4.53] - 2027-01-02
 
 ### Changed

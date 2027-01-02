@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.51] - 2027-01-02
+
 ### Security
 
 - Sign in with Microsoft no longer accepts an address that only the signing-in tenant vouches for. On an app open to every Microsoft tenant, a sign-in is matched to an existing account, or allowed to create one, only when Microsoft reports the address as verified by the domain's owner (the `xms_edov` claim). Before this, the administrator of any Microsoft tenant could sign in as another user by setting that user's address on an account of their own. Self-hosters who enabled Microsoft sign-in with `MICROSOFT_TENANT_ID` unset or set to `common` should update, then add the optional ID-token claims `email` and `xms_edov` to their app registration; until they do, only people who already signed in with Microsoft can use it. Instances that name one tenant are unchanged. Thanks to the researchers who reported this privately.

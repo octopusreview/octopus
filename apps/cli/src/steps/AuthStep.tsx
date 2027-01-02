@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Box, Text, useInput } from "ink";
 import SelectInput from "ink-select-input";
 import TextInput from "ink-text-input";
-import { getJson, normalizeBaseUrl, postJson } from "../lib/api.js";
+import { getJson, isTransportSafe, normalizeBaseUrl, postJson } from "../lib/api.js";
 import { openBrowser } from "../lib/auth.js";
 import { saveCredentials, type Credentials } from "../lib/credentials.js";
 import { HOSTED_BASE_URL, buildHostingPatch } from "../lib/hosting.js";
@@ -32,6 +32,20 @@ export type AuthStepProps = {
 };
 
 const buildPatch = buildHostingPatch;
+
+/** Validates the typed self-hosted URL with the same transport rule as `login`. */
+export function checkSelfHostedUrl(value: string): { url: string } | { error: string } {
+  const normalized = normalizeBaseUrl(value);
+  if (!normalized) return { error: "Not a valid http(s) URL. Please re-enter." };
+  if (!isTransportSafe(normalized)) {
+    return {
+      error:
+        "Refusing to send credentials over plain HTTP to a public host. Use an https URL " +
+        "(or a loopback / private-LAN host), or sign in later with `login --api-url <url> --insecure`.",
+    };
+  }
+  return { url: normalized };
+}
 
 /**
  * Step 2 of the onboarding wizard.
@@ -235,13 +249,13 @@ export function AuthStep({ onNext }: AuthStepProps) {
           value={selfHostedInput}
           onChange={setSelfHostedInput}
           onSubmit={(value) => {
-            const normalized = normalizeBaseUrl(value);
-            if (!normalized) {
-              setError("Not a valid http(s) URL. Please re-enter.");
+            const checked = checkSelfHostedUrl(value);
+            if ("error" in checked) {
+              setError(checked.error);
               return;
             }
             setError("");
-            setBaseUrl(normalized);
+            setBaseUrl(checked.url);
             setMode("requesting");
           }}
         />

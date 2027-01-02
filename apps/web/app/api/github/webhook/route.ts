@@ -11,6 +11,7 @@ import {
   updateCheckRun,
 } from "@/lib/github";
 import { startReviewFlow } from "@/lib/webhook-shared";
+import { isRepoAssociated } from "@/lib/author-association";
 import { getGithubAppConfig } from "@/lib/github-app-config";
 import { syncOrgRepos, applyRepositoryEvent } from "@/lib/repo-sync";
 import {
@@ -430,6 +431,10 @@ export async function POST(request: NextRequest) {
     console.log(`[webhook] issue_comment received — isPR: ${isPr}, mentionsOctopus: ${mentionsOctopus}, comment: "${commentBody.slice(0, 100)}"`);
 
     if (isPr && mentionsOctopus) {
+      if (!isRepoAssociated(payload.comment?.author_association)) {
+        console.log(`[webhook] @mention ignored — ${authorLogin} is not an owner, member or collaborator (${payload.comment?.author_association ?? "unknown"})`);
+        return NextResponse.json({ ok: true });
+      }
       const installationId = payload.installation?.id as number | undefined;
       if (!installationId) {
         console.warn("[webhook] No installationId found, skipping");

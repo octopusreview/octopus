@@ -201,7 +201,7 @@ function mergedPullRequestBody() {
   });
 }
 
-function issueCommentBody() {
+function issueCommentBody(authorAssociation: string | null = "MEMBER") {
   return JSON.stringify({
     action: "created",
     installation: { id: 222 },
@@ -217,6 +217,7 @@ function issueCommentBody() {
       id: 88,
       body: "@octopus review this",
       user: { type: "User", login: "contributor" },
+      author_association: authorAssociation,
     },
   });
 }
@@ -337,6 +338,19 @@ try {
     "issue comment did not route through the installation-owned repository",
   );
   assert(legacyRepositoryLookups === 0, "legacy repository-only lookup was used");
+
+  for (const association of ["CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "NONE", null]) {
+    const reviewsBeforeOutsider = reviewCalls.length;
+    const outsiderResponse = await POST(
+      webhookRequest(issueCommentBody(association), {
+        deliveryId: `delivery-mention-${association}`,
+        eventType: "issue_comment",
+      }),
+    );
+    await runAfterCallbacks();
+    assert(outsiderResponse.status === 200, "outsider mention response failed");
+    assert(reviewCalls.length === reviewsBeforeOutsider, `mention from ${association} started a review`);
+  }
 
   failNextLedgerWrite = true;
   const failureResponse = await POST(
@@ -469,6 +483,7 @@ try {
     trustedRoutingEnforced: true,
     unmappedInstallationDropped: true,
     mergedAndMentionScoped: true,
+    outsiderMentionIgnored: true,
     ledgerFailureNonFatal: true,
     uninstallTenantCaptured: true,
     repositoryCreatedSynced: true,

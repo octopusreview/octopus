@@ -34,9 +34,11 @@ let deviceRows: { fingerprint: string }[];
 let sharedGroups: { fingerprint: string; _count: { fingerprint: number } }[];
 let apiTokenRow: Record<string, unknown> | null;
 let oauthAccounts: number;
+let memberRow: { id: string } | null;
 
 const client = {
   coupon: { findFirst: mock(async () => null) },
+  organizationMember: { findFirst: mock(() => Promise.resolve(memberRow)) },
   account: { count: mock(() => Promise.resolve(oauthAccounts)) },
   organization: { findUnique: mock(() => Promise.resolve(orgRow)) },
   repository: {
@@ -93,6 +95,7 @@ beforeEach(() => {
   sharedGroups = [];
   apiTokenRow = null;
   oauthAccounts = 0;
+  memberRow = { id: "m1" };
 });
 
 describe("redeemCoupon", () => {
@@ -100,6 +103,16 @@ describe("redeemCoupon", () => {
     client.coupon.findFirst.mockClear();
     expect(await redeemCoupon("EXAMPLE")).toEqual({
       error: "Connect a repository before redeeming a coupon, or contact support.",
+    });
+    expect(client.coupon.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("refuses a user who is not a member of the selected org", async () => {
+    memberRow = null;
+    oauthAccounts = 1;
+    client.coupon.findFirst.mockClear();
+    expect(await redeemCoupon("EXAMPLE")).toEqual({
+      error: "Not a member of this organization",
     });
     expect(client.coupon.findFirst).not.toHaveBeenCalled();
   });

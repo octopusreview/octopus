@@ -121,6 +121,7 @@ async function handleAccept(
       },
       update: {
         role: invitation.role,
+        scopes: [],
         deletedAt: null,
         removedById: null,
       },

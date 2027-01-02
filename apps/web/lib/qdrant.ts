@@ -6,6 +6,7 @@ import { QdrantClient, QdrantClientTimeoutError } from "@qdrant/js-client-rest";
 import { generateSparseVector } from "@/lib/sparse-vector";
 import { getEmbedConfig } from "@/lib/embed-config";
 import { safeErrorDetails } from "@/lib/provider-failure";
+import { prisma } from "@octopus/db";
 
 // Qdrant point IDs must be uint or UUID. Existing UUID inputs pass through
 // unchanged (so callers using crypto.randomUUID() are unaffected); non-UUID
@@ -773,6 +774,7 @@ export async function upsertChatChunk(point: {
 
 export async function searchChatChunks(
   orgId: string,
+  userId: string,
   queryVector: number[],
   limit = 5,
   excludeConversationId?: string,
@@ -781,8 +783,18 @@ export async function searchChatChunks(
   if (queryVector.length === 0) return [];
   const qdrant = getQdrantClient();
   try {
+    // Chunk payloads carry the message author, not the share state, so scope by the conversations this user may open.
+    // shortcut: every visible id goes into the filter, cap by recency if an organization reaches thousands of chats.
+    const visible = await prisma.chatConversation.findMany({
+      where: { organizationId: orgId, deletedAt: null, OR: [{ userId }, { isShared: true }] },
+      select: { id: true },
+    });
+    if (visible.length === 0) return [];
     const filter: Record<string, unknown> = {
-      must: [{ key: "orgId", match: { value: orgId } }],
+      must: [
+        { key: "orgId", match: { value: orgId } },
+        { key: "conversationId", match: { any: visible.map((c) => c.id) } },
+      ],
     };
     if (excludeConversationId) {
       (filter as { must_not?: unknown[] }).must_not = [

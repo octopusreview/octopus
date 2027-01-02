@@ -40,6 +40,7 @@ export async function GET(request: Request) {
   const tasks = await prisma.agentSearchTask.findMany({
     where: {
       organizationId: auth.org.id,
+      agentId: agent.id,
       status: "pending",
       repoFullName: { in: agentRepos },
     },

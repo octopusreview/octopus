@@ -66,18 +66,18 @@ export async function POST(
       )
     : [];
 
-  // Atomic claim: only while pending and only for a repository the
-  // authenticated agent declared that it watches.
+  // Atomic claim: only while pending, only by the agent the task was sent to,
+  // and only for a repository the authenticated agent declared that it watches.
   const result = await prisma.agentSearchTask.updateMany({
     where: {
       id,
       organizationId: auth.org.id,
+      agentId,
       status: "pending",
       repoFullName: { in: repoFullNames },
     },
     data: {
       status: "claimed",
-      agentId,
       claimedAt: new Date(),
     },
   });

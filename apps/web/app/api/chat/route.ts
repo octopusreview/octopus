@@ -118,6 +118,7 @@ export async function POST(request: Request) {
       where: {
         id: conversationId,
         organizationId: orgId,
+        deletedAt: null,
         OR: [
           { userId: session.user.id },
           { isShared: true },
@@ -472,10 +473,11 @@ export async function POST(request: Request) {
       : Promise.resolve([]),
     searchKnowledgeChunks(orgId, queryVector, 16, embeddingInput),
     searchReviewChunks(orgId, queryVector, 10, embeddingInput),
-    searchChatChunks(orgId, queryVector, 10, conversation.id, embeddingInput),
+    searchChatChunks(orgId, session.user.id, queryVector, 10, conversation.id, embeddingInput),
     searchDiagramChunks(orgId, queryVector, 6, embeddingInput),
     requestAgentSearch({
       orgId,
+      userId: session.user.id,
       query: message,
       conversationId: conversation.id,
     }),
@@ -635,7 +637,7 @@ ${agentResult ? `<local_agent_context>\nREAL-TIME results from a local agent run
   const chatChannel = conversation.isShared ? `presence-chat-${conversation.id}` : null;
 
   // --- Agent answer path: delegate to local agent with claude-cli ---
-  const claudeAgent = await findClaudeAgent(orgId);
+  const claudeAgent = await findClaudeAgent(orgId, session.user.id);
   if (claudeAgent) {
     const agentRepos = claudeAgent.repoFullNames as string[];
     const targetRepo = mentionedRepos.find((r) => agentRepos.includes(r.fullName))?.fullName
@@ -651,6 +653,7 @@ ${agentResult ? `<local_agent_context>\nREAL-TIME results from a local agent run
         conversationHistory: historyMessages,
         conversationId: conversation.id,
         repoFullName: targetRepo,
+        agentId: claudeAgent.id,
       });
 
       if (agentAnswer) {

@@ -6,6 +6,7 @@ import Link from "@/components/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { signIn, signUp, magicLinkSignIn } from "@/lib/auth-client";
 import { normalizeEmail } from "@/lib/email-normalize";
+import { safeReturnPath } from "@/lib/safe-return-path";
 import { trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import {
@@ -97,7 +98,7 @@ export function LoginContent({
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const callbackUrl = safeReturnPath(searchParams.get("callbackUrl"), "/dashboard");
 
   React.useEffect(() => {
     trackEvent("login_page_view");

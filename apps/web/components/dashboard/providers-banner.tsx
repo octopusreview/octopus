@@ -143,7 +143,7 @@ export function ProvidersBanner({
               </div>
               <div className="text-muted-foreground flex items-center gap-1 text-[10px]">
                 <IconShieldCheck className="size-3" />
-                <span>Read-only access</span>
+                <span>Read-only code access</span>
               </div>
             </div>
             <div className="mt-auto pt-3">

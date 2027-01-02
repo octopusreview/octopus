@@ -541,6 +541,27 @@ export async function getPullRequestReviewInput(
   });
 }
 
+/** Confirm the PR exists and is open (anti-spoof: never review closed/nonexistent PRs). */
+export async function fetchOpenPr(
+  token: string,
+  owner: string,
+  repo: string,
+  prNumber: number,
+): Promise<{ headSha: string; title: string; author: string; baseBranch: string } | null> {
+  const res = await fetch(`${GITHUB_API}/repos/${owner}/${repo}/pulls/${prNumber}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  if (data.state !== "open") return null;
+  return {
+    headSha: data.head?.sha ?? "",
+    title: data.title ?? "",
+    author: data.user?.login ?? "unknown",
+    baseBranch: data.base?.ref ?? "main",
+  };
+}
+
 export async function getPullRequestDiff(
   installationId: number,
   owner: string,

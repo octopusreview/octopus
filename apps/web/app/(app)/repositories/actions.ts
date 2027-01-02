@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
+import { isActiveCatalogueModel } from "@/lib/ai-client";
 import { prisma } from "@octopus/db";
 import { hasOrgPermission } from "@/lib/org-permissions";
 import { pubby } from "@/lib/pubby";
@@ -566,6 +567,7 @@ export async function updateRepoModels(
   if (!hasOrgPermission(repo.organization.members[0], "repos:manage")) {
     return { error: "Only organization owners and admins can change model settings." };
   }
+  if (reviewModelId && !(await isActiveCatalogueModel(reviewModelId))) return { error: "Invalid model selection." };
 
   await prisma.repository.update({
     where: { id: repoId },
@@ -660,7 +662,8 @@ export async function transferRepository(
       SELECT id FROM organizations WHERE id = ${targetOrgId} AND "deletedAt" IS NULL AND "bannedAt" IS NULL FOR SHARE
     `;
     if (!target) return false;
-    await tx.repository.update({ where: { id: repoId }, data: { organizationId: targetOrgId } });
+    // Drop the sender's installation: readers fall back to the target's own githubInstallationId.
+    await tx.repository.update({ where: { id: repoId }, data: { organizationId: targetOrgId, installationId: null } });
     return true;
   });
   if (!transferred) return { error: "Repository or permissions changed. Refresh and try again." };

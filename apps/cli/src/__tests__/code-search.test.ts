@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "bun:test";
 import { resolve } from "node:path";
 import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { containedPath, extractKeywords, fileReadSearch, grepSearch, runCodeSearch } from "../lib/code-search";
 
@@ -121,5 +122,34 @@ describe("runCodeSearch and the ignore file", () => {
     } finally {
       rmSync(broken, { recursive: true, force: true });
     }
+  });
+});
+
+describe("runCodeSearch and private files", () => {
+  let repo: string;
+
+  beforeAll(() => {
+    repo = mkdtempSync(join(tmpdir(), "octp-cs-private-"));
+    spawnSync("git", ["init", "-q"], { cwd: repo });
+    mkdirSync(join(repo, "src"));
+    mkdirSync(join(repo, "build"));
+    writeFileSync(join(repo, ".gitignore"), "build/\n*.local.ts\n");
+    writeFileSync(join(repo, ".env"), "API_KEY=PRIVATE_1\n");
+    writeFileSync(join(repo, ".env.production"), "API_KEY=PRIVATE_2\n");
+    writeFileSync(join(repo, "build", "out.ts"), "PRIVATE_3\n");
+    writeFileSync(join(repo, "src", "dev.local.ts"), "PRIVATE_4\n");
+    writeFileSync(join(repo, "src", "app.ts"), "export const ok = 1;\n");
+    symlinkSync(join(repo, ".git", "config"), join(repo, "src", "cfg"));
+  });
+  afterAll(() => rmSync(repo, { recursive: true, force: true }));
+
+  it("does not read .git contents, .env files or git-ignored files", async () => {
+    const paths = [".git/config", ".GIT/config", ".env", ".env.production", "build/out.ts", "src/dev.local.ts", "src/cfg"];
+    for (const fp of paths) {
+      const res = await runCodeSearch("file-read", "", { filePaths: [fp] }, repo);
+      expect(res.results).toEqual([]);
+    }
+    const ok = await runCodeSearch("file-read", "", { filePaths: ["src/app.ts"] }, repo);
+    expect(ok.results.map((r) => r.file)).toEqual(["src/app.ts"]);
   });
 });

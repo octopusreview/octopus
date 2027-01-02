@@ -21,10 +21,10 @@ mock.module("@/lib/api-auth", () => ({ authenticateApiToken: async () => scenari
 const prisma = {
   $transaction: async (fn: (tx: unknown) => unknown): Promise<unknown> => fn(prisma),
   $queryRaw: async () => [{ provider: "github", externalId: "1", fullName: "synthetic/repo" }],
-  organization: { upsert: async () => ({ id: "synthetic-org", communityDailyReviewLimit: 5 }) },
+  organization: { upsert: async () => ({ id: "synthetic-org", communityDailyReviewLimit: 5, type: 2, creationSource: "community_bot", _count: { members: 0 } }) },
   repository: { upsert: async () => ({ id: "synthetic-repo", externalId: "1", defaultBranch: "main", indexStatus: scenario === "audit" ? "pending" : "indexed", indexedAt: null }) },
   aiUsage: { count: async () => 0 }, pullRequest: { count: async () => 0 },
-  communityReviewJob: { create: async () => ({ id: "synthetic-job" }) }, auditLog: { create: async () => { throw error; } },
+  communityReviewJob: { findFirst: async () => null, create: async () => ({ id: "synthetic-job" }) }, auditLog: { create: async () => { throw error; } },
 };
 mock.module("@octopus/db", () => ({ prisma }));
 const { AiProviderFailure } = await import("../../provider-failure");
@@ -36,6 +36,8 @@ mock.module("@/lib/review-core", () => ({ generateLocalReview: async (params: ty
 } }));
 mock.module("@/lib/cost", () => ({ isOrgOverSpendLimit: async () => false }));
 mock.module("@/lib/github", () => ({
+  fetchOpenPr: async () => ({ headSha: "synthetic-sha", title: "synthetic", author: "synthetic", baseBranch: "main" }),
+  getPullRequestDiff: async () => diff,
   getRepositoryTree: async () => scenario.startsWith("ignore") ? ["secrets/key.pem", "src/app.ts"] : [],
   getFileContent: async (_id: number, _owner: string, _repo: string, ref: string, file: string, token: string, _signal: unknown, _request: unknown, options: { failOnError?: boolean }) => {
     ignoreReads.push([ref, file, token, options.failOnError]);
@@ -57,7 +59,7 @@ console.error = (...args: unknown[]) => { captured.push(args); };
 console.log = () => {};
 const { NextRequest } = await import("next/server");
 const { POST } = await import("../../../app/api/github-action/review/route");
-const request = new NextRequest("http://localhost/api/github-action/review", { method: "POST", headers: community ? {} : { authorization: "Bearer synthetic" }, body: JSON.stringify({ owner: "synthetic", repo: "repo", diff, githubToken: "synthetic", prNumber: 1, baseBranch: "request-supplied" }) });
+const request = new NextRequest("http://localhost/api/github-action/review", { method: "POST", headers: community ? {} : { authorization: "Bearer synthetic" }, body: JSON.stringify({ owner: "synthetic", repo: "repo", diff, githubToken: "synthetic", prNumber: 1, headSha: "synthetic-sha", baseBranch: "request-supplied" }) });
 const response = await POST(request);
 const body = await response.text();
 assert.ok(!body.includes(marker) && !body.includes(requestId));

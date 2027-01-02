@@ -20,10 +20,12 @@ function randomPick<T>(arr: T[]): T {
  * Converts a name to a base slug: lowercase, alphanumeric + hyphens only.
  */
 export function toBaseSlug(name: string): string {
-  return name
+  const slug = name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+  // Slugs starting with "community-" belong to organizations the community review mode creates.
+  return /^community(-|$)/.test(slug) ? `org-${slug}` : slug;
 }
 
 /**

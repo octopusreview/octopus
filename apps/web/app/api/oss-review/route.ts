@@ -12,21 +12,21 @@ import "server-only";
 
 import { prisma } from "@octopus/db";
 import { ORG_TYPE } from "@/lib/org-types";
-import { getRepositoryDetails } from "@/lib/github";
+import { fetchOpenPr, getRepositoryDetails } from "@/lib/github";
 import { getBotToken, hasConsentFile, isBotAccountConfigured } from "@/lib/oss-bot";
 import { enqueue } from "@/lib/queue";
 import { prepareCommunityReviewJob } from "@/lib/community-review-enqueue";
 import { NextRequest } from "next/server";
 
-const GITHUB_API = "https://api.github.com";
 const COMMUNITY_JOB_TTL_HOURS = 25;
 
 const LOG = (msg: string, ...rest: unknown[]) => console.log(`[oss-review] ${msg}`, ...rest);
 const ERR = (msg: string, ...rest: unknown[]) => console.error(`[oss-review] ${msg}`, ...rest);
 
+/** Returns null when the slug belongs to an organization this bot did not create; that one is never converted. */
 async function getOrCreateCommunityOrg(githubOwner: string) {
   const slug = `community-${githubOwner.toLowerCase()}`;
-  return prisma.organization.upsert({
+  const org = await prisma.organization.upsert({
     where: { slug },
     create: {
       creationSource: "community_bot",
@@ -35,29 +35,12 @@ async function getOrCreateCommunityOrg(githubOwner: string) {
       type: ORG_TYPE.COMMUNITY,
       freeCreditBalance: 0,
     },
-    update: { type: ORG_TYPE.COMMUNITY },
+    update: {},
+    include: { _count: { select: { members: true } } },
   });
-}
-
-/** Confirm the PR exists and is open (anti-spoof: never review closed/nonexistent PRs). */
-async function fetchOpenPr(
-  botToken: string,
-  owner: string,
-  repo: string,
-  prNumber: number,
-): Promise<{ headSha: string; title: string; author: string; baseBranch: string } | null> {
-  const res = await fetch(`${GITHUB_API}/repos/${owner}/${repo}/pulls/${prNumber}`, {
-    headers: { Authorization: `Bearer ${botToken}`, Accept: "application/vnd.github+json" },
-  });
-  if (!res.ok) return null;
-  const data = await res.json();
-  if (data.state !== "open") return null;
-  return {
-    headSha: data.head?.sha ?? "",
-    title: data.title ?? "",
-    author: data.user?.login ?? "unknown",
-    baseBranch: data.base?.ref ?? "main",
-  };
+  // Bot orgs made before creationSource existed have it unset; they never have members.
+  const madeByBot = org.creationSource === "community_bot" || (org.creationSource === null && org._count.members === 0);
+  return org.type === ORG_TYPE.COMMUNITY && madeByBot ? org : null;
 }
 
 export async function POST(request: NextRequest) {
@@ -96,6 +79,9 @@ export async function POST(request: NextRequest) {
   }
 
   const org = await getOrCreateCommunityOrg(owner);
+  if (!org) {
+    return Response.json({ status: "skipped", reason: "owner-slug-taken" });
+  }
 
   // Daily rate limit. Window is anchored to UTC midnight (not the server's local clock)
   // so it aligns with the UTC createdAt timestamps and doesn't drift across instances.

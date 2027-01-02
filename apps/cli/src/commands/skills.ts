@@ -1,4 +1,4 @@
-import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
+import { lstat, mkdir, writeFile, readFile, unlink } from "node:fs/promises";
 import { join, basename } from "node:path";
 import { createHash } from "node:crypto";
 import { loadCredentials } from "../lib/credentials.js";
@@ -6,6 +6,7 @@ import { getJson } from "../lib/api.js";
 import { positionals, hasFlag } from "../lib/args.js";
 import { success, error, info, warn, table, c, sanitizeTerminal } from "../lib/output.js";
 import { getOctopusHome, ensureOctopusHome } from "../lib/paths.js";
+import { containedPath } from "../lib/code-search.js";
 
 /**
  * `mergwell skills` — manage Mergwell skills (slash-command markdown files) for AI
@@ -41,7 +42,17 @@ interface SkillsState {
   installed: Record<string, InstalledSkillState>;
 }
 
-const COMMANDS_DIR = join(process.cwd(), ".claude", "commands");
+const PROJECT_DIR = process.cwd();
+const COMMANDS_DIR = join(PROJECT_DIR, ".claude", "commands");
+
+/** Path to write inside the project; refuses symlinks and anything resolving outside it. */
+async function commandsPath(filename = ""): Promise<string> {
+  const target = containedPath(PROJECT_DIR, join(COMMANDS_DIR, filename));
+  if (!target || (filename && (await lstat(target).catch(() => null))?.isSymbolicLink())) {
+    throw new Error(`Refusing to write ${join(".claude", "commands", filename)}: it is a symlink or resolves outside ${PROJECT_DIR}.`);
+  }
+  return target;
+}
 
 function stateFile(): string {
   return join(getOctopusHome(), "skills-state.json");
@@ -185,7 +196,12 @@ async function installSkills(
     return 1;
   }
 
-  await mkdir(COMMANDS_DIR, { recursive: true });
+  try {
+    await mkdir(await commandsPath(), { recursive: true });
+  } catch (e) {
+    error(e instanceof Error ? e.message : String(e));
+    return 1;
+  }
   const state = await loadState();
   let failed = false;
 
@@ -211,7 +227,7 @@ async function installSkills(
         continue;
       }
 
-      await writeFile(join(COMMANDS_DIR, safeFilename), content, "utf8");
+      await writeFile(await commandsPath(safeFilename), content, "utf8");
       state.installed[skill.name] = {
         hash: skill.hash,
         installedAt: new Date().toISOString(),
@@ -276,8 +292,8 @@ async function updateSkills(baseUrl: string): Promise<number> {
         continue;
       }
 
-      await mkdir(COMMANDS_DIR, { recursive: true });
-      await writeFile(join(COMMANDS_DIR, safeFilename), content, "utf8");
+      await mkdir(await commandsPath(), { recursive: true });
+      await writeFile(await commandsPath(safeFilename), content, "utf8");
       state.installed[skill.name] = {
         hash: skill.hash,
         installedAt: new Date().toISOString(),

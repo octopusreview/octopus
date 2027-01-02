@@ -19,7 +19,7 @@ export async function sendInvitationEmail({
   inviterName: string;
   role: string;
 }) {
-  const acceptUrl = `${APP_URL}/api/invitations/${token}/accept`;
+  const acceptUrl = `${APP_URL}/invitation/${token}`;
   const declineUrl = `${APP_URL}/api/invitations/${token}/decline`;
 
   const result = await renderEmailTemplate("invitation", {

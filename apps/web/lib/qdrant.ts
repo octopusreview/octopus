@@ -482,6 +482,14 @@ export async function deleteKnowledgeDocumentChunks(documentId: string) {
   });
 }
 
+export async function countKnowledgeDocumentChunks(documentId: string): Promise<number> {
+  const result = await getQdrantClient().count(KNOWLEDGE_COLLECTION_NAME, {
+    filter: { must: [{ key: "documentId", match: { value: documentId } }] },
+    exact: true,
+  });
+  return result.count;
+}
+
 export async function searchKnowledgeChunks(
   orgId: string,
   queryVector: number[],

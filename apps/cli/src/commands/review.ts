@@ -6,7 +6,7 @@ import { getJson, postJson } from "../lib/api.js";
 import { ensureRepoIndexed } from "../lib/local-index.js";
 import { DIFF_ARGS, filterDiff, ignoreCheck } from "../lib/ignore-file.js";
 import { parsePrArg, prTerms, localizeMessage, reviewPrArgument } from "../lib/pr-url.js";
-import { resolveRepo } from "../lib/repo-resolver.js";
+import { getGitRemoteUrl, resolveRepo } from "../lib/repo-resolver.js";
 import { sanitizeTerminal } from "../lib/output.js";
 
 /**
@@ -155,7 +155,7 @@ export async function reviewCommand(argv: string[]): Promise<number> {
   // in qdrant) so the next review — and this one — gets codebase context
   // without requiring the GitHub App install. The bare-mode fallback
   // remains for "no remote at all" and "user declined indexing."
-  const remoteUrl = gitRemoteUrl();
+  const remoteUrl = getGitRemoteUrl();
   let repoMatch: RepoMatch | null = null;
   if (!remoteUrl) {
     console.error(
@@ -543,16 +543,6 @@ function git(args: string[]): string | null {
   const r = spawnSync("git", args, { encoding: "utf8" });
   if (r.status !== 0) return null;
   return r.stdout;
-}
-
-function gitRemoteUrl(): string | null {
-  // Prefer "origin"; fall back to the first remote we can find.
-  const origin = git(["remote", "get-url", "origin"]);
-  if (origin) return origin.trim();
-  const remotes = git(["remote"]);
-  const first = remotes?.split("\n").map((s) => s.trim()).filter(Boolean)[0];
-  if (!first) return null;
-  return git(["remote", "get-url", first])?.trim() ?? null;
 }
 
 function commitSubject(): string | null {

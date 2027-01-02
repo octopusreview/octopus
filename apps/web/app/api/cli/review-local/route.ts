@@ -8,6 +8,8 @@ import { AiProviderFailure, safeErrorDetails } from "@/lib/provider-failure";
 import { embeddingConfigAdvice } from "@/lib/embedding-error";
 import { isOrgOverSpendLimit } from "@/lib/cost";
 import { writeAuditLog } from "@/lib/audit";
+import { resolveReviewModel } from "@/lib/review-routing";
+import { getProviderForModel } from "@/lib/ai-router";
 import { MAX_LOCAL_REVIEW_DIFF_BYTES } from "@/lib/cli-limits";
 
 /**
@@ -50,10 +52,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (await isOrgOverSpendLimit(auth.org.id)) {
-    return NextResponse.json({ error: "Monthly spend limit reached" }, { status: 402 });
-  }
-
   const body = (await request.json().catch(() => ({}))) as Body;
   if (typeof body.diff !== "string" || body.diff.length === 0) {
     return NextResponse.json({ error: "diff is required" }, { status: 400 });
@@ -66,6 +64,12 @@ export async function POST(request: Request) {
   }
 
   const diff = body.diff;
+  // Gate on the model that will actually run, not the org default.
+  const model = await resolveReviewModel({ orgId: auth.org.id, modelOverride: typeof body.model === "string" ? body.model : undefined, diff });
+  if (await isOrgOverSpendLimit(auth.org.id, undefined, { model, provider: await getProviderForModel(model) })) {
+    return NextResponse.json({ error: "Monthly spend limit reached" }, { status: 402 });
+  }
+
   return withExternalReviewActivity({
     source: "cli_local", organizationId: auth.org.id, repositoryId: null,
   }, async () => {
@@ -75,7 +79,7 @@ export async function POST(request: Request) {
         orgId: auth.org.id,
         title: body.title,
         author: body.author,
-        modelOverride: typeof body.model === "string" ? body.model : undefined,
+        modelOverride: model,
       });
 
       // Audit each CLI review so admins have visibility into who's running

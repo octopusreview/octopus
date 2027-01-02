@@ -81,6 +81,8 @@ let responseOverride: string | null = null;
 let providerInterrupted = false;
 let capacityReason: CapacityRefusalReason = "metadata-unavailable";
 let capacityAbort: "cancel" | "timeout" | "expired" | null = null;
+// The CLI routes resolve the provider of the model they gate on.
+let cliRouteGate = false;
 let adaptiveStage: "admission" | "generation-cancel" | "generation-timeout" | "generation-expired" | "before-validator" | "during-validator" | "expired-validator" | "after-save" | "summary-send" | "check-send" | "summary-timeout" | "gitlab-auth" | "transport-control" | "gitlab-transport-control" | null = null;
 let adaptiveAbort = new AbortController();
 let adaptiveRemaining = 900000;
@@ -232,7 +234,7 @@ mock.module("@/lib/ai-usage", () => ({ logAiUsage: async (usage: { operation: st
   if (usage.chargeKey) chargeKeys.push(usage.chargeKey);
   usageCount++; usageOperations.push(usage.operation); if (adaptiveStage === "before-validator") adaptiveAbort.abort(); } }));
 mock.module("@/lib/ai-router", () => ({ credentialRouteUnchanged: async () => { if (retryBlock === "key-cancelled") retryAbort.abort(); return retryBlock !== "key"; }, getProviderForModel: async () => {
-  assert.ok(adaptiveStage, "Legacy fixture must not resolve adaptive capacity"); return "anthropic";
+  assert.ok(adaptiveStage || cliRouteGate, "Legacy fixture must not resolve adaptive capacity"); return "anthropic";
 }, createAiMessage: async (params: AiCreateParams) => {
   aiMessageRequests++;
   if (generationSetupErrorPrivacy) throw privateFailure();
@@ -575,6 +577,7 @@ if (localClassification) {
   }
   mock.module("@/lib/api-auth", () => ({ authenticateApiToken: async () => ({ org, user: null }) }));
   mock.module("@/lib/cost", () => ({ isOrgOverSpendLimit: async () => false }));
+  cliRouteGate = true;
   mock.module("@/lib/external-review-activity", () => ({ withExternalReviewActivity: async (_info: unknown, run: () => Promise<Response>) => run() }));
   mock.module("@/lib/audit", () => ({ writeAuditLog: async () => {} }));
   mock.module("next/headers", () => ({ headers: async () => new Headers() }));

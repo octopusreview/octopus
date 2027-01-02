@@ -283,8 +283,12 @@ export async function getOrgSpendLimitStatus(
   return { blocked: false };
 }
 
-export async function isOrgOverSpendLimit(orgId: string, repoId?: string): Promise<boolean> {
-  const status = await getOrgSpendLimitStatus(orgId, repoId);
+export async function isOrgOverSpendLimit(
+  orgId: string,
+  repoId?: string,
+  resolvedRoute?: Parameters<typeof getOrgSpendLimitStatus>[2],
+): Promise<boolean> {
+  const status = await getOrgSpendLimitStatus(orgId, repoId, resolvedRoute);
   return status.blocked;
 }
 

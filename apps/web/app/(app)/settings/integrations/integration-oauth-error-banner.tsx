@@ -21,6 +21,10 @@ const OAUTH_ERROR_MESSAGES = {
     title: "Connection could not be saved",
     description: "Setup or another connection change may be running. Your current connection has been kept. Retry shortly.",
   },
+  slack_workspace_taken: {
+    title: "Slack workspace already connected",
+    description: "This Slack workspace is connected to another organization. Disconnect it there first, then connect it here. Your existing connection has been kept.",
+  },
   state_expired: {
     title: "Connection flow expired",
     description:

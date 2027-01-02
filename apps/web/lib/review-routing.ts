@@ -14,6 +14,7 @@
 import type { ReviewCoverage } from "@/lib/review-coverage";
 import { getModelPricing } from "@/lib/cost";
 import { resolveReviewModelPin } from "@/lib/ai-client";
+import { prisma } from "@octopus/db";
 
 /** Cheaper model for provably-mechanical diffs. Must exist in pricing (asserted in tests). */
 export const MECHANICAL_MODEL = "claude-haiku-4-5-20251001";
@@ -95,7 +96,7 @@ export function classifyDiff(diff: string, coverage?: ReviewCoverage): DiffClass
 
 /**
  * Resolve the review model for a diff. Precedence (unchanged): explicit
- * modelOverride → repo pin → org pin → routed default. Only mechanical diffs are
+ * modelOverride (active, priced catalogue model only) → repo pin → org pin → routed default. Only mechanical diffs are
  * downshifted, and only when the cheaper model actually has pricing.
  */
 export async function resolveReviewModel(args: {
@@ -107,8 +108,14 @@ export async function resolveReviewModel(args: {
 }): Promise<string> {
   const { orgId, repoId, modelOverride, diff } = args;
 
-  // Explicit caller override always wins — never override a deliberate choice.
-  if (modelOverride) return modelOverride;
+  // An explicit override wins only if it is an active, priced catalogue model; anything else would run unbilled.
+  if (modelOverride) {
+    const [row, pricing] = await Promise.all([
+      prisma.availableModel.findFirst({ where: { modelId: modelOverride, isActive: true }, select: { modelId: true } }).catch(() => null),
+      getModelPricing().catch(() => null),
+    ]);
+    if (row && pricing?.has(modelOverride)) return modelOverride;
+  }
 
   // Single lookup that also tells us whether the model was an explicit repo/org
   // pin (single source of truth for precedence lives in ai-client).

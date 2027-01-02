@@ -7,6 +7,8 @@ import { AiProviderFailure, safeErrorDetails } from "@/lib/provider-failure";
 import { embeddingConfigAdvice } from "@/lib/embedding-error";
 import { isOrgOverSpendLimit } from "@/lib/cost";
 import { writeAuditLog } from "@/lib/audit";
+import { resolveReviewModel } from "@/lib/review-routing";
+import { getProviderForModel } from "@/lib/ai-router";
 import { MAX_LOCAL_REVIEW_DIFF_BYTES } from "@/lib/cli-limits";
 import { NextRequest } from "next/server";
 
@@ -57,7 +59,9 @@ export async function POST(
     );
   }
 
-  if (await isOrgOverSpendLimit(result.org.id)) {
+  // Gate on the model that will actually run (override, repo pin or downshift), not the org default.
+  const reviewModel = await resolveReviewModel({ orgId: result.org.id, repoId: repo.id, modelOverride: typeof model === "string" ? model : undefined, diff });
+  if (await isOrgOverSpendLimit(result.org.id, repo.id, { model: reviewModel, provider: await getProviderForModel(reviewModel) })) {
     return Response.json({ error: "Monthly spend limit reached" }, { status: 402 });
   }
 
@@ -72,7 +76,7 @@ export async function POST(
         title: typeof title === "string" ? title : undefined,
         author: typeof author === "string" ? author : undefined,
         fileTree: Array.isArray(fileTree) ? fileTree : undefined,
-        modelOverride: typeof model === "string" ? model : undefined,
+        modelOverride: reviewModel,
       });
 
       // Audit each CLI review (mirrors /api/cli/review-local). Powers

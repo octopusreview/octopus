@@ -20,7 +20,7 @@ const modules: Record<string, Record<string, unknown>> = {
   "chat-queue-processor": { processNextInQueue: noop }, cost: { getOrgSpendLimitStatus: noop },
   "sparse-vector": { generateSparseVector: noop }, "agent-search": { requestAgentSearch: noop, findClaudeAgent: noop, requestAgentAnswer: noop },
   "ai-client": { getReviewModel: noop }, "chat-stream": { streamChat: noop },
-  "chat-guard": { CHAT_SPEND_ROUTE: {}, chatScopeGuardEnabled: noop, checkChatScope: noop, checkFreeChatDailyCap: noop, dailyCapMessage: noop, OUT_OF_SCOPE_MESSAGE: "" },
+  "chat-guard": { CHAT_SPEND_ROUTE: {}, chatSpendLimitMessage: noop, chatScopeGuardEnabled: noop, checkChatScope: noop, checkFreeChatDailyCap: noop, dailyCapMessage: noop, OUT_OF_SCOPE_MESSAGE: "" },
 };
 for (const [name, exports] of Object.entries(modules)) mock.module(`@/lib/${name}`, () => exports);
 const { POST } = await import("../../../app/api/chat/route");

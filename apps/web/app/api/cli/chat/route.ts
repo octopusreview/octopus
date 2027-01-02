@@ -22,6 +22,7 @@ import {
   checkFreeChatDailyCap,
   dailyCapMessage,
   OUT_OF_SCOPE_MESSAGE,
+  chatSpendLimitMessage,
 } from "@/lib/chat-guard";
 
 let anthropicClient: Anthropic | null = null;
@@ -51,10 +52,7 @@ export async function POST(request: Request) {
   // changes. Mirrors the gate in /api/chat and lib/chat-queue-processor.
   const spendStatus = await getOrgSpendLimitStatus(orgId, undefined, CHAT_SPEND_ROUTE);
   if (spendStatus.blocked) {
-    const limitMsg =
-      spendStatus.reason === "no_credits"
-        ? "Your organization is out of credits. Top up in Settings or add your own API keys to continue."
-        : "Your organization has reached its monthly AI usage limit. Increase the limit or add your own API keys in Settings to continue.";
+    const limitMsg = chatSpendLimitMessage(spendStatus.reason);
     console.warn(`[chat-cli] Org ${orgId} over spend limit (${spendStatus.reason}) — rejecting chat`);
     return Response.json(
       { blocked: true, reason: spendStatus.reason, message: limitMsg },

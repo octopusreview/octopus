@@ -49,7 +49,7 @@ mock.module("@anthropic-ai/sdk", () => ({
 
 const { streamChat } = await import("@/lib/chat-stream");
 const { logAiUsage } = await import("@/lib/ai-usage");
-const { checkChatScope, CHAT_SPEND_ROUTE } = await import("@/lib/chat-guard");
+const { checkChatScope, CHAT_SPEND_ROUTE, chatSpendLimitMessage } = await import("@/lib/chat-guard");
 const { getOrgSpendLimitStatus } = await import("@/lib/cost");
 
 beforeEach(() => {
@@ -87,6 +87,8 @@ describe("chat on the platform key is charged even when the org saved an Anthrop
 
   it("the chat spend gate blocks an org with a saved key and no credits", async () => {
     expect(await getOrgSpendLimitStatus("o", undefined, CHAT_SPEND_ROUTE)).toEqual({ blocked: true, reason: "no_credits" });
+    expect(chatSpendLimitMessage("no_credits")).not.toContain("API key");
+    expect(chatSpendLimitMessage("spend_limit")).not.toContain("API key");
   });
 
   it("the chat spend gate still passes an org with credits", async () => {

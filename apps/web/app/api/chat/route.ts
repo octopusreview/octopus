@@ -30,6 +30,7 @@ import {
   checkFreeChatDailyCap,
   dailyCapMessage,
   OUT_OF_SCOPE_MESSAGE,
+  chatSpendLimitMessage,
 } from "@/lib/chat-guard";
 
 let anthropicClient: Anthropic | null = null;
@@ -165,10 +166,7 @@ export async function POST(request: Request) {
   // first request after going over limit would otherwise still run a full chat.
   const spendStatus = await getOrgSpendLimitStatus(orgId, undefined, CHAT_SPEND_ROUTE);
   if (spendStatus.blocked) {
-    const limitMsg =
-      spendStatus.reason === "no_credits"
-        ? "Your organization is out of credits. Top up in Settings or add your own API keys to continue."
-        : "Your organization has reached its monthly AI usage limit. Increase the limit or add your own API keys in Settings to continue.";
+    const limitMsg = chatSpendLimitMessage(spendStatus.reason);
     const savedAssistantMsg = await prisma.chatMessage.create({
       data: { role: "assistant", content: limitMsg, conversationId: conversation.id },
     });

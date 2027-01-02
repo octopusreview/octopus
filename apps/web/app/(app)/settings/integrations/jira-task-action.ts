@@ -226,6 +226,12 @@ export async function saveJiraProjectMapping(
 
   if (!integration) return { error: "No Jira integration found." };
 
+  const repo = await prisma.repository.findFirst({
+    where: { id: repoId, organizationId: orgId },
+    select: { id: true },
+  });
+  if (!repo) return { error: "Repository not found." };
+
   await prisma.jiraProjectMapping.upsert({
     where: {
       jiraIntegrationId_repositoryId: {

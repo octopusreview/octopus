@@ -118,6 +118,12 @@ export async function saveLinearTeamMapping(
 
   if (!integration) return { error: "No Linear integration found." };
 
+  const repo = await prisma.repository.findFirst({
+    where: { id: repoId, organizationId: orgId },
+    select: { id: true },
+  });
+  if (!repo) return { error: "Repository not found." };
+
   await prisma.linearTeamMapping.upsert({
     where: {
       linearIntegrationId_repositoryId: {

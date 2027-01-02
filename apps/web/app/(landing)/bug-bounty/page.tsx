@@ -64,21 +64,21 @@ const severityLevels = [
     color: "text-red-400",
     bg: "bg-red-500/10 border-red-500/20",
     examples: "RCE, authentication bypass, mass data exposure, SQL injection",
-    reward: "$500 - $2,000 + swag + credits",
+    reward: "$500 to $2,000",
   },
   {
     level: "High",
     color: "text-orange-400",
     bg: "bg-orange-500/10 border-orange-500/20",
     examples: "Stored XSS, IDOR, privilege escalation, API key leakage",
-    reward: "$100 - $500 + swag + credits",
+    reward: "$200 to $500",
   },
   {
     level: "Medium",
     color: "text-yellow-400",
     bg: "bg-yellow-500/10 border-yellow-500/20",
     examples: "CSRF, reflected XSS, information disclosure, open redirect",
-    reward: "Swag + credits + recognition",
+    reward: "$50 to $200",
   },
   {
     level: "Low",
@@ -86,7 +86,7 @@ const severityLevels = [
     bg: "bg-blue-500/10 border-blue-500/20",
     examples:
       "Minor misconfiguration, missing security headers, best practice violations",
-    reward: "Recognition + sticker pack",
+    reward: "$25 to $50",
   },
 ];
 
@@ -186,6 +186,12 @@ export default async function BugBountyPage() {
           <p className="animate-fade-in mt-4 max-w-2xl mx-auto text-lg text-[#666] [animation-delay:100ms]">
             Help us keep Mergwell secure for everyone. Find vulnerabilities, report
             them responsibly, and earn rewards.
+          </p>
+          <p className="animate-fade-in mx-auto mt-6 max-w-2xl rounded-lg border border-yellow-500/20 bg-yellow-500/10 px-4 py-3 text-sm text-yellow-200 [animation-delay:150ms]">
+            New reports are paused. We are working through the reports received
+            up to 2 January 2027 and will reopen the program once each of them
+            has an answer. Reports already sent are handled in the order they
+            arrived.
           </p>
           <div className="animate-fade-in mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row [animation-delay:200ms]">
             <a

@@ -125,10 +125,10 @@ try {
       // An org the bot did not create is refused and left unchanged; only bot-made community orgs are reused.
       for (const [type, existingSource, member, reused] of [
         [1, null, false, false], [1, "user_created", false, false], [1, "auto_default", false, false], [1, "community_bot", false, false],
-        [2, "user_created", false, false], [2, null, true, false], [2, null, false, true], [2, "community_bot", false, true],
+        [2, "user_created", false, false], [2, null, "live", false], [2, null, "removed", false], [2, null, false, true], [2, "community_bot", false, true],
       ] as const) {
         const old = await prisma.organization.create({ data: { name: "Fixture", slug: `community-${owner}`, type, creationSource: existingSource,
-          ...(member ? { members: { create: { userId: (await user()).id, role: "owner" } } } : {}) } });
+          ...(member ? { members: { create: { userId: (await user()).id, role: "owner", ...(member === "removed" ? { deletedAt: new Date() } : {}) } } } : {}) } });
         const found = await create(owner);
         assert.equal(found?.id ?? null, reused ? old.id : null);
         const after = await prisma.organization.findUniqueOrThrow({ where: { id: old.id } });

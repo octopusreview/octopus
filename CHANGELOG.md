@@ -7,9 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.51] - 2027-01-02
+
 ### Security
 
 - Sign in with Microsoft no longer accepts an address that only the signing-in tenant vouches for. On an app open to every Microsoft tenant, a sign-in is matched to an existing account, or allowed to create one, only when Microsoft reports the address as verified by the domain's owner (the `xms_edov` claim). Before this, the administrator of any Microsoft tenant could sign in as another user by setting that user's address on an account of their own. Self-hosters who enabled Microsoft sign-in with `MICROSOFT_TENANT_ID` unset or set to `common` should update, then add the optional ID-token claims `email` and `xms_edov` to their app registration; until they do, only people who already signed in with Microsoft can use it. Instances that name one tenant are unchanged. Thanks to the researchers who reported this privately.
+- Organization API tokens now follow the person who created them. A token stops working when its creator is removed from the organization or banned. Creating an organization token from the CLI (`mergwell setup-token` and the first-run wizard) needs the "manage API tokens" permission, as the settings page already did; `mergwell login` works for every member as before. Connecting and indexing a repository from the CLI needs the "manage repositories" permission, as on the web.
+- Chat answers use only conversations the person asking may open. Before, answers could draw on other members' private chats, on chats their owner had deleted or stopped sharing, and on another member's local agent. Deleting a chat now also removes its stored search data. The CLI chat command can no longer open or write to another member's private chat. Slack answers no longer use past chat history.
+- Connecting the GitHub App needs the "manage integrations" permission, and the person connecting must control the installation: their own account for a personal installation, or admin rights on every repository it covers for an organization. Access to a single repository is no longer enough.
+- A self-managed GitLab host is checked when it is saved and on every request: HTTPS only, no private, loopback or metadata addresses, no redirects, and pagination stays on the connected host. **Self-hosted installs:** if your GitLab is on a private network, list its origin in the new `GITLAB_ALLOWED_PRIVATE_ORIGINS` setting; plain-HTTP GitLab hosts are no longer accepted.
+- Deleting or cancelling a review, starting or cancelling an analysis, and creating, editing, pinning, deleting or restoring a knowledge document need the "configure reviews" permission, on the web and from the CLI. Every member can still read reviews and knowledge documents. A knowledge document deleted from the CLI no longer stays in search results.
+- Chat is charged by the key that answers. Chat runs on the platform's key, so it now uses credits and the spending limits even when an organization has saved an Anthropic key of its own. Reviews on your own key are unchanged. The out-of-credits message in chat no longer suggests adding a key.
+- Smaller checks: the Slack channel list needs membership and the "manage integrations" permission; the invitations list no longer returns invitation tokens; extra permissions are cleared when a member is removed or re-invited; redeeming a coupon checks membership; the login page only redirects to pages on this site; the realtime typing indicator takes the sender from the session; the site chat's rate limit uses the real client address.
+
+Thanks to the researchers who reported these privately.
 
 ## [1.4.50] - 2027-01-02
 

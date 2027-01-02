@@ -57,6 +57,7 @@ NEXT_PUBLIC_GITHUB_APP_SLUG=
 # already has NEXT_PUBLIC_OCTOPUS_SELF_HOSTED=true baked in at build time.
 MERGWELL_SELF_HOSTED=true
 FORGEJO_ALLOWED_PRIVATE_ORIGINS=
+GITLAB_ALLOWED_PRIVATE_ORIGINS=
 # Mounted trusted PEM CA file for internal certificates, if needed.
 # Never disable TLS verification.
 NODE_EXTRA_CA_CERTS=

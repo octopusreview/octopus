@@ -7,9 +7,7 @@ import { FaqList } from "@/components/FaqList";
 import { ObfuscatedEmail } from "@/components/obfuscated-email";
 import {
   IconShieldCheck,
-  IconGift,
   IconStar,
-  IconCoin,
   IconCash,
   IconCircleCheck,
   IconCircleX,
@@ -21,7 +19,7 @@ import {
 export const metadata: Metadata = {
   title: "Bug Bounty Program",
   description:
-    "Help make Mergwell more secure. Report vulnerabilities and earn rewards including swag, credits, and cash bounties for critical findings.",
+    "Help make Mergwell more secure. Report vulnerabilities and earn cash bounties for valid findings.",
   alternates: {
     canonical: "https://mergwell.ai/bug-bounty",
   },
@@ -37,18 +35,6 @@ const rewardTiers = [
     title: "Cash Bounties",
     description:
       "Up to $2,000 for critical vulnerabilities like RCE, auth bypass, or data leaks.",
-  },
-  {
-    icon: IconGift,
-    title: "Swag Pack",
-    description:
-      "Exclusive Mergwell stickers, t-shirts, and limited-edition merch for valid reports.",
-  },
-  {
-    icon: IconCoin,
-    title: "Mergwell Credits",
-    description:
-      "Free usage credits on Mergwell so you can review more PRs on us.",
   },
   {
     icon: IconStar,
@@ -195,12 +181,6 @@ export default async function BugBountyPage() {
           </p>
           <div className="animate-fade-in mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row [animation-delay:200ms]">
             <a
-              href="#submit"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-background transition-colors hover:bg-[#e0e0e0]"
-            >
-              Submit a Report
-            </a>
-            <a
               href="#scope"
               className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] px-6 py-3 text-sm font-medium text-[#ccc] transition-colors hover:border-white/[0.2] hover:text-white"
             >
@@ -334,12 +314,6 @@ export default async function BugBountyPage() {
               <p className="mt-4 text-sm text-[#555]">
                 Be the first to earn a spot here.
               </p>
-              <a
-                href="#submit"
-                className="mt-4 text-sm text-teal-400 transition-colors hover:text-teal-300"
-              >
-                Submit a report
-              </a>
             </div>
           ) : (
             <div className="space-y-3">
@@ -376,13 +350,13 @@ export default async function BugBountyPage() {
         </div>
       </Section>
 
-      {/* Submit a Report */}
+      {/* Report channels */}
       <section id="submit" className="relative z-10 px-4 py-4 sm:px-8 md:px-12">
         <div className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-white/[0.06] bg-[#161616] px-6 py-16 md:px-12 md:py-20">
           <SectionHeader
             label="Report"
-            title="Submit a vulnerability"
-            description="Choose the channel that works best for you. Include clear reproduction steps and the expected vs. actual behavior."
+            title="Follow up on a report"
+            description="New reports are paused. Use these channels to follow up on a report you have already sent."
           />
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             <ObfuscatedEmail

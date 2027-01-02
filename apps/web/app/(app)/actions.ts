@@ -94,7 +94,7 @@ export async function createOrganization(
   if (name.length > 100) {
     return { error: "Organization name must be at most 100 characters." };
   }
-  if (/[<>"{}]/.test(name)) {
+  if (DANGEROUS_NAME_CHARS.test(name)) {
     return { error: "Organization name contains invalid characters." };
   }
 
@@ -273,7 +273,7 @@ export async function updateOrganizationName(
   if (name.length > 100) {
     return { error: "Organization name must be at most 100 characters." };
   }
-  if (/[<>"{}]/.test(name)) {
+  if (DANGEROUS_NAME_CHARS.test(name)) {
     return { error: "Organization name contains invalid characters." };
   }
 

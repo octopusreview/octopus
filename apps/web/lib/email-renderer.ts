@@ -2,6 +2,7 @@ import { render } from "@react-email/components";
 import { prisma } from "@octopus/db";
 import { EmailLayout } from "@/emails/components/layout";
 import { createElement } from "react";
+import { escapeInlineEmailMarkup } from "@/lib/html";
 
 interface RenderResult {
   from: string;
@@ -41,7 +42,7 @@ export async function renderEmailTemplate(
 
   const from = `${template.fromName} <${template.fromEmail}>`;
   const subject = interpolate(template.subject, variables);
-  const body = interpolate(template.body, variables);
+  const body = interpolate(template.body, variables, escapeInlineEmailMarkup);
   const buttonText = template.buttonText
     ? interpolate(template.buttonText, variables)
     : null;
@@ -87,7 +88,7 @@ export async function renderEmailPreview(
   const from = `${fromName} <${fromEmail}>`;
 
   const subject = interpolate(content.subject, variables);
-  const body = interpolate(content.body, variables);
+  const body = interpolate(content.body, variables, escapeInlineEmailMarkup);
   const buttonText = content.buttonText
     ? interpolate(content.buttonText, variables)
     : null;
@@ -115,8 +116,10 @@ export async function renderEmailPreview(
 function interpolate(
   text: string,
   variables: Record<string, string>,
+  escape: (value: string) => string = (value) => value,
 ): string {
   return text.replace(/\{\{(\w+)\}\}/g, (match, key: string) => {
-    return variables[key] ?? match;
+    const value = variables[key];
+    return value == null ? match : escape(value);
   });
 }

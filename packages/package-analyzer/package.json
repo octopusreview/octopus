@@ -11,6 +11,10 @@
   "devDependencies": {
     "@octopus/tsconfig": "workspace:*",
     "@types/node": "^25",
+    "@types/semver": "^7.8.0",
     "typescript": "^5"
+  },
+  "dependencies": {
+    "semver": "^7.8.6"
   }
 }

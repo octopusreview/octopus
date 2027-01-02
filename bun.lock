@@ -10,7 +10,7 @@
     },
     "apps/cli": {
       "name": "@octopus/cli",
-      "version": "0.7.1",
+      "version": "0.7.2",
       "dependencies": {
         "ignore": "^7.0.5",
         "ink": "^6.8.0",
@@ -28,7 +28,7 @@
     },
     "apps/web": {
       "name": "@octopus/web",
-      "version": "1.4.42",
+      "version": "1.4.48",
       "dependencies": {
         "@anthropic-ai/sdk": "^0.91.1",
         "@aws-sdk/client-s3": "^3.1030.0",
@@ -132,9 +132,13 @@
     "packages/package-analyzer": {
       "name": "@octopus/package-analyzer",
       "version": "0.1.0",
+      "dependencies": {
+        "semver": "^7.8.6",
+      },
       "devDependencies": {
         "@octopus/tsconfig": "workspace:*",
         "@types/node": "^25",
+        "@types/semver": "^7.8.0",
         "typescript": "^5",
       },
     },
@@ -1214,6 +1218,8 @@
     "@types/react": ["@types/react@19.2.14", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-ilcTH/UniCkMdtexkoCN0bI7pMcJDvmQFPvuPvmEaYA/NSfFTAgdUSLAoVjaRJm7+6PvcM+q1zYOwS4wTYMF9w=="],
 
     "@types/react-dom": ["@types/react-dom@19.2.4", "", { "peerDependencies": { "@types/react": "^19.2.0" } }, "sha512-Bsc+QHgp+P/F02XDzNCY9jnZNCUuLki36KT7VKrTXXLdHf+vHMNZnW1rVu5DNW/rCK+fya3DATySbLM4yhtKUw=="],
+
+    "@types/semver": ["@types/semver@7.8.0", "", {}, "sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ=="],
 
     "@types/stats.js": ["@types/stats.js@0.17.4", "", {}, "sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA=="],
 

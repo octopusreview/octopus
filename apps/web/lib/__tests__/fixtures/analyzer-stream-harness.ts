@@ -28,7 +28,7 @@ mock.module("@/lib/auth", () => ({ auth: { api: { getSession: async () => null }
 mock.module("@/lib/api-auth", () => ({ authenticateApiToken: async () => ({ org: { id: "org_1", githubInstallationId: 1 }, user: { id: "user_1" } }) }));
 mock.module("@/lib/github", () => ({ getInstallationToken: async () => "test-token" }));
 mock.module("@/lib/analyzer-install", () => ({ resolveAnalyzerInstallation: async () => 1 }));
-mock.module("@octopus/package-analyzer", () => ({ analyzeRepositoryDependencies: async ({ onProgress }: { onProgress: (event: unknown) => void }) => {
+mock.module("@octopus/package-analyzer", () => ({ LOCKFILE_NAMES: ["package-lock.json"], analyzeRepositoryDependencies: async ({ onProgress }: { onProgress: (event: unknown) => void }) => {
   if (scenario === "analysis-error") throw new Error("Analysis failed");
   onProgress({ step: "analyzing", message: "Running" });
   return [];

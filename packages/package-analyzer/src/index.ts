@@ -10,12 +10,15 @@ import { extractDependencyChanges, extractAllDependencies } from "./dependency-d
 import { checkRegistry } from "./registry-check";
 import { checkTyposquat } from "./typosquat-check";
 import { checkDepTree } from "./dep-tree-check";
+import { checkAdvisories } from "./advisory-check";
+import type { Lockfile } from "./lockfile";
 import { aggregateRisk } from "./risk-aggregator";
 
 // Re-export all types
 export * from "./types";
 export { extractDependencyChanges, extractAllDependencies } from "./dependency-diff";
 export { fetchPackageSource, type PackageSource, type PackageSourceFile } from "./source-fetcher";
+export { LOCKFILE_NAMES, parseLockfile, type Lockfile } from "./lockfile";
 
 // ── PR Review Mode ───────────────────────────────────────────────
 
@@ -102,7 +105,7 @@ export async function analyzePrDependencies(
   });
 
   // ── 3. Run analyses ──
-  return runAnalysis(filtered, options.diff, config, analysisId, onProgress, startTime);
+  return runAnalysis(filtered, actionable, [], options.diff, config, analysisId, onProgress, startTime);
 }
 
 // ── Public Repo Mode ─────────────────────────────────────────────
@@ -110,6 +113,8 @@ export async function analyzePrDependencies(
 export interface AnalyzeRepoOptions {
   /** All package.json files with their contents */
   packageJsonContents: { file: string; content: string }[];
+  /** Lockfiles found in the repository; they give the installed version for a declared range */
+  lockfiles?: Lockfile[];
   config?: Partial<PackageAnalyzerConfig>;
   onProgress?: ProgressCallback;
 }
@@ -166,13 +171,16 @@ export async function analyzeRepositoryDependencies(
   });
 
   // Return ALL results (including clean) for the repo mode
-  return runAnalysis(filtered, undefined, config, analysisId, onProgress, startTime);
+  return runAnalysis(filtered, allDeps, options.lockfiles ?? [], undefined, config, analysisId, onProgress, startTime);
 }
 
 // ── Shared analysis pipeline ─────────────────────────────────────
 
 async function runAnalysis(
   deps: DependencyChange[],
+  /** `deps` plus the allowlisted ones, which are still checked for known vulnerabilities */
+  allDeps: DependencyChange[],
+  lockfiles: Lockfile[],
   diff: string | undefined,
   config: PackageAnalyzerConfig,
   analysisId: string,
@@ -198,28 +206,32 @@ async function runAnalysis(
     });
 
     // Only aggregate the security holdings, skip typosquat + dep-tree for speed
-    const reports = aggregateRisk(deps, registryResults, [], [], diff, config, analysisId, onProgress);
+    const reports = aggregateRisk(deps, registryResults, [], [], [], diff, config, analysisId, onProgress);
     const elapsed = startTime ? ((Date.now() - startTime) / 1000).toFixed(1) : "?";
     console.log(`[package-analyzer] Early exit in ${elapsed}s — ${securityHoldings.length} confirmed malicious package(s)`);
     return reports.filter((r) => r.totalScore >= config.scoreThreshold);
   }
 
-  // ── Typosquat + Dep tree (can run in parallel, both depend on registry) ──
-  const [typosquatResults, depTreeResults] = await Promise.all([
+  // ── Typosquat + Dep tree (both depend on registry) and known vulnerabilities, in parallel ──
+  const [typosquatResults, depTreeResults, advisoryResults] = await Promise.all([
     config.typosquatDetection
       ? checkTyposquat(deps, registryResults, analysisId, onProgress)
       : Promise.resolve([]),
     config.depTreeAnalysis
       ? Promise.resolve(checkDepTree(deps, registryResults, analysisId, onProgress))
       : Promise.resolve([]),
+    config.advisoryCheck
+      ? checkAdvisories(allDeps, lockfiles, config, analysisId, onProgress)
+      : Promise.resolve([]),
   ]);
 
   // ── Aggregate risk scores ──
   const reports = aggregateRisk(
-    deps,
+    allDeps,
     registryResults,
     depTreeResults,
     typosquatResults,
+    advisoryResults,
     diff,
     config,
     analysisId,

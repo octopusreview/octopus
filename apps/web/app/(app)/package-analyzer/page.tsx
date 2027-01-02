@@ -60,7 +60,7 @@ export default async function PackageAnalyzerPage({
       <div className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">Package Analyzer</h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Analyze npm dependencies for security risks, typosquatting, and malicious packages.
+          Analyze npm dependencies for known vulnerabilities, typosquatting, and malicious packages.
         </p>
       </div>
       <PackageAnalyzerClient

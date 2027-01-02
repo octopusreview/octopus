@@ -2,8 +2,8 @@ import { mock } from "bun:test";
 import assert from "node:assert/strict";
 
 // Runs the hosted GitHub review with external services replaced, to check which
-// inputs from the pull request the reviewer trusts: the rules file ref, reply
-// feedback, and the follow-up check decision.
+// inputs from the pull request the reviewer trusts: the rules file ref and
+// reply feedback.
 const vectorStore = Bun.serve({
   hostname: "127.0.0.1",
   port: 0,
@@ -41,8 +41,6 @@ const priorIssue = {
 };
 
 // Scenario state
-let reReview = false;
-let dismissed: typeof priorIssue[] = [];
 let pendingFeedback: typeof priorIssue[] = [];
 let reviewComments: Record<string, unknown>[] = [];
 let issueComments: Record<string, unknown>[] = [];
@@ -62,7 +60,7 @@ mock.module("@octopus/db", () => ({ prisma: {
   systemConfig: { findUnique: async () => null },
   reviewIssue: {
     findMany: async (args: { where: { feedback?: unknown } }) =>
-      args.where.feedback === "down" ? dismissed : args.where.feedback === null ? pendingFeedback : [],
+      args.where.feedback === null ? pendingFeedback : [],
     updateMany: async (args: unknown) => { feedbackUpdates.push(args); return { count: 1 }; },
   },
   reviewAttempt: { findFirst: async () => null },
@@ -82,7 +80,7 @@ mock.module("@/lib/review-validation", () => ({
   gatherVerificationContext: async () => new Map(),
   validateFindings: async (findings: unknown[]) => findings,
 }));
-mock.module("@/lib/review-follow-up", () => ({ canRestrictReviewToFollowUp: async () => reReview }));
+mock.module("@/lib/review-follow-up", () => ({ canRestrictReviewToFollowUp: async () => false }));
 const archived: { coverage: { nativeCheckDecision?: { fail: boolean } } }[] = [];
 mock.module("@/lib/review-summary-comment", () => ({ publishReviewSummary: async () => 123 }));
 mock.module("@/lib/review-attempt-delivery", () => ({ deliverReviewAttempt: async (_id: string, deliver: (progress: unknown, checkpoint: () => Promise<void>) => Promise<void>) => deliver({}, async () => {}) }));
@@ -174,16 +172,6 @@ try {
   pendingFeedback = [];
   reviewComments = [];
   issueComments = [];
-
-  // Follow-up: a critical finding dropped only because it was already posted still fails the check.
-  reReview = true;
-  reviewComments = [{ id: 5, user: "fixture[bot]", authorAssociation: "NONE", path: "src/check.ts", line: 1, inReplyToId: null, isOutdated: false,
-    body: "🔴 **Missing null check**\nA missing value causes this access to throw." }];
-  await processReview("pr");
-  assert.equal(lastDecision(), true, "an already-posted critical finding still fails the follow-up check");
-  dismissed = [priorIssue];
-  await processReview("pr");
-  assert.equal(lastDecision(), false, "a critical finding dismissed by the team does not fail the follow-up check");
 
   originalLog("PASS review trusts only repository people and base-ref rules");
 } finally {

@@ -2141,7 +2141,6 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
 
     // Hard dedup: remove findings that match prior bot comments, summary table findings,
     // or dismissed DB findings by file proximity + keyword overlap.
-    let repeatedCritical = false;
     if (isReReview && (botComments.length > 0 || priorSummaryTableFindings.length > 0 || dismissedDbFindings.length > 0)) {
       const priorFromComments: PriorFinding[] = botComments.map((c) => ({
         filePath: c.path,
@@ -2174,8 +2173,6 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
       if (dedupResultAll.removed.length > 0) {
         allParsedFindings = dedupResultAll.kept;
         findings = dedupResultInline.kept;
-        // A critical dropped only because it was already posted still gates the check; a dismissed one does not.
-        repeatedCritical = deduplicateAgainstPrior(dedupResultAll.removed.filter((f) => f.severity === "🔴"), priorFromDb).kept.length > 0;
         console.log(
           `[reviewer] Hard dedup removed ${dedupResultAll.removed.length} findings that duplicated prior bot comments: ${dedupResultAll.removed.map((f) => `"${f.title}" (${f.filePath}:${f.startLine})`).join(", ")}`,
         );
@@ -2266,7 +2263,7 @@ async function processReviewInternal(pullRequestId: string, executionWindow?: Re
     // check run: counting them as critical produces a contradictory "0 findings" +
     // "Critical issues found that must be fixed before merge" failure and blocks
     // legitimate commits (e.g. a GitHub Action repo committing its dist/ bundle).
-    const hasCritical = repeatedCritical || findings.some((f) => f.severity === "🔴");
+    const hasCritical = findings.some((f) => f.severity === "🔴");
     const hasHigh = findings.some((f) => f.severity === "🟠");
     const hasMedium = findings.some((f) => f.severity === "🟡");
 

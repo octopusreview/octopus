@@ -35,6 +35,8 @@ export interface StreamChatParams {
 export interface StreamChatResult {
   text: string;
   provider: AiProvider;
+  /** Which key served the request; pass to logAiUsage so billing follows it. */
+  usedOwnKey?: boolean;
   usage: {
     inputTokens: number;
     outputTokens: number;
@@ -88,6 +90,7 @@ export async function streamChat(params: StreamChatParams): Promise<StreamChatRe
     return {
       text,
       provider,
+      usedOwnKey: false, // always the platform key, even when the org saved its own
       usage: {
         inputTokens: final.usage.input_tokens,
         outputTokens: final.usage.output_tokens,
@@ -112,5 +115,5 @@ export async function streamChat(params: StreamChatParams): Promise<StreamChatRe
     orgId,
   );
   if (res.text) await onDelta(res.text);
-  return { text: res.text, provider: res.provider, usage: res.usage };
+  return { text: res.text, provider: res.provider, usedOwnKey: res.usedOwnKey, usage: res.usage };
 }

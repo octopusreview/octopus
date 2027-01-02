@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.50] - 2027-01-02
+
 ### Added
 
 - The package analyzer now reports known vulnerabilities. Each installed version is looked up in the public advisory database (OSV.dev, which includes GitHub's advisories), so a vulnerable version shows its advisories, their severity and the version that fixes them. This is a lookup, not a model's opinion. A range such as `^15.1.0` is checked at the version your lockfile installs (`package-lock.json`, `bun.lock`, `pnpm-lock.yaml` or `yarn.lock`); a range with no lockfile entry is listed in the scan log as not checked. Package names and versions are sent to OSV.dev for the lookup; packages in your private scopes are not.

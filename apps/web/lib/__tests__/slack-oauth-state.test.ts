@@ -15,6 +15,7 @@ let currentSession: Session;
 let memberRole: string | null; // role returned by organizationMember.findFirst
 let requestCookies: Map<string, string>; // cookies the "browser" sends back
 let upsertedIntegration: { teamId: string; organizationId: string } | null;
+let teamHeldByOrg: string | null; // organization that already holds the mock workspace
 
 const mockGetSession = mock(() => Promise.resolve(currentSession));
 const mockMemberFindFirst = mock(() =>
@@ -50,7 +51,10 @@ mock.module("@/lib/auth", () => ({
 mock.module("@octopus/db", () => ({
   prisma: {
     organizationMember: { findFirst: (...a: unknown[]) => mockMemberFindFirst(...(a as [])) },
-    slackIntegration: { upsert: (...a: unknown[]) => mockIntegrationUpsert(...(a as [{ where: { organizationId: string }; create: { teamId: string } }])) },
+    slackIntegration: {
+      findFirst: ({ where }: { where: { NOT: { organizationId: string } } }) =>
+        Promise.resolve(teamHeldByOrg && teamHeldByOrg !== where.NOT.organizationId ? { id: "other" } : null),
+      upsert: (...a: unknown[]) => mockIntegrationUpsert(...(a as [{ where: { organizationId: string }; create: { teamId: string } }])) },
     slackEventConfig: { upsert: (...a: unknown[]) => mockEventConfigUpsert(...(a as [])) },
   },
 }));
@@ -86,6 +90,7 @@ beforeEach(() => {
   memberRole = "owner";
   requestCookies = new Map([["current_org_id", VICTIM_ORG]]);
   upsertedIntegration = null;
+  teamHeldByOrg = null;
   mockIntegrationUpsert.mockClear();
   globalThis.fetch = mock(() =>
     Promise.resolve(
@@ -156,6 +161,18 @@ describe("slack oauth state CSRF binding", () => {
       teamId: MOCK_SLACK_TEAM,
       organizationId: VICTIM_ORG,
     });
+  });
+
+  it("refuses a workspace another organization already holds", async () => {
+    teamHeldByOrg = "org_other";
+    const startRes = await oauthStart();
+    const state = locationOf(startRes).searchParams.get("state")!;
+    const nonce = startRes.cookies.get("slack_oauth_state")!.value;
+    requestCookies = new Map([["slack_oauth_state", nonce]]);
+    const res = await oauthCallback(callbackRequest({ code: "code", state }));
+
+    expect(locationOf(res).searchParams.get("error")).toBe("slack_workspace_taken");
+    expect(upsertedIntegration).toBeNull();
   });
 });
 

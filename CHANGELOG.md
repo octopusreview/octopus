@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.52] - 2027-01-02
+
+### Security
+
+- Community reviews (the GitHub Action without an API key) now take the pull request from GitHub, not from the request. The pull request must be open and at the commit the Action names; title, author and diff are read from GitHub. A `community-<owner>` organization is used only when community mode created it, and organizations created in the app can no longer take a name that starts with `community`. There is also a shared daily limit on community reviews. With an API key nothing changes.
+- On a public repository, mentioning the bot starts a review only for people with write access to the repository. Replies to findings and 👍/👎 reactions count as feedback under the same rule. Automatic reviews on new commits are unchanged, and private repositories work as before.
+- The repository rules file is read from the base branch, like the ignore file, so a pull request is reviewed under the rules that were in place before it.
+- Only models from the catalogue can be run or saved. A model name sent by the CLI, or saved as an organization or repository model, that is not an active catalogue model is replaced by the configured default. **Self-hosted installs:** models added through the admin page, including Ollama models, work as before.
+- A member with only the "manage members" permission can no longer make someone an admin, change or remove an admin, or grant a permission they do not hold themselves.
+- The package analyzer only analyses a repository through your GitHub connection when the repository is connected to your organization. Other repositories are read without it, so only public ones work. A deep dive checks credits and the spending limit first.
+- Transferring a repository to another organization no longer carries the sending organization's GitHub connection with it.
+- Accepting an invitation now always takes a press on the Accept button. The link in the email opens the confirm page.
+- A Slack workspace can be connected to one organization at a time.
+- Smaller checks: knowledge "enhance" checks credits and the spending limit; coupon redemption is rate limited and the redemption limit holds under parallel requests; projects from a self-managed GitLab host do not release the welcome credit; reranking is recorded as served by the platform key.
+- CLI 0.7.3: the compiled CLI no longer loads `bunfig.toml` or `.env` from the folder it is started in (export such settings in your shell instead). The first-run wizard refuses plain HTTP to a public server, as `login` does. Credentials in a git remote URL are removed before the URL is sent or shown. `skills install` and `skills update` refuse to write through a symlink or outside the project. The local agent does not return `.git` contents, `.env` files or git-ignored files. The browser opener accepts only web links.
+
+### Changed
+
+- The bug bounty page shows the same reward ranges as the security policy, and both pages say that new reports are paused while the reports received up to 2 January 2027 are answered.
+- The dashboard label for the GitHub connection reads "Read-only code access".
+
+Thanks to the researchers who reported these privately.
+
 ## [1.4.51] - 2027-01-02
 
 ### Security

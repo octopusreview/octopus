@@ -204,7 +204,10 @@ jobs:
             invitations-list-token invitation-accept-scopes pubby-trigger-events \
             login-callback-url ask-octopus-client-ip gitlab-host account-standing \
             org-token-permissions chat-byok-billing review-knowledge-permissions \
-            knowledge-reindex; do
+            knowledge-reindex github-action-community-checks member-role-grant \
+            analyze-deps-repo-scope deep-dive-scope-spend repository-transfer-installation \
+            invitation-accept-get knowledge-enhance-spend-gate cli-review-model-override \
+            reranker-billing coupon-redeem model-pin-catalogue review-feedback-trust; do
             bun test "lib/__tests__/$t.test.ts"
           done
         working-directory: apps/web

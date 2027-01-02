@@ -270,6 +270,7 @@ export async function syncOrgRepos(
   const gitlab = selected("gitlab") ? await prisma.gitlabIntegration.findUnique({
     where: { organizationId },
   }) : null;
+  let selfManagedGitlabSynced = 0;
   if (gitlab) {
     result.providers.push("gitlab");
     try {
@@ -322,6 +323,8 @@ export async function syncOrgRepos(
           { status: hookError ? "failed" : hooks.size ? "ready" : "unknown", checkedAt: new Date().toISOString(), error: hookError }) } });
       }, { timeout: 60_000 });
       mergeCounts(result, synced);
+      // The host and its OAuth app come from the customer; only gitlab.com vouches for the listing.
+      if (gitlab.gitlabHost !== "https://gitlab.com") selfManagedGitlabSynced = synced.synced;
       if (hookError) reportError(result, hookError);
     } catch (err) {
       console.error("[repo-sync] Failed to sync GitLab projects:", err);
@@ -333,7 +336,7 @@ export async function syncOrgRepos(
   }
 
   // Arbitrary self-hosted identities must not unlock welcome credits.
-  if (result.synced > 0) await grantDeferredWelcomeCredit(organizationId);
+  if (result.synced - selfManagedGitlabSynced > 0) await grantDeferredWelcomeCredit(organizationId);
 
   notifyDiscovered(organizationId, opts.source, result.createdRepos);
   if (selected("github")) await enqueuePendingRepositoryIndexes(organizationId, undefined, ["github"])

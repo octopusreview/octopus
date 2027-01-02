@@ -7,6 +7,7 @@ import { prisma } from "@octopus/db";
 import { addCredits } from "@/lib/credits";
 import { writeAuditLog } from "@/lib/audit";
 import { canRedeemCoupon, COUPON_HOLD_MESSAGE } from "@/lib/account-standing";
+import { fixedWindowLimit } from "@/lib/rate-limit";
 
 export async function redeemCoupon(code: string) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -31,6 +32,11 @@ export async function redeemCoupon(code: string) {
   const normalizedCode = code.trim().toUpperCase();
   if (!normalizedCode) {
     return { error: "Please enter a coupon code" };
+  }
+
+  const rl = await fixedWindowLimit(`coupon-redeem:${session.user.id}`, 10, 10 * 60);
+  if (!rl.ok) {
+    return { error: "Too many coupon attempts. Try again later." };
   }
 
   // Before the code lookup, so an account without a signal cannot probe codes.
@@ -80,6 +86,8 @@ export async function redeemCoupon(code: string) {
   try {
     await prisma.$transaction(async (tx) => {
       if (coupon.maxRedemptions) {
+        // Serialize redemptions of this coupon so parallel requests cannot all pass the count.
+        await tx.$queryRaw`SELECT "id" FROM "coupons" WHERE "id" = ${coupon.id} FOR UPDATE`;
         const currentCount = await tx.couponRedemption.count({
           where: { couponId: coupon.id },
         });

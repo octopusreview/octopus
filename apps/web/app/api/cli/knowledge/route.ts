@@ -1,3 +1,4 @@
+import { hasOrgPermission } from "@/lib/org-permissions";
 import { authenticateApiToken } from "@/lib/api-auth";
 import { prisma } from "@octopus/db";
 
@@ -31,6 +32,13 @@ export async function POST(request: Request) {
   if (result instanceof Response) return result; // account-standing hold (403), pass through
   if (!result) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const member = await prisma.organizationMember.findFirst({
+    where: { organizationId: result.org.id, userId: result.user.id, deletedAt: null },
+    select: { role: true, scopes: true },
+  });
+  if (!member || !hasOrgPermission(member, "reviews:configure")) {
+    return Response.json({ error: "Only organization owners and admins can change knowledge documents." }, { status: 403 });
   }
 
   const { title, content, fileName } = await request.json();

@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, mock } from "bun:test";
 
 let member: { role: string; scopes: string[] };
 const writes: string[] = [];
+let foundDoc: { id: string; title: string } | null = null;
 const record = (name: string) => async () => { writes.push(name); return { id: "doc", count: 1 }; };
 const memberRow = () => [member];
 
@@ -13,6 +14,8 @@ mock.module("server-only", () => ({}));
 mock.module("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => ({ value: "org" }) }) }));
 mock.module("next/navigation", () => ({ redirect: () => { throw new Error("Unexpected redirect"); } }));
 mock.module("next/cache", () => ({ revalidatePath() {} }));
+mock.module("@/lib/analyzer", () => ({ analyzeRepository: async () => "analysis" }));
+mock.module("@/lib/api-auth", () => ({ authenticateApiToken: async () => ({ org: { id: "org" }, user: { id: "user" } }) }));
 mock.module("@/lib/auth", () => ({ auth: { api: { getSession: async () => ({ user: { id: "user" } }) } } }));
 mock.module("@/lib/pubby", () => ({ pubby: { trigger: async () => {} } }));
 mock.module("@/lib/events", () => ({ eventBus: { emit() {} } }));
@@ -38,7 +41,7 @@ mock.module("@octopus/db", () => ({ prisma: {
   reviewIssue: { deleteMany: record("reviewIssue.deleteMany") },
   knowledgeDocument: {
     findUnique: async () => ({ id: "doc", title: "t", content: "c", organizationId: "org", deletedAt: new Date(), organization: { members: memberRow() } }),
-    findFirst: async () => null,
+    findFirst: async () => foundDoc,
     create: record("knowledgeDocument.create"),
     update: record("knowledgeDocument.update"),
   },
@@ -59,6 +62,7 @@ const actions: [string, () => Promise<{ error?: string }>][] = [
   ["deleteKnowledgeDocument", () => knowledge.deleteKnowledgeDocument("doc")],
   ["restoreKnowledgeDocument", () => knowledge.restoreKnowledgeDocument("doc")],
   ["setKnowledgeAlwaysInclude", () => knowledge.setKnowledgeAlwaysInclude("doc", true)],
+  ["cancelAnalysis", () => repoActions.cancelAnalysis("repo")],
 ];
 
 describe("review and knowledge write actions require reviews:configure", () => {
@@ -82,5 +86,44 @@ describe("review and knowledge write actions require reviews:configure", () => {
     member = { role: "admin", scopes: [] };
     expect(await repoActions.deletePullRequestReview("pr")).toEqual({});
     expect(writes).toContain("pullRequest.delete");
+  });
+});
+
+// The CLI reaches the same operations through its own routes.
+const cliKnowledge = await import("@/app/api/cli/knowledge/route");
+const cliKnowledgeDoc = await import("@/app/api/cli/knowledge/[id]/route");
+const cliAnalyze = await import("@/app/api/cli/repos/[id]/analyze/route");
+const req = (method: string, body?: unknown) => new Request("http://localhost/api/cli", { method, body: body ? JSON.stringify(body) : undefined }) as never;
+const params = { params: Promise.resolve({ id: "doc" }) };
+const cliRoutes: [string, () => Promise<Response>][] = [
+  ["POST /api/cli/knowledge", () => cliKnowledge.POST(req("POST", { title: "Rules", content: "Be strict." }))],
+  ["DELETE /api/cli/knowledge/[id]", () => cliKnowledgeDoc.DELETE(req("DELETE"), params)],
+  ["POST /api/cli/repos/[id]/analyze", () => cliAnalyze.POST(req("POST"), params)],
+];
+
+describe("CLI review and knowledge write routes require reviews:configure", () => {
+  beforeEach(() => { writes.length = 0; });
+
+  for (const [name, run] of cliRoutes) {
+    it(`${name} refuses a plain member with 403 and writes nothing`, async () => {
+      member = { role: "member", scopes: [] };
+      expect((await run()).status).toBe(403);
+      expect(writes).toEqual([]);
+    });
+
+    it(`${name} passes the permission check for a member granted reviews:configure`, async () => {
+      member = { role: "member", scopes: ["reviews:configure"] };
+      const status = await run().then((r) => r.status, () => 500);
+      expect(status).not.toBe(403);
+    });
+  }
+
+  it("removes a deleted document's stored search data", async () => {
+    member = { role: "admin", scopes: [] };
+    foundDoc = { id: "doc", title: "t" };
+    const response = await cliKnowledgeDoc.DELETE(req("DELETE"), params);
+    foundDoc = null;
+    expect(response.status).toBe(200);
+    expect(writes.indexOf("qdrant.knowledge")).toBe(0);
   });
 });

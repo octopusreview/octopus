@@ -267,7 +267,7 @@ export async function cancelAnalysis(
         select: {
           members: {
             where: { userId: session.user.id, deletedAt: null },
-            select: { id: true },
+            select: { role: true, scopes: true },
           },
         },
       },
@@ -275,6 +275,9 @@ export async function cancelAnalysis(
   });
 
   if (!repo || repo.organization.members.length === 0) return {};
+  if (!hasOrgPermission(repo.organization.members[0], "reviews:configure")) {
+    return { error: "Only organization owners and admins can cancel analysis." };
+  }
 
   if (repo.analysisStatus !== "analyzing") {
     return { error: "Repository is not currently being analyzed." };

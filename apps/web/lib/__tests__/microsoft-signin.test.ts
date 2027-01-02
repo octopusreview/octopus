@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { microsoft } from "better-auth/social-providers";
 import { microsoftUserInfo, resolveMicrosoftEmail } from "../microsoft-signin";
 
 const victim = "owner@victim.example";
@@ -73,19 +74,44 @@ describe("Microsoft sign-in: refusing a stranger's claim", () => {
   const deps = (exists: boolean) => ({ tenantId: "common", loginExists: async () => exists });
 
   test("unverified address with no Microsoft login here: refused", async () => {
-    const info = await microsoftUserInfo({ idToken: idToken({ sub: "attacker", email: victim }) }, deps(false));
+    const info = await microsoftUserInfo({ idToken: idToken({ sub: "legacy-attacker", oid: "attacker", email: victim }) }, deps(false));
     expect(info).toBeNull();
   });
 
   test("unverified address on a Microsoft login that already exists: signs in, never verified", async () => {
-    const info = await microsoftUserInfo({ idToken: idToken({ sub: "known", email: victim }) }, deps(true));
-    expect(info?.user).toMatchObject({ id: "known", email: victim, emailVerified: false });
+    const info = await microsoftUserInfo({ idToken: idToken({ sub: "legacy-known", oid: "known", email: victim }) }, deps(true));
+    expect(info?.user).not.toHaveProperty("id");
+    expect(info?.data.oid).toBe("known");
+    expect(info?.user).toMatchObject({ email: victim, emailVerified: false });
   });
 
-  test("the existing-login check is asked about this token's subject", async () => {
+  test("missing Microsoft object ID is refused even if the old subject is present", async () => {
+    for (const oid of [undefined, null, "", "  ", 42]) {
+      const info = await microsoftUserInfo(
+        { idToken: idToken({ sub: "legacy", oid, email: victim, xms_edov: true }) },
+        deps(true),
+      );
+      expect(info).toBeNull();
+    }
+  });
+
+  test("the lookup and the Better Auth provider use the same Microsoft object ID", async () => {
+    const provider = microsoft({ clientId: "test", clientSecret: "test" });
+    const lookedUp: string[] = [];
+    const info = await microsoftUserInfo(
+      { idToken: idToken({ sub: "legacy", oid: "directory", email: victim }) },
+      { tenantId: "common", loginExists: async (id) => (lookedUp.push(id), true) },
+    );
+    expect(info).not.toBeNull();
+    const key = await provider.accountSubject({ tokens: {}, profile: info!.data });
+    expect(key).toBe("directory");
+    expect(lookedUp).toEqual([key]);
+  });
+
+  test("the existing-login check uses the directory object ID", async () => {
     const asked: string[] = [];
     await microsoftUserInfo(
-      { idToken: idToken({ sub: "attacker", email: victim }) },
+      { idToken: idToken({ sub: "legacy-attacker", oid: "attacker", email: victim }) },
       { tenantId: "common", loginExists: async (id) => (asked.push(id), false) },
     );
     expect(asked).toEqual(["attacker"]);
@@ -93,10 +119,12 @@ describe("Microsoft sign-in: refusing a stranger's claim", () => {
 
   test("owner-verified address: new sign-in allowed and verified", async () => {
     const info = await microsoftUserInfo(
-      { idToken: idToken({ sub: "new", email: victim, xms_edov: true, name: "N" }) },
+      { idToken: idToken({ sub: "legacy-new", oid: "new", email: victim, xms_edov: true, name: "N" }) },
       deps(false),
     );
-    expect(info?.user).toMatchObject({ id: "new", email: victim, emailVerified: true });
+    expect(info?.user).not.toHaveProperty("id");
+    expect(info?.data.oid).toBe("new");
+    expect(info?.user).toMatchObject({ email: victim, emailVerified: true });
   });
 
   test("a mailbox read from Graph is not proof either", async () => {

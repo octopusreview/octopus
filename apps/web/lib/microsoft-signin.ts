@@ -59,6 +59,11 @@ export async function microsoftUserInfo(
     Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"),
   );
 
+  // Better Auth 1.7 keys Microsoft accounts by the directory object ID.
+  // Check the same key as the provider. Never fall back to the legacy subject.
+  const objectId = text(payload.oid);
+  if (!objectId?.trim()) return null;
+
   // Graph is asked for a mailbox only when the ID token carries no `email` claim
   // (Entra leaves it out unless the optional claim is configured).
   let graphMail: string | undefined;
@@ -80,14 +85,13 @@ export async function microsoftUserInfo(
 
   const resolved = resolveMicrosoftEmail({ tenantId: deps.tenantId, claims: payload, graphMail });
   if (!resolved) return null;
-  if (resolved.mustAlreadyExist && !(await deps.loginExists(String(payload.sub)))) {
+  if (resolved.mustAlreadyExist && !(await deps.loginExists(objectId))) {
     console.warn("[auth] Microsoft sign-in refused: address not verified by Microsoft (xms_edov)");
     return null;
   }
 
   return {
     user: {
-      id: payload.sub as string,
       name: payload.name as string,
       email: resolved.email,
       emailVerified: resolved.verified,

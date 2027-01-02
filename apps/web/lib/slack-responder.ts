@@ -5,7 +5,6 @@ import {
   searchCodeChunksAcrossRepos,
   searchKnowledgeChunks,
   searchReviewChunks,
-  searchChatChunks,
   searchDiagramChunks,
   ensureChatCollection,
   upsertChatChunk,
@@ -97,13 +96,13 @@ export async function processSlackQuestion({
     });
 
     // 3. Search all 5 Qdrant collections in parallel (reduced limits for Slack)
-    const [codeChunks, knowledgeChunks, reviewChunks, chatChunks, diagramChunks] = await Promise.all([
+    // No chat-chunk search: a Slack asker has no Octopus user to scope private chats to.
+    const [codeChunks, knowledgeChunks, reviewChunks, diagramChunks] = await Promise.all([
       repoIds.length > 0
         ? searchCodeChunksAcrossRepos(repoIds, queryVector, 10, question)
         : Promise.resolve([]),
       searchKnowledgeChunks(orgId, queryVector, 5, question),
       searchReviewChunks(orgId, queryVector, 3, question),
-      searchChatChunks(orgId, queryVector, 3, undefined, question),
       searchDiagramChunks(orgId, queryVector, 2, question),
     ]);
 
@@ -134,14 +133,6 @@ export async function processSlackQuestion({
       )
       .join("\n\n");
 
-    const chatHistoryContext = chatChunks.length > 0
-      ? chatChunks
-          .map(
-            (c) =>
-              `### From: "${c.conversationTitle}"\n**Q:** ${c.question}\n**A:** ${c.answer}`,
-          )
-          .join("\n\n")
-      : "";
 
     // Build rich context
     const repoList = allRepos
@@ -221,11 +212,7 @@ ${reviewContext || "No matching review history for this query."}
 
 <diagram_context>
 ${diagramContext || "No matching diagrams for this query."}
-</diagram_context>
-
-<previous_conversations>
-${chatHistoryContext || "No relevant previous conversations found."}
-</previous_conversations>`;
+</diagram_context>`;
 
     // 6. Call Claude (non-streaming)
     const client = getAnthropicClient();
@@ -260,7 +247,6 @@ ${chatHistoryContext || "No relevant previous conversations found."}
       codeChunks.length > 0 ? `${codeChunks.length} code` : null,
       knowledgeChunks.length > 0 ? `${knowledgeChunks.length} docs` : null,
       reviewChunks.length > 0 ? `${reviewChunks.length} reviews` : null,
-      chatChunks.length > 0 ? `${chatChunks.length} chats` : null,
       diagramChunks.length > 0 ? `${diagramChunks.length} diagrams` : null,
     ].filter(Boolean).join(", ");
 

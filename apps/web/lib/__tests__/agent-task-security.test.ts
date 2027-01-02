@@ -927,9 +927,28 @@ describe("agent search task ownership", () => {
         where: {
           id: taskFixture.id,
           organizationId: AUTH.org.id,
+          agentId: agentFixture.id,
           status: "pending",
           repoFullName: { in: agentFixture.repoFullNames },
         },
+      }),
+    );
+  });
+
+  it("lists only pending tasks addressed to the polling agent", async () => {
+    agentFixture = ownedAgent();
+    localAgentFindFirstResponses = [agentFixture];
+    taskFindManyResponses = [[]];
+    const response = await pollTasks(
+      new Request(`https://app.test/api/agent/tasks?agentId=${agentFixture.id}`, {
+        headers: { authorization: "Bearer oct_test" },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(taskFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ agentId: agentFixture.id, status: "pending" }),
       }),
     );
   });

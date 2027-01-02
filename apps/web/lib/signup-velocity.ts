@@ -24,7 +24,7 @@ function envInt(name: string, fallback: number): number {
 
 /**
  * Private / loopback / link-local ranges (v4 + v6) where velocity is
- * meaningless. The caller passes better-auth's getIp() output, so IPv6
+ * meaningless. The caller passes better-auth's getIP() output, so IPv6
  * arrives expanded and /64-masked — ::1 / :: reach us as the all-zeros form,
  * hence the `0000:...` prefix alongside the raw `::1` (kept for direct calls).
  */
@@ -65,7 +65,7 @@ export async function checkSignupVelocity(
   }
 
   // For IPv6 the exact match above is already a /64 cap: the caller feeds us
-  // better-auth's getIp() output, which masks IPv6 to its /64.
+  // better-auth's getIP() output, which masks IPv6 to its /64.
   const prefix = ipv4Prefix24(ip);
   if (!prefix) return { blocked: false }; // ponytail: no v6 subnet query; add a /48 rule if v6 farms show up
 

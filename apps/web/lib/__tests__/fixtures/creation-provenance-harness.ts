@@ -245,8 +245,14 @@ try {
     // No provider network calls: exercise the real social endpoint and SQL adapter.
     const context = await auth.$context;
     for (const provider of context.socialProviders) {
-      provider.verifyIdToken = async () => true;
-      provider.getUserInfo = async () => ({ user: { id: fixture, name: "Fixture", email: `${fixture}@example.com`, emailVerified: true }, data: {} });
+      // better-auth 1.7 reads the id-token verifier from the provider's options and keys the
+      // account by the raw profile (id for GitHub, sub for Google, oid for Microsoft).
+      provider.options = { ...provider.options, verifyIdToken: async () => true };
+      provider.getUserInfoFromIdToken = undefined;
+      provider.getUserInfo = async () => ({
+        user: { id: fixture, name: "Fixture", email: `${fixture}@example.com`, emailVerified: true },
+        data: { id: fixture, sub: fixture, oid: fixture },
+      });
     }
     const email = `${fixture}@example.com`;
     if (scenario.startsWith("invite-")) {

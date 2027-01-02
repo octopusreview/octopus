@@ -2,7 +2,7 @@ import "server-only";
 import { userCreationProvenance } from "./creation-provenance";
 import { signupMarketingVisit } from "./marketing-capture";
 import { betterAuth } from "better-auth";
-import { APIError, getIp } from "better-auth/api";
+import { APIError, getIP } from "better-auth/api";
 import { magicLink } from "better-auth/plugins";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "@octopus/db";
@@ -187,14 +187,14 @@ export const auth = betterAuth({
 
           // Hard signup-velocity cap (issue #788): unlike the welcome-credit
           // scorer, this BLOCKS user creation. Resolve the IP with better-auth's
-          // own getIp + the live options so the string is byte-identical to
-          // what session.create.after stamps into signupIp (getIp normalizes:
+          // own getIP + the live options so the string is byte-identical to
+          // what session.create.after stamps into signupIp (getIP normalizes:
           // IPv6 is expanded and /64-masked — making the exact-IP cap an
           // effective per-/64 cap — and ::ffff: v4-mapped becomes dotted-quad).
           const requestHeaders = ctx?.headers ?? ctx?.request?.headers;
           const ip =
             ctx && requestHeaders
-              ? getIp(new Headers(requestHeaders), ctx.context.options)
+              ? getIP(new Headers(requestHeaders), ctx.context.options)
               : null;
           const velocity = await checkSignupVelocity(ip);
           if (velocity.blocked) {

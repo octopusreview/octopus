@@ -1,6 +1,6 @@
 import "server-only";
 import { withExternalReviewActivity } from "@/lib/external-review-activity";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { runRepositoryIndex } from "@/lib/repository-index-completion";
 import { authenticateApiToken } from "@/lib/api-auth";
 import { prisma } from "@octopus/db";
@@ -8,7 +8,8 @@ import { generateLocalReview } from "@/lib/review-core";
 import { isOrgOverSpendLimit } from "@/lib/cost";
 import { AiProviderFailure, safeErrorDetails } from "@/lib/provider-failure";
 import { ORG_TYPE } from "@/lib/org-types";
-import { getFileContent, getRepositoryTree } from "@/lib/github";
+import { fetchOpenPr, getFileContent, getPullRequestDiff, getRepositoryTree } from "@/lib/github";
+import { truncateDiff } from "@/lib/diff-truncate";
 import { applyIgnoreFiles, NOTHING_TO_REVIEW } from "@/lib/octopus-ignore";
 import { eventBus } from "@/lib/events/bus";
 import { enqueue } from "@/lib/queue";
@@ -20,6 +21,8 @@ import { mergwellEnv } from "@/lib/env-name";
 
 const GITHUB_API = "https://api.github.com";
 const COMMUNITY_JOB_TTL_HOURS = 25;
+const COMMUNITY_DAILY_LIMIT_ALL_OWNERS = 100;
+const MAX_DIFF_CHARS = 500_000;
 
 const LOG = (msg: string, ...rest: unknown[]) =>
   console.log(`[github-action] ${msg}`, ...rest);
@@ -49,9 +52,10 @@ async function fetchGitHubRepoInfo(
   };
 }
 
+/** Returns null when the slug belongs to an organization this bot did not create; that one is never converted. */
 async function getOrCreateCommunityOrg(githubOwner: string) {
   const slug = `community-${githubOwner.toLowerCase()}`;
-  return prisma.organization.upsert({
+  const org = await prisma.organization.upsert({
     where: { slug },
     create: {
       creationSource: "community_bot",
@@ -60,16 +64,21 @@ async function getOrCreateCommunityOrg(githubOwner: string) {
       type: ORG_TYPE.COMMUNITY,
       freeCreditBalance: 0,
     },
-    update: { type: ORG_TYPE.COMMUNITY },
+    update: {},
+    include: { _count: { select: { members: true } } },
   });
+  // Bot orgs made before creationSource existed have it unset; they never have members.
+  const madeByBot = org.creationSource === "community_bot" || (org.creationSource === null && org._count.members === 0);
+  return org.type === ORG_TYPE.COMMUNITY && madeByBot ? org : null;
 }
 
-async function getCommunityReviewCountToday(orgId: string): Promise<number> {
+/** Without orgId: community reviews across all owners. */
+async function getCommunityReviewCountToday(orgId?: string): Promise<number> {
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
   return prisma.aiUsage.count({
     where: {
-      organizationId: orgId,
+      ...(orgId ? { organizationId: orgId } : {}),
       operation: "community-review",
       createdAt: { gte: startOfDay },
     },
@@ -83,7 +92,9 @@ export async function POST(request: NextRequest) {
   const actionSecret = mergwellEnv("ACTION_SECRET");
   if (actionSecret) {
     const headerSecret = request.headers.get("x-octopus-action-secret");
-    if (!headerSecret || headerSecret !== actionSecret) {
+    const provided = Buffer.from(headerSecret ?? "");
+    const expected = Buffer.from(actionSecret);
+    if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
   }
@@ -95,15 +106,17 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
+  let {
+    prTitle,
+    prAuthor,
+    baseBranch,
+    diff,
+  } = body as { prTitle?: string; prAuthor?: string; baseBranch?: string; diff?: string };
   const {
     owner,
     repo: repoName,
     prNumber,
-    prTitle,
-    prAuthor,
     headSha,
-    baseBranch,
-    diff,
     githubToken,
     forceReindex,
     reindexThresholdHours,
@@ -128,7 +141,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (typeof diff !== "string" || diff.length > 500_000) {
+  if (typeof diff !== "string" || diff.length > MAX_DIFF_CHARS) {
     return Response.json({ error: "Diff too large (max 500KB)" }, { status: 413 });
   }
 
@@ -162,7 +175,28 @@ export async function POST(request: NextRequest) {
         { status: 401 },
       );
     }
+    // Community mode reviews what GitHub says is the open pull request at that head, not what the body says.
+    const pr = typeof prNumber === "number" && typeof headSha === "string" && headSha
+      ? await fetchOpenPr(githubToken, owner, repoName, prNumber) : null;
+    if (!pr || pr.headSha !== headSha) {
+      return Response.json(
+        { error: "Community mode requires prNumber and headSha of an open pull request at its current head" },
+        { status: 409 },
+      );
+    }
+    try {
+      diff = truncateDiff(await getPullRequestDiff(0, owner, repoName, prNumber as number, githubToken), MAX_DIFF_CHARS);
+    } catch (err) {
+      ERR("pull request diff fetch failed:", safeErrorDetails(err));
+      return Response.json({ error: "Failed to fetch the pull request diff from GitHub" }, { status: 502 });
+    }
+    prTitle = pr.title;
+    prAuthor = pr.author;
+    baseBranch = pr.baseBranch;
     const communityOrg = await getOrCreateCommunityOrg(owner);
+    if (!communityOrg) {
+      return Response.json({ error: "Community mode is not available for this owner. Add an octopus-api-key." }, { status: 403 });
+    }
     orgId = communityOrg.id;
     communityDailyLimit = communityOrg.communityDailyReviewLimit;
     isCommunityMode = true;
@@ -202,7 +236,7 @@ export async function POST(request: NextRequest) {
 
   if (isCommunityMode) {
     const todayCount = await getCommunityReviewCountToday(orgId);
-    if (todayCount >= communityDailyLimit) {
+    if (todayCount >= communityDailyLimit || await getCommunityReviewCountToday() >= COMMUNITY_DAILY_LIMIT_ALL_OWNERS) {
       return Response.json(
         {
           error:
@@ -407,7 +441,8 @@ async function enqueueCommunityReview(params: {
   const expiresAt = new Date(Date.now() + COMMUNITY_JOB_TTL_HOURS * 60 * 60 * 1000);
   const prepared = await prepareCommunityReviewJob({
     repositoryId: repo.id, organizationId: orgId, externalId: repo.externalId, fullName,
-    prNumber, headSha, postMode: "action_client", deduplicate: typeof prNumber === "number" && Boolean(headSha), reuseCompleted: false,
+    prNumber, headSha, // Not shared: a job's result goes only to the caller that started it; a retry gets its own job.
+    postMode: "action_client", deduplicate: false, reuseCompleted: false,
     data: () => ({
       status: "indexing",
       prTitle: prTitle ?? null,
@@ -423,11 +458,6 @@ async function enqueueCommunityReview(params: {
   });
   if (prepared.kind === "conflict") {
     return Response.json({ error: "Review cannot be queued right now. Please try again later." }, { status: 409 });
-  }
-  if (prepared.kind === "existing") {
-    LOG(`[queue] dedup hit jobId=${prepared.job.id} repo=${fullName} PR=${prNumber}`);
-    return Response.json({ status: "queued", jobId: prepared.job.id, existing: true, community: true,
-      message: "Review is already queued for this PR + commit. Poll the job to get the result." });
   }
   const job = prepared.job;
 

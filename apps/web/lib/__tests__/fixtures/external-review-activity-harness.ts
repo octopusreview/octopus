@@ -164,6 +164,8 @@ try {
       getFileContent: async () => null,
       getRepositoryTree: async () => [],
       getRepositoryDetails: async () => ({ id, default_branch: "main", private: false }),
+      fetchOpenPr: async () => ({ headSha: id, title: "fixture", author: "fixture", baseBranch: "main" }),
+      getPullRequestDiff: async () => "+",
     }));
     mock.module("@/lib/events/bus", () => ({ eventBus: { emit: () => {} } }));
     let queued = 0;
@@ -193,7 +195,7 @@ try {
     const bare = await import("../../../app/api/cli/review-local/route");
     const contextual = await import("../../../app/api/cli/repos/[id]/local-review/route");
     const call = (prNumber?: unknown) => {
-      const body = { diff: "+", owner: id, repo: "fixture", githubToken: "fixture", prNumber };
+      const body = { diff: "+", owner: id, repo: "fixture", githubToken: "fixture", prNumber, headSha: id };
       if (mode === "413") body.diff = "+".repeat(524_289);
       const request = new NextRequest("http://localhost/api/fixture", {
         method: "POST", headers: community ? {} : { authorization: "Bearer fixture" },
@@ -259,11 +261,11 @@ try {
     } else if (scenario === "out-of-scope") {
       const before = await prisma.externalReviewActivity.count();
       community = true; observe = false;
-      assert.equal((await call()).status, 200);
+      assert.equal((await call(1)).status, 200);
       const communityOrg = await prisma.organization.findUniqueOrThrow({ where: { slug: `community-${id}` } });
       await prisma.repository.update({ where: { id: repo.id }, data: { organizationId: communityOrg.id, indexStatus: "pending" } });
       actionRepo = { ...repo, organizationId: communityOrg.id, indexStatus: "pending" };
-      assert.equal((await (await call()).json()).status, "queued");
+      assert.equal((await (await call(1)).json()).status, "queued");
       const job = await prisma.communityReviewJob.findFirstOrThrow({ where: { repositoryId: repo.id } });
       assert.equal(job.repositoryExternalId, repo.externalId);
       const poll = await import("../../../app/api/github-action/review/[jobId]/route");
@@ -427,17 +429,19 @@ try {
       const actionJob = await prisma.communityReviewJob.findUniqueOrThrow({ where: { id: actionResult.jobId } });
       assert.equal(actionJob.organizationId, communityOrg.id);
       assert.equal(actionJob.repositoryExternalId, repo.externalId);
-      assert.equal((await actionPost(2)).jobId, actionJob.id);
+      // A second Action request for the same commit gets its own job, never the first caller's.
+      assert.notEqual((await actionPost(2)).jobId, actionJob.id);
       const botAgainstAction = await botPost(2);
       assert.equal(botAgainstAction.http, 409);
       assert.equal(botAgainstAction.jobId, undefined);
-      assert.equal(queued, 3);
+      assert.equal(queued, 4);
 
       for (const [prNumber, postMode] of [[3, "action_client"], [4, "bot_account"]] as const) {
         const legacy = await prisma.communityReviewJob.create({ data: { repositoryId: repo.id, organizationId: communityOrg.id,
           repoFullName: repo.fullName.toUpperCase(), status: "indexing", postMode, prNumber, headSha: id,
           diff: "synthetic", expiresAt: new Date(Date.now() + 60_000) } });
-        assert.equal((await (postMode === "action_client" ? actionPost(prNumber) : botPost(prNumber))).jobId, legacy.id);
+        if (postMode === "action_client") assert.notEqual((await actionPost(prNumber)).jobId, legacy.id);
+        else assert.equal((await botPost(prNumber)).jobId, legacy.id);
         assert.equal((await poll.GET(new NextRequest(`http://localhost/api/fixture?repo=${id}/fixture`), {
           params: Promise.resolve({ jobId: legacy.id }),
         })).status, 200);
@@ -460,9 +464,9 @@ try {
         assert.equal((await prisma.communityReviewJob.findUniqueOrThrow({ where: { id: result.jobId } })).repositoryExternalId, repo.externalId);
       }
       const concurrent = await Promise.all([actionPost(7), actionPost(7)]);
-      assert.equal(concurrent[0].jobId, concurrent[1].jobId);
-      assert.deepEqual(concurrent.map(result => result.existing).sort(), [false, true]);
-      assert.equal(queued, 6);
+      assert.notEqual(concurrent[0].jobId, concurrent[1].jobId);
+      assert.deepEqual(concurrent.map(result => result.status), ["queued", "queued"]);
+      assert.equal(queued, 9);
 
       let locked!: () => void;
       let release!: () => void;
@@ -489,7 +493,7 @@ try {
         const rejected = await duringTransfer;
         assert.equal(rejected.http, 409);
         assert.equal(rejected.jobId, undefined);
-        assert.equal(queued, 6);
+        assert.equal(queued, 9);
       } finally {
         release();
         await Promise.allSettled([transfer, duringTransfer]);

@@ -122,11 +122,18 @@ try {
     const create = compile(fn.getText(file) + "\nreturn getOrCreateCommunityOrg;", { prisma, ORG_TYPE: { COMMUNITY: 2 } });
     const owner = `fixture-${fixture}`;
     if (scenario.endsWith("existing")) {
-      for (const existingSource of [null, "user_created", "auto_default"]) {
-        const old = await prisma.organization.create({ data: { name: "Fixture", slug: `community-${owner}`, type: 1, creationSource: existingSource } });
-        const updated = await create(owner);
-        assert.equal(updated.creationSource, existingSource);
-        assert.equal(updated.type, 2);
+      // An org the bot did not create is refused and left unchanged; only bot-made community orgs are reused.
+      for (const [type, existingSource, member, reused] of [
+        [1, null, false, false], [1, "user_created", false, false], [1, "auto_default", false, false], [1, "community_bot", false, false],
+        [2, "user_created", false, false], [2, null, true, false], [2, null, false, true], [2, "community_bot", false, true],
+      ] as const) {
+        const old = await prisma.organization.create({ data: { name: "Fixture", slug: `community-${owner}`, type, creationSource: existingSource,
+          ...(member ? { members: { create: { userId: (await user()).id, role: "owner" } } } : {}) } });
+        const found = await create(owner);
+        assert.equal(found?.id ?? null, reused ? old.id : null);
+        const after = await prisma.organization.findUniqueOrThrow({ where: { id: old.id } });
+        assert.equal(after.type, type);
+        assert.equal(after.creationSource, existingSource);
         await prisma.organization.delete({ where: { id: old.id } });
       }
     } else {

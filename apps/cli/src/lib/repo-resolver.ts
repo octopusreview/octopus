@@ -25,6 +25,19 @@ export function parseGitRemote(url: string): string | null {
   return null;
 }
 
+/** Drops any password (and, for http(s), the username) from a remote URL before it is sent or printed. */
+export function stripRemoteCredentials(url: string): string {
+  try {
+    const u = new URL(url);
+    if (!u.username && !u.password) return url;
+    if (u.protocol === "http:" || u.protocol === "https:") u.username = "";
+    u.password = "";
+    return u.toString();
+  } catch {
+    return url; // scp-like `git@host:path` has no password slot
+  }
+}
+
 function git(args: string[]): string | null {
   const r = spawnSync("git", args, { encoding: "utf8" });
   if (r.status !== 0) return null;
@@ -33,14 +46,15 @@ function git(args: string[]): string | null {
 
 export function getGitRemoteUrl(): string | null {
   const origin = git(["remote", "get-url", "origin"]);
-  if (origin) return origin.trim();
+  if (origin) return stripRemoteCredentials(origin.trim());
   const remotes = git(["remote"]);
   const first = remotes
     ?.split("\n")
     .map((s) => s.trim())
     .filter(Boolean)[0];
   if (!first) return null;
-  return git(["remote", "get-url", first])?.trim() ?? null;
+  const url = git(["remote", "get-url", first])?.trim();
+  return url ? stripRemoteCredentials(url) : null;
 }
 
 export type ResolveResult = { ok: true; repo: ApiRepo } | { ok: false; error: string };

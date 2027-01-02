@@ -117,7 +117,7 @@ export async function analyzeRepository(
         select: {
           members: {
             where: { userId: session.user.id, deletedAt: null },
-            select: { id: true },
+            select: { role: true, scopes: true },
           },
         },
       },
@@ -125,6 +125,9 @@ export async function analyzeRepository(
   });
 
   if (!repo || repo.organization.members.length === 0) return {};
+  if (!hasOrgPermission(repo.organization.members[0], "reviews:configure")) {
+    return { error: "Only organization owners and admins can run analysis." };
+  }
 
   if (repo.indexStatus !== "indexed") {
     return { error: "Repository must be indexed before analysis." };
@@ -365,7 +368,7 @@ export async function deletePullRequestReview(
             select: {
               members: {
                 where: { userId: session.user.id, deletedAt: null },
-                select: { id: true },
+                select: { role: true, scopes: true },
               },
             },
           },
@@ -376,6 +379,9 @@ export async function deletePullRequestReview(
 
   if (!pr || pr.repository.organization.members.length === 0) {
     return { error: "Pull request not found" };
+  }
+  if (!hasOrgPermission(pr.repository.organization.members[0], "reviews:configure")) {
+    return { error: "Only organization owners and admins can delete reviews." };
   }
 
   // Delete from Qdrant (review + diagram chunks)
@@ -426,7 +432,7 @@ export async function cancelPullRequestReview(
               githubInstallationId: true,
               members: {
                 where: { userId: session.user.id, deletedAt: null },
-                select: { id: true },
+                select: { role: true, scopes: true },
               },
             },
           },
@@ -437,6 +443,9 @@ export async function cancelPullRequestReview(
 
   if (!pr || pr.repository.organization.members.length === 0) {
     return { error: "Pull request not found" };
+  }
+  if (!hasOrgPermission(pr.repository.organization.members[0], "reviews:configure")) {
+    return { error: "Only organization owners and admins can cancel reviews." };
   }
 
   if (pr.status !== "reviewing" && pr.status !== "pending") {

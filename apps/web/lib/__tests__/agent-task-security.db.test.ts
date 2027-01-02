@@ -175,6 +175,8 @@ describeDb("agent ownership routes with PostgreSQL", () => {
         slug: `agent-task-db-${fixtureId}`,
       },
     });
+    // Tokens act as their creator, so the creator must be a member.
+    await prisma.organizationMember.create({ data: { userId, organizationId, role: "owner" } });
 
     const [ownerApiToken] = await Promise.all([
       prisma.orgApiToken.create({

@@ -5,6 +5,7 @@ import { prisma } from "@octopus/db";
 import { generateApiToken, hashToken, getTokenPrefix } from "@/lib/api-auth";
 import { generateCliUserToken } from "@/lib/cli-user-auth";
 import { getAccountStanding, ACCOUNT_HOLD_MESSAGE } from "@/lib/account-standing";
+import { hasOrgPermission } from "@/lib/org-permissions";
 
 export async function POST(request: Request) {
   if (request.headers.get("origin") !== new URL(process.env.BETTER_AUTH_URL || request.url).origin) {
@@ -29,9 +30,11 @@ export async function POST(request: Request) {
   if (!userScope) {
     const member = await prisma.organizationMember.findFirst({
       where: { userId: session.user.id, organizationId, deletedAt: null, organization: { deletedAt: null, bannedAt: null } },
-      select: { organization: { select: { id: true, name: true, slug: true } } },
+      select: { role: true, scopes: true, organization: { select: { id: true, name: true, slug: true } } },
     });
     if (!member) return Response.json({ error: "Not a member of this organization" }, { status: 403 });
+    // Same permission the settings page requires to create an organization API token.
+    if (!hasOrgPermission(member, "tokens:manage")) return Response.json({ error: "API token management permission required. Use mergwell login instead." }, { status: 403 });
     if ((await getAccountStanding({ userId: session.user.id, orgId: organizationId })).held) return Response.json({ error: ACCOUNT_HOLD_MESSAGE }, { status: 403 });
     org = member.organization;
   }

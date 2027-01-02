@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { getAgentWatchPath, ensureOctopusHome } from "./paths.js";
-import { parseGitRemote } from "./repo-resolver.js";
+import { parseGitRemote, stripRemoteCredentials } from "./repo-resolver.js";
 
 /**
  * Per-account watch-list backing `mergwell agent serve`'s code-search loop. Maps a
@@ -45,7 +45,7 @@ async function saveWatchConfig(cfg: WatchConfig): Promise<void> {
 function gitRemoteUrlForDir(dir: string): string | null {
   const r = spawnSync("git", ["remote", "get-url", "origin"], { cwd: dir, encoding: "utf8" });
   if (r.status !== 0) return null;
-  return r.stdout.trim() || null;
+  return r.stdout.trim() ? stripRemoteCredentials(r.stdout.trim()) : null;
 }
 
 export type AddResult = { ok: true; entry: WatchEntry } | { ok: false; error: string };

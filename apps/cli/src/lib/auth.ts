@@ -46,18 +46,22 @@ export interface DeviceFlowOptions {
  * distinguish "opened" from "here's the URL, open it yourself".
  */
 export function openBrowser(url: string): Promise<boolean> {
+  let parsed: URL;
   try {
-    new URL(url);
+    parsed = new URL(url);
   } catch {
     return Promise.resolve(false);
   }
+  // Only web pages: every opener below would also launch file:, custom-scheme or program URLs.
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return Promise.resolve(false);
+  url = parsed.href; // percent-encodes spaces and quotes, so the URL stays one argument everywhere
   let cmd: string;
   let args: string[];
   if (process.platform === "win32") {
-    // `cmd /c start "" <url>` — url is a discrete argv entry, never spliced
-    // into a shell string. The empty "" is start's window-title placeholder.
-    cmd = "cmd";
-    args = ["/c", "start", "", url];
+    // Not `cmd /c start`: cmd.exe re-parses & | ^ inside the URL. rundll32 hands the
+    // URL straight to the shell's protocol handler, which opens the default browser.
+    cmd = "rundll32";
+    args = ["url.dll,FileProtocolHandler", url];
   } else if (process.platform === "darwin") {
     cmd = "open";
     args = [url];

@@ -202,7 +202,8 @@ jobs:
         run: |
           for t in github-install-security chat-access-scope slack-channels-membership \
             invitations-list-token invitation-accept-scopes pubby-trigger-events \
-            login-callback-url ask-octopus-client-ip gitlab-host account-standing; do
+            login-callback-url ask-octopus-client-ip gitlab-host account-standing \
+            org-token-permissions chat-byok-billing review-knowledge-permissions; do
             bun test "lib/__tests__/$t.test.ts"
           done
         working-directory: apps/web

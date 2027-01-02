@@ -347,7 +347,7 @@ function ReviewStatusBadge({ status, mergedAt }: { status: string; mergedAt?: st
   }
 }
 
-function DiagramButton({ pr, onDeleted }: { pr: PullRequestItem; onDeleted?: (prId: string) => void }) {
+function DiagramButton({ pr, onDeleted, canDelete }: { pr: PullRequestItem; onDeleted?: (prId: string) => void; canDelete: boolean }) {
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -418,7 +418,7 @@ function DiagramButton({ pr, onDeleted }: { pr: PullRequestItem; onDeleted?: (pr
                     Cancel
                   </Button>
                 </div>
-              ) : (
+              ) : canDelete && (
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -493,7 +493,7 @@ function CancelReviewButton({ prId, onCancelled }: { prId: string; onCancelled?:
   );
 }
 
-function PullRequestRow({ pr, onPrDeleted }: { pr: PullRequestItem; onPrDeleted?: (prId: string) => void }) {
+function PullRequestRow({ pr, onPrDeleted, canConfigureReviews }: { pr: PullRequestItem; onPrDeleted?: (prId: string) => void; canConfigureReviews: boolean }) {
   const isReviewing = pr.status === "reviewing" || pr.status === "pending";
 
   return (
@@ -508,15 +508,15 @@ function PullRequestRow({ pr, onPrDeleted }: { pr: PullRequestItem; onPrDeleted?
         <span className="truncate">{pr.title}</span>
         <IconExternalLink className="size-3 shrink-0 text-muted-foreground" />
       </a>
-      <DiagramButton pr={pr} onDeleted={onPrDeleted} />
+      <DiagramButton pr={pr} onDeleted={onPrDeleted} canDelete={canConfigureReviews} />
       <span className="text-xs text-muted-foreground shrink-0">{pr.author}</span>
-      {isReviewing && <CancelReviewButton prId={pr.id} />}
+      {isReviewing && canConfigureReviews && <CancelReviewButton prId={pr.id} />}
       <ReviewStatusBadge status={pr.status} mergedAt={pr.mergedAt} />
     </div>
   );
 }
 
-function PullRequestList({ pullRequests, onPrDeleted }: { pullRequests: PullRequestItem[]; onPrDeleted?: (prId: string) => void }) {
+function PullRequestList({ pullRequests, onPrDeleted, canConfigureReviews }: { pullRequests: PullRequestItem[]; onPrDeleted?: (prId: string) => void; canConfigureReviews: boolean }) {
   if (pullRequests.length === 0) return null;
 
   const activePrs = pullRequests.filter((pr) => !pr.mergedAt);
@@ -532,7 +532,7 @@ function PullRequestList({ pullRequests, onPrDeleted }: { pullRequests: PullRequ
           </div>
           <div className="space-y-1.5">
             {activePrs.map((pr) => (
-              <PullRequestRow key={pr.id} pr={pr} onPrDeleted={onPrDeleted} />
+              <PullRequestRow key={pr.id} pr={pr} onPrDeleted={onPrDeleted} canConfigureReviews={canConfigureReviews} />
             ))}
           </div>
         </div>
@@ -545,7 +545,7 @@ function PullRequestList({ pullRequests, onPrDeleted }: { pullRequests: PullRequ
           </div>
           <div className="space-y-1.5">
             {mergedPrs.map((pr) => (
-              <PullRequestRow key={pr.id} pr={pr} onPrDeleted={onPrDeleted} />
+              <PullRequestRow key={pr.id} pr={pr} onPrDeleted={onPrDeleted} canConfigureReviews={canConfigureReviews} />
             ))}
           </div>
         </div>
@@ -559,11 +559,13 @@ function AnalysisSection({
   analysisStatus,
   orgId,
   analysis,
+  canAnalyze,
 }: {
   repo: Repo;
   analysisStatus: string;
   orgId: string;
   analysis: string | null;
+  canAnalyze: boolean;
 }) {
   const [pending, startTransition] = useTransition();
   const [cancelPending, startCancelTransition] = useTransition();
@@ -650,6 +652,7 @@ function AnalysisSection({
               variant="ghost"
               className="h-7 text-xs"
               onClick={handleAnalyze}
+              disabled={!canAnalyze}
             >
               <IconRefresh className="mr-1 size-3" />
               Re-analyze
@@ -680,7 +683,7 @@ function AnalysisSection({
           <CardContent className="flex flex-col items-center justify-center gap-3 py-8">
             <IconAlertTriangle className="size-6 text-destructive" />
             <p className="text-sm text-muted-foreground">Analysis failed</p>
-            <Button size="sm" variant="cta" onClick={handleAnalyze}>
+            <Button size="sm" variant="cta" onClick={handleAnalyze} disabled={!canAnalyze}>
               <IconRefresh className="mr-1 size-3" />
               Retry
             </Button>
@@ -707,7 +710,7 @@ function AnalysisSection({
           size="sm"
           variant="cta"
           onClick={handleAnalyze}
-          disabled={notIndexed}
+          disabled={notIndexed || !canAnalyze}
         >
           <IconSparkles className="mr-1 size-3" />
           Run Analysis
@@ -718,7 +721,7 @@ function AnalysisSection({
   );
 }
 
-function DiagramsPanel({ pullRequests, onPrDeleted }: { pullRequests: PullRequestItem[]; onPrDeleted?: (prId: string) => void }) {
+function DiagramsPanel({ pullRequests, onPrDeleted, canDelete }: { pullRequests: PullRequestItem[]; onPrDeleted?: (prId: string) => void; canDelete: boolean }) {
   const [open, setOpen] = useState(false);
   const [activeBlock, setActiveBlock] = useState<{ block: MermaidBlock; pr: PullRequestItem } | null>(null);
   const [typeFilter, setTypeFilter] = useState<DiagramType | "all">("all");
@@ -847,7 +850,7 @@ function DiagramsPanel({ pullRequests, onPrDeleted }: { pullRequests: PullReques
                         Cancel
                       </Button>
                     </div>
-                  ) : (
+                  ) : canDelete && (
                     <Button
                       variant="ghost"
                       size="icon-sm"
@@ -1302,12 +1305,12 @@ function RepoDetail({
       {detailLoading ? (
         <DetailSkeleton />
       ) : (
-        <PullRequestList pullRequests={localPrs} onPrDeleted={handlePrDeleted} />
+        <PullRequestList pullRequests={localPrs} onPrDeleted={handlePrDeleted} canConfigureReviews={canConfigureReviews} />
       )}
 
       {/* Diagrams */}
       {!detailLoading && (
-        <DiagramsPanel pullRequests={localPrs} onPrDeleted={handlePrDeleted} />
+        <DiagramsPanel pullRequests={localPrs} onPrDeleted={handlePrDeleted} canDelete={canConfigureReviews} />
       )}
 
       {/* Analysis */}
@@ -1319,6 +1322,7 @@ function RepoDetail({
           analysisStatus={analysisStatus}
           orgId={orgId}
           analysis={detail?.analysis ?? null}
+          canAnalyze={canConfigureReviews}
         />
       )}
 

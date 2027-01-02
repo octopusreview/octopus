@@ -17,6 +17,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { logAiUsage } from "@/lib/ai-usage";
 import { knowledgeTemplates } from "@/lib/knowledge-templates";
 import { decryptStringMaybeLegacy } from "@/lib/crypto";
+import { hasOrgPermission } from "@/lib/org-permissions";
 
 export async function createKnowledgeDocument(
   _prevState: { error?: string },
@@ -34,9 +35,12 @@ export async function createKnowledgeDocument(
 
   const member = await prisma.organizationMember.findFirst({
     where: { userId: session.user.id, organizationId: orgId, deletedAt: null },
-    select: { id: true },
+    select: { role: true, scopes: true },
   });
   if (!member) return { error: "You are not a member of this organization." };
+  if (!hasOrgPermission(member, "reviews:configure")) {
+    return { error: "Only organization owners and admins can change knowledge documents." };
+  }
 
   const title = formData.get("title") as string;
   const content = formData.get("content") as string;
@@ -204,7 +208,7 @@ export async function updateKnowledgeDocument(
         select: {
           members: {
             where: { userId: session.user.id, deletedAt: null },
-            select: { id: true },
+            select: { role: true, scopes: true },
           },
         },
       },
@@ -213,6 +217,9 @@ export async function updateKnowledgeDocument(
 
   if (!doc || doc.organization.members.length === 0) {
     return { error: "Document not found." };
+  }
+  if (!hasOrgPermission(doc.organization.members[0], "reviews:configure")) {
+    return { error: "Only organization owners and admins can change knowledge documents." };
   }
 
   if (doc.organizationId !== orgId) {
@@ -336,7 +343,7 @@ export async function deleteKnowledgeDocument(
         select: {
           members: {
             where: { userId: session.user.id, deletedAt: null },
-            select: { id: true },
+            select: { role: true, scopes: true },
           },
         },
       },
@@ -345,6 +352,9 @@ export async function deleteKnowledgeDocument(
 
   if (!doc || doc.organization.members.length === 0) {
     return { error: "Document not found." };
+  }
+  if (!hasOrgPermission(doc.organization.members[0], "reviews:configure")) {
+    return { error: "Only organization owners and admins can change knowledge documents." };
   }
 
   if (doc.organizationId !== orgId) {
@@ -405,7 +415,7 @@ export async function restoreKnowledgeDocument(
         select: {
           members: {
             where: { userId: session.user.id, deletedAt: null },
-            select: { id: true },
+            select: { role: true, scopes: true },
           },
         },
       },
@@ -414,6 +424,9 @@ export async function restoreKnowledgeDocument(
 
   if (!doc || doc.organization.members.length === 0) {
     return { error: "Document not found." };
+  }
+  if (!hasOrgPermission(doc.organization.members[0], "reviews:configure")) {
+    return { error: "Only organization owners and admins can change knowledge documents." };
   }
 
   if (doc.organizationId !== orgId) {
@@ -617,7 +630,7 @@ export async function setKnowledgeAlwaysInclude(
         select: {
           members: {
             where: { userId: session.user.id, deletedAt: null },
-            select: { id: true },
+            select: { role: true, scopes: true },
           },
         },
       },
@@ -626,6 +639,9 @@ export async function setKnowledgeAlwaysInclude(
 
   if (!doc || doc.organization.members.length === 0) {
     return { error: "Document not found." };
+  }
+  if (!hasOrgPermission(doc.organization.members[0], "reviews:configure")) {
+    return { error: "Only organization owners and admins can change knowledge documents." };
   }
   if (doc.organizationId !== orgId) {
     return { error: "Document does not belong to this organization." };
@@ -701,9 +717,12 @@ export async function addKnowledgeTemplate(
 
   const member = await prisma.organizationMember.findFirst({
     where: { userId: session.user.id, organizationId: orgId, deletedAt: null },
-    select: { id: true },
+    select: { role: true, scopes: true },
   });
   if (!member) return { error: "You are not a member of this organization." };
+  if (!hasOrgPermission(member, "reviews:configure")) {
+    return { error: "Only organization owners and admins can change knowledge documents." };
+  }
 
   const template = knowledgeTemplates.find((t) => t.id === templateId);
   if (!template) return { error: "Template not found." };

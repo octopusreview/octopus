@@ -1,5 +1,6 @@
 import "server-only";
 import { authenticateApiToken } from "@/lib/api-auth";
+import { hasOrgPermission } from "@/lib/org-permissions";
 import { prisma } from "@octopus/db";
 import { analyzeRepository } from "@/lib/analyzer";
 import { eventBus } from "@/lib/events/bus";
@@ -14,6 +15,13 @@ export async function POST(
   if (result instanceof Response) return result; // account-standing hold (403), pass through
   if (!result) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const member = await prisma.organizationMember.findFirst({
+    where: { organizationId: result.org.id, userId: result.user.id, deletedAt: null },
+    select: { role: true, scopes: true },
+  });
+  if (!member || !hasOrgPermission(member, "reviews:configure")) {
+    return Response.json({ error: "Only organization owners and admins can run analysis." }, { status: 403 });
   }
 
   const { id } = await params;

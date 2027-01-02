@@ -65,6 +65,7 @@ export async function rerankDocuments<T extends DocumentWithText>(
       inputTokens: 1, // 1 search unit
       outputTokens: 0,
       organizationId: options.organizationId,
+      usedOwnKey: false, // always the platform COHERE_API_KEY, even when the org saved its own
     });
 
     const results = response.results;

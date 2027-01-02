@@ -22,9 +22,13 @@ export async function POST(req: Request) {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
   const body = parsed.value as Record<string, unknown>;
-  const { channel, event, data } = body;
+  const { channel, event } = body;
   if (typeof channel !== "string" || !channel.trim() || typeof event !== "string" || !event.trim()) {
     return Response.json({ error: "Channel and event are required" }, { status: 400 });
+  }
+  // Every other event on these channels is sent by the server only.
+  if (event !== "chat-typing") {
+    return new Response("Event not allowed", { status: 403 });
   }
 
   // Validate channel access: presence-chat-{conversationId}
@@ -53,26 +57,7 @@ export async function POST(req: Request) {
       return new Response("Not a member of this organization", { status: 403 });
     }
 
-    await pubby.trigger(channel, event, data);
-    return Response.json({ ok: true });
-  }
-
-  // Validate channel access: presence-org-{orgId}
-  const orgMatch = channel.match(/^presence-org-(.+)$/);
-  if (orgMatch) {
-    const orgId = orgMatch[1];
-    const membership = await prisma.organizationMember.findFirst({
-      where: {
-        organizationId: orgId,
-        userId: session.user.id,
-        deletedAt: null,
-      },
-    });
-    if (!membership) {
-      return new Response("Not a member of this organization", { status: 403 });
-    }
-
-    await pubby.trigger(channel, event, data);
+    await pubby.trigger(channel, event, { userId: session.user.id, userName: session.user.name });
     return Response.json({ ok: true });
   }
 

@@ -39,7 +39,6 @@ interface Invitation {
   email: string;
   role: string;
   status: string;
-  token: string;
   createdAt: string;
   expiresAt: string;
   invitedBy: {

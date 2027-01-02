@@ -23,7 +23,7 @@ export default function SecurityPage() {
         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Security Policy &amp; Bug Bounty
         </h1>
-        <p className="mt-3 text-sm text-[#555]">Last updated: May 2026</p>
+        <p className="mt-3 text-sm text-[#555]">Last updated: January 2027</p>
       </div>
 
       <Section title="1. Overview">
@@ -33,6 +33,13 @@ export default function SecurityPage() {
           encourage you to report it through our coordinated disclosure
           program. Eligible reports may receive a monetary reward and
           recognition in our hall of fame.
+        </P>
+        <P>
+          <strong className="text-white">New reports are paused.</strong> We
+          are working through the reports received up to 2 January 2027 and
+          will reopen the program once each of them has an answer. Reports
+          already sent are handled in the order they arrived, and the rewards
+          below apply to them.
         </P>
       </Section>
 

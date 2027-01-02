@@ -207,7 +207,8 @@ jobs:
             knowledge-reindex github-action-community-checks member-role-grant \
             analyze-deps-repo-scope deep-dive-scope-spend repository-transfer-installation \
             invitation-accept-get knowledge-enhance-spend-gate cli-review-model-override \
-            reranker-billing coupon-redeem model-pin-catalogue review-feedback-trust; do
+            reranker-billing coupon-redeem model-pin-catalogue review-feedback-trust \
+            email-variable-markup repo-graph-node-label issue-tracker-mapping-repo-scope; do
             bun test "lib/__tests__/$t.test.ts"
           done
         working-directory: apps/web

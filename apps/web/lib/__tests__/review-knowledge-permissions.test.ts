@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, mock } from "bun:test";
 
 let member: { role: string; scopes: string[] };
 const writes: string[] = [];
+const audits: Record<string, unknown>[] = [];
 let foundDoc: { id: string; title: string } | null = null;
 const record = (name: string) => async () => { writes.push(name); return { id: "doc", count: 1 }; };
 const memberRow = () => [member];
@@ -46,6 +47,7 @@ mock.module("@octopus/db", () => ({ prisma: {
     update: record("knowledgeDocument.update"),
   },
   knowledgeAuditLog: { create: record("knowledgeAuditLog.create") },
+  auditLog: { create: async (args: { data: Record<string, unknown> }) => { audits.push(args.data); return {}; } },
 } }));
 
 const repoActions = await import("@/app/(app)/repositories/actions");
@@ -86,6 +88,20 @@ describe("review and knowledge write actions require reviews:configure", () => {
     member = { role: "admin", scopes: [] };
     expect(await repoActions.deletePullRequestReview("pr")).toEqual({});
     expect(writes).toContain("pullRequest.delete");
+  });
+
+  it("records who deleted a review in the audit log", async () => {
+    member = { role: "admin", scopes: [] };
+    audits.length = 0;
+    expect(await repoActions.deletePullRequestReview("pr")).toEqual({});
+    expect(audits).toContainEqual(expect.objectContaining({
+      action: "review.deleted",
+      category: "review",
+      actorId: "user",
+      organizationId: "org",
+      targetType: "pr",
+      targetId: "pr",
+    }));
   });
 });
 

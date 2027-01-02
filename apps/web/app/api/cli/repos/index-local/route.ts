@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@octopus/db";
 import { authenticateApiToken } from "@/lib/api-auth";
 import { writeAuditLog } from "@/lib/audit";
+import { hasOrgPermission } from "@/lib/org-permissions";
 import { isOrgOverSpendLimit } from "@/lib/cost";
 import { normaliseRemoteUrl } from "@/app/api/cli/repos/by-remote/route";
 import {
@@ -77,6 +78,12 @@ export async function POST(request: Request) {
   if (!auth) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const member = await prisma.organizationMember.findFirst({
+    where: { organizationId: auth.org.id, userId: auth.user.id, deletedAt: null },
+    select: { role: true, scopes: true },
+  });
+  if (!member) return NextResponse.json({ error: "Organisation membership required" }, { status: 403 });
+  if (!hasOrgPermission(member, "repos:manage")) return NextResponse.json({ error: "Repository management permission required" }, { status: 403 });
 
   const rawText = await request.text();
   if (rawText.length > MAX_BODY_BYTES) {

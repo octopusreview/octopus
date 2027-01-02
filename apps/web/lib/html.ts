@@ -30,12 +30,22 @@ export function safeJsonLd(value: unknown): string {
     .replace(/\u2029/g, "\\u2029");
 }
 
+/** Backslash-escape inline email markup so a substituted value renders as literal text. */
+export function escapeInlineEmailMarkup(value: string): string {
+  return value.replace(/[\\*[\]()`]/g, "\\$&");
+}
+
+function unescapeInlineEmailMarkup(value: string): string {
+  return value.replace(/\\([\\*[\]()`])/g, "$1");
+}
+
 /**
  * Render the small inline-markup subset supported by notification emails.
  * Every text/attribute value is escaped before approved tags are introduced.
  */
 export function formatInlineEmailHtml(text: string): string {
-  const markup = /\*\*(.+?)\*\*|\[([^\]]+)]\(([^)]+)\)|`([^`]+)`/g;
+  const markup =
+    /\\([\\*[\]()`])|\*\*((?:\\.|[^\\])+?)\*\*|\[((?:\\.|[^\]\\])+)]\(((?:\\.|[^)\\])+)\)|`((?:\\.|[^`\\])+)`/g;
   let output = "";
   let cursor = 0;
 
@@ -44,12 +54,14 @@ export function formatInlineEmailHtml(text: string): string {
     output += escapeHtml(text.slice(cursor, index));
 
     if (match[1] !== undefined) {
-      output += `<strong>${escapeHtml(match[1])}</strong>`;
-    } else if (match[2] !== undefined && match[3] !== undefined) {
-      const href = escapeHtml(sanitizeUrl(match[3].trim()));
-      output += `<a href="${href}" style="color: #0366d6; text-decoration: underline;">${escapeHtml(match[2])}</a>`;
-    } else if (match[4] !== undefined) {
-      output += `<code style="background: #f0f0f0; padding: 2px 4px; border-radius: 3px; font-size: 13px;">${escapeHtml(match[4])}</code>`;
+      output += escapeHtml(match[1]);
+    } else if (match[2] !== undefined) {
+      output += `<strong>${escapeHtml(unescapeInlineEmailMarkup(match[2]))}</strong>`;
+    } else if (match[3] !== undefined && match[4] !== undefined) {
+      const href = escapeHtml(sanitizeUrl(unescapeInlineEmailMarkup(match[4]).trim()));
+      output += `<a href="${href}" style="color: #0366d6; text-decoration: underline;">${escapeHtml(unescapeInlineEmailMarkup(match[3]))}</a>`;
+    } else if (match[5] !== undefined) {
+      output += `<code style="background: #f0f0f0; padding: 2px 4px; border-radius: 3px; font-size: 13px;">${escapeHtml(unescapeInlineEmailMarkup(match[5]))}</code>`;
     }
     cursor = index + match[0].length;
   }

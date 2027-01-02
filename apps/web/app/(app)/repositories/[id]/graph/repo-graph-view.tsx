@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { escapeHtml } from "@/lib/html";
 
 const LEGEND_MAX = 8;
 
@@ -77,6 +78,11 @@ type ForceGraphProps = {
     globalScale: number,
   ) => void;
 };
+
+// The graph library puts this string into its tooltip as HTML.
+export function graphNodeLabel(n: { path: string }): string {
+  return escapeHtml(n.path);
+}
 
 const ForceGraph2D = dynamic(
   async () =>
@@ -301,7 +307,7 @@ export function RepoGraphView({
                 backgroundColor="transparent"
                 nodeRelSize={4}
                 nodeVal={(n: NodeObject) => Math.max(1, Math.sqrt(n.chunks))}
-                nodeLabel={(n: NodeObject) => n.path}
+                nodeLabel={graphNodeLabel}
                 nodeColor={(n: NodeObject) =>
                   focusedId === n.id
                     ? isDark

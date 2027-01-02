@@ -10,6 +10,7 @@ import { auth } from "@/lib/auth";
 import { isActiveCatalogueModel } from "@/lib/ai-client";
 import { prisma } from "@octopus/db";
 import { hasOrgPermission } from "@/lib/org-permissions";
+import { writeAuditLog } from "@/lib/audit";
 import { pubby } from "@/lib/pubby";
 import { createAnalysisAbortController, abortAnalysis, clearAnalysisAbortController } from "@/lib/analysis-abort";
 import { abortIndexing } from "@/lib/indexing-abort";
@@ -365,6 +366,9 @@ export async function deletePullRequestReview(
     where: { id: pullRequestId },
     select: {
       id: true,
+      number: true,
+      title: true,
+      url: true,
       repository: {
         select: {
           organizationId: true,
@@ -387,6 +391,17 @@ export async function deletePullRequestReview(
   if (!hasOrgPermission(pr.repository.organization.members[0], "reviews:configure")) {
     return { error: "Only organization owners and admins can delete reviews." };
   }
+
+  await writeAuditLog({
+    action: "review.deleted",
+    category: "review",
+    actorId: session.user.id,
+    actorEmail: session.user.email,
+    organizationId: pr.repository.organizationId,
+    targetType: "pr",
+    targetId: pr.id,
+    metadata: { prNumber: pr.number, prTitle: pr.title, prUrl: pr.url },
+  });
 
   // Delete from Qdrant (review + diagram chunks)
   const { deleteReviewChunksByPR } = await import("@/lib/qdrant");

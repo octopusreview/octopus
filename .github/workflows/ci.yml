@@ -197,6 +197,16 @@ jobs:
         run: bun test lib/__tests__/microsoft-signin.test.ts
         working-directory: apps/web
 
+      # One process per file: these tests replace shared modules with mocks.
+      - name: Test access and input checks on accounts, tokens, chat and integrations
+        run: |
+          for t in github-install-security chat-access-scope slack-channels-membership \
+            invitations-list-token invitation-accept-scopes pubby-trigger-events \
+            login-callback-url ask-octopus-client-ip gitlab-host account-standing; do
+            bun test "lib/__tests__/$t.test.ts"
+          done
+        working-directory: apps/web
+
       - name: Test conversion cash facts and transport
         run: bun test lib/__tests__/marketing-conversions.test.ts lib/__tests__/marketing-stripe.test.ts lib/__tests__/marketing-cash-observation.test.ts lib/__tests__/marketing-cash-reconcile.test.ts
         working-directory: apps/web

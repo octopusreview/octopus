@@ -106,6 +106,7 @@ export default function IntegrationsPage() {
         setup={[
           "Connect GitLab from the settings page via OAuth",
           "For self-hosted GitLab, register your own OAuth application and enter the instance URL and credentials",
+          "The instance URL must be HTTPS. An instance on a private network works only with self-hosted Mergwell, with its origin listed in GITLAB_ALLOWED_PRIVATE_ORIGINS",
           "Select projects to monitor — project webhooks are created automatically",
           "MRs are reviewed automatically on open and update",
         ]}

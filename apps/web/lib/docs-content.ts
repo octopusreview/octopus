@@ -92,7 +92,7 @@ Works With Your Tools: GitHub, GitLab, Bitbucket, Forgejo, Slack, Linear, Jira. 
         heading: "1. Connect Your Repository",
         text: `Start by connecting your GitHub, GitLab, Bitbucket, or Forgejo account from the dashboard. Mergwell uses the GitHub App, GitLab/Bitbucket OAuth, or a Forgejo personal access token to access repositories.
 GitHub: Install the GitHub App and select repositories.
-GitLab: Connect via OAuth and Mergwell automatically manages webhooks for merge requests.
+GitLab: Connect via OAuth and Mergwell automatically manages webhooks for merge requests. A self-managed GitLab must be reachable over HTTPS; one on a private network works only with self-hosted Mergwell, with its origin listed in GITLAB_ALLOWED_PRIVATE_ORIGINS.
 Bitbucket: Connect via OAuth and Mergwell automatically manages webhooks.
 Forgejo: Choose Cloud + public HTTPS (direct), Cloud + private LAN/VPN (local connector), or self-hosted Mergwell + private LAN/VPN (direct). Use the matching personal access token and signed webhook steps at /docs/integrations#forgejo.
 For repository readiness, automatic preparation and the first-review milestone, follow /docs/getting-started. For separate authorization, sync and webhook checks and safe recovery, see /docs/integrations#setup-checks.`,

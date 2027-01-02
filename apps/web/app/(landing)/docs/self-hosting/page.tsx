@@ -314,6 +314,7 @@ docker compose exec ollama ollama pull nomic-embed-text`}</CodeBlock>
           <EnvVar name="OPENCODE_BASE_URL" example="https://opencode.example.com" description="OpenCode gateway (opencode: model ids); set together with OPENCODE_API_KEY" />
           <EnvVar name="QDRANT_API_KEY" example="your-qdrant-api-key" description="If Qdrant auth is enabled" />
           <EnvVar name="FORGEJO_ALLOWED_PRIVATE_ORIGINS" example="" description="Comma-separated exact HTTPS origins for private Forgejo instances. Self-hosted only: use the official self-host image or MERGWELL_SELF_HOSTED=true at runtime. Configure on web and review workers." />
+          <EnvVar name="GITLAB_ALLOWED_PRIVATE_ORIGINS" example="" description="Comma-separated exact HTTPS origins for a self-managed GitLab on a private network. Self-hosted only. GitLab is always reached over HTTPS; without an entry only public hosts are accepted." />
           <EnvVar name="NODE_EXTRA_CA_CERTS" example="" description="Path to a mounted PEM CA certificate file if your Forgejo instance uses an internal CA. Keep TLS verification enabled." />
           <EnvVar name="COHERE_API_KEY" example="..." description="For reranking search results" />
           <EnvVar name="STRIPE_SECRET_KEY" example="sk_..." description="For billing" />

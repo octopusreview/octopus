@@ -196,6 +196,8 @@ export async function GET(
       organizationId: orgId,
       ...(status ? { status } : {}),
     },
+    // The token alone accepts or declines an invitation; it belongs only in the emailed link.
+    omit: { token: true },
     include: {
       invitedBy: { select: { id: true, name: true, email: true, image: true } },
     },

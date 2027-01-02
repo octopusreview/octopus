@@ -43,7 +43,7 @@ export async function PATCH(
       { status: 400 },
     );
   }
-  let normalizedScopes: string[] | undefined;
+  let normalizedScopes: ReturnType<typeof normalizeOrgScopes> | undefined;
   if (scopes !== undefined) {
     try {
       normalizedScopes = normalizeOrgScopes(scopes);
@@ -83,6 +83,22 @@ export async function PATCH(
     return NextResponse.json(
       { error: "Cannot change your own role or permissions" },
       { status: 400 },
+    );
+  }
+
+  // A caller can only grant what they hold: admin needs an owner/admin caller, scopes need the caller's own scope.
+  const callerIsAdmin = caller.role === "owner" || caller.role === "admin";
+  if (!callerIsAdmin && (target.role === "admin" || role === "admin")) {
+    return NextResponse.json(
+      { error: "Forbidden: only owners and admins can change admins" },
+      { status: 403 },
+    );
+  }
+  const added = normalizedScopes?.filter((s) => !target.scopes.includes(s)) ?? [];
+  if (added.some((s) => !hasOrgPermission(caller, s))) {
+    return NextResponse.json(
+      { error: "Forbidden: you can only grant permissions you hold" },
+      { status: 403 },
     );
   }
 
@@ -164,6 +180,10 @@ export async function DELETE(
   // Cannot remove the owner
   if (target.role === "owner") {
     return NextResponse.json({ error: "Cannot remove the owner" }, { status: 400 });
+  }
+
+  if (target.role === "admin" && caller.role !== "owner" && caller.role !== "admin") {
+    return NextResponse.json({ error: "Forbidden: only owners and admins can remove admins" }, { status: 403 });
   }
 
   await prisma.organizationMember.update({

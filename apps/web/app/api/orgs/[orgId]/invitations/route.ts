@@ -96,6 +96,9 @@ export async function POST(
   }
 
   const assignedRole = role || "member";
+  if (assignedRole === "admin" && member.role !== "owner" && member.role !== "admin") {
+    return NextResponse.json({ error: "Forbidden: only owners and admins can invite admins" }, { status: 403 });
+  }
 
   // Check if user is already an active member
   const existingUser = await prisma.user.findUnique({ where: { email } });

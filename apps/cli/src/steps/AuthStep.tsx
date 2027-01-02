@@ -93,7 +93,7 @@ export function AuthStep({ onNext }: AuthStepProps) {
       // returns to the Cloud / self-hosted choice (the poll effect is torn
       // down by the mode change).
       if (key.return && baseUrl && deviceCode) {
-        void openBrowser(`${baseUrl}/cli/authorize?code=${deviceCode}`).then((ok) =>
+        void openBrowser(`${baseUrl}/cli/authorize?code=${encodeURIComponent(deviceCode)}`).then((ok) =>
           setOpenState(ok ? "opened" : "failed"),
         );
       } else if (key.escape) {
@@ -189,7 +189,7 @@ export function AuthStep({ onNext }: AuthStepProps) {
 
   const verificationUrl = useMemo(() => {
     if (!baseUrl || !deviceCode) return "";
-    return `${baseUrl}/cli/authorize?code=${deviceCode}`;
+    return `${baseUrl}/cli/authorize?code=${encodeURIComponent(deviceCode)}`;
   }, [baseUrl, deviceCode]);
 
   // Open the approval page once per device code. Shell-free spawn (see

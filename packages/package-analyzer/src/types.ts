@@ -60,12 +60,37 @@ export interface TyposquatSignal {
   riskScore: number;
 }
 
+// ── Known vulnerabilities ────────────────────────────────────────
+
+export type AdvisorySeverity = "critical" | "high" | "moderate" | "low";
+
+export interface KnownAdvisory {
+  /** Advisory id, e.g. "GHSA-2464-fhr4-w9xw" */
+  id: string;
+  severity: AdvisorySeverity;
+  summary: string;
+  /** First patched version on the checked version's release line, when one exists */
+  fixedIn?: string;
+}
+
+export interface AdvisorySignal {
+  package: string;
+  /** The exact version that was looked up (from package.json or the lockfile) */
+  checkedVersion: string;
+  /** Worst first */
+  advisories: KnownAdvisory[];
+  /** Lowest version that fixes every advisory; absent when one has no fix yet */
+  patchedVersion?: string;
+  signals: string[];
+  riskScore: number;
+}
+
 // ── Risk report ──────────────────────────────────────────────────
 
 export type RiskLevel = "critical" | "high" | "medium" | "low" | "clean";
 
 export interface RiskSignalDetail {
-  source: "registry" | "dep-tree" | "typosquat";
+  source: "registry" | "dep-tree" | "typosquat" | "advisory";
   description: string;
   score: number;
 }
@@ -91,11 +116,13 @@ export interface PackageAnalyzerConfig {
   registryCheck: boolean;
   depTreeAnalysis: boolean;
   typosquatDetection: boolean;
+  /** Look up known vulnerabilities for each installed version */
+  advisoryCheck: boolean;
   /** Findings below this score threshold are not reported (default: 36) */
   scoreThreshold: number;
   /** Private scopes — 404 on npm won't flag as critical */
   privateScopes: string[];
-  /** Known-safe packages — skip analysis entirely */
+  /** Known-safe packages — skip every check except known vulnerabilities */
   allowlist: string[];
 }
 
@@ -104,6 +131,7 @@ export const DEFAULT_CONFIG: PackageAnalyzerConfig = {
   registryCheck: true,
   depTreeAnalysis: true,
   typosquatDetection: true,
+  advisoryCheck: true,
   scoreThreshold: 36,
   privateScopes: [],
   allowlist: [],
@@ -117,6 +145,7 @@ export type AnalysisStep =
   | "registry-check"
   | "typosquat-check"
   | "dep-tree-check"
+  | "advisory-check"
   | "aggregating"
   | "completed"
   | "error";

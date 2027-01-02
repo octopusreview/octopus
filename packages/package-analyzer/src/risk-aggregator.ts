@@ -3,6 +3,7 @@ import type {
   RegistrySignal,
   DepTreeSignal,
   TyposquatSignal,
+  AdvisorySignal,
   DependencyRiskReport,
   RiskLevel,
   RiskSignalDetail,
@@ -18,6 +19,7 @@ export function aggregateRisk(
   registry: RegistrySignal[],
   depTree: DepTreeSignal[],
   typosquat: TyposquatSignal[],
+  advisories: AdvisorySignal[],
   diff: string | undefined,
   config: PackageAnalyzerConfig,
   analysisId: string,
@@ -33,6 +35,7 @@ export function aggregateRisk(
   const registryMap = new Map(registry.map((r) => [r.package, r]));
   const depTreeMap = new Map(depTree.map((d) => [d.package, d]));
   const typosquatMap = new Map(typosquat.map((t) => [t.package, t]));
+  const advisoryMap = new Map(advisories.map((a) => [a.package, a]));
 
   const reports: DependencyRiskReport[] = [];
   const seen = new Set<string>();
@@ -42,8 +45,10 @@ export function aggregateRisk(
     if (seen.has(dep.name)) continue;
     seen.add(dep.name);
 
-    // Skip allowlisted packages
-    if (config.allowlist.includes(dep.name)) continue;
+    // Allowlisted packages are trusted, not exempt from known vulnerabilities:
+    // one is reported only when its installed version has an advisory.
+    const adv = advisoryMap.get(dep.name);
+    if (config.allowlist.includes(dep.name) && !adv) continue;
 
     const signals: RiskSignalDetail[] = [];
     let totalScore = 0;
@@ -144,10 +149,19 @@ export function aggregateRisk(
       });
     }
 
+    // ── Known vulnerabilities — added after the devDependency discount, so an
+    // advisory keeps its published severity wherever the package is declared ──
+    if (adv) {
+      for (const s of adv.signals) {
+        signals.push({ source: "advisory", description: s, score: 0 });
+      }
+      totalScore += adv.riskScore;
+    }
+
     // Assign individual scores to signals for transparency
     distributeScores(signals, totalScore);
 
-    const recommendation = buildRecommendation(dep.name, scoreToRisk(totalScore), signals, reg, typo);
+    const recommendation = buildRecommendation(dep.name, scoreToRisk(totalScore), signals, reg, typo, adv);
 
     const isSecurityHolding = reg?.isSecurityHolding ?? false;
 
@@ -237,12 +251,20 @@ function buildRecommendation(
   signals: RiskSignalDetail[],
   registry?: RegistrySignal,
   typo?: TyposquatSignal,
+  adv?: AdvisorySignal,
 ): string {
   if (risk === "clean") return `${name} appears safe — no suspicious signals detected.`;
 
   const parts: string[] = [];
 
-  if (risk === "critical" || risk === "high") {
+  if (adv) {
+    // A vulnerable version of a real package is fixed by upgrading, not by removing it.
+    parts.push(
+      adv.patchedVersion
+        ? `${RISK_EMOJI[risk]} Upgrade \`${name}\` from ${adv.checkedVersion} to ${adv.patchedVersion} or later.`
+        : `${RISK_EMOJI[risk]} \`${name}\`@${adv.checkedVersion} has known vulnerabilities and no patched version covers all of them yet. Read the advisories before merging.`,
+    );
+  } else if (risk === "critical" || risk === "high") {
     parts.push(`${RISK_EMOJI[risk]} Remove \`${name}\` immediately and investigate.`);
   } else {
     parts.push(`${RISK_EMOJI[risk]} Review \`${name}\` before merging.`);

@@ -4,12 +4,16 @@ import { auth } from "@/lib/auth";
 import { authenticateApiToken } from "@/lib/api-auth";
 import { headers, cookies } from "next/headers";
 import { prisma } from "@octopus/db";
-import { analyzeRepositoryDependencies } from "@octopus/package-analyzer";
+import { analyzeRepositoryDependencies, LOCKFILE_NAMES } from "@octopus/package-analyzer";
 import type { AnalysisProgressEvent } from "@octopus/package-analyzer";
 import { getInstallationToken } from "@/lib/github";
 import { resolveAnalyzerInstallation } from "@/lib/analyzer-install";
 
 const GITHUB_API = "https://api.github.com/repos";
+const CACHE_MAX_AGE_MS = 60 * 60 * 1000;
+// Bounds on what one scan reads into memory.
+const MAX_LOCKFILE_BYTES = 20 * 1024 * 1024;
+const MAX_LOCKFILES = 20;
 
 function parseGitHubUrl(url: string): { owner: string; repo: string; branch?: string } | null {
   try {
@@ -156,7 +160,8 @@ export async function POST(req: NextRequest) {
           }
         } catch { /* non-critical */ }
 
-        // 2. Check cache — same repo + same commit hash
+        // 2. Check cache — same repo + same commit hash, within the last hour:
+        // new advisories are published against code that has not changed.
         if (commitHash) {
           const cached = await prisma.packageAnalysis.findFirst({
             where: {
@@ -164,6 +169,7 @@ export async function POST(req: NextRequest) {
               repoUrl: `https://github.com/${repoName}`,
               commitHash,
               status: "completed",
+              createdAt: { gte: new Date(Date.now() - CACHE_MAX_AGE_MS) },
             },
             orderBy: { createdAt: "desc" },
           });
@@ -205,7 +211,7 @@ export async function POST(req: NextRequest) {
         if (!treeResp.ok) {
           throw new Error("Failed to fetch repository tree");
         }
-        const treeData = await treeResp.json() as { tree?: { type: string; path: string }[] };
+        const treeData = await treeResp.json() as { tree?: { type: string; path: string; size?: number }[] };
         const packageJsonPaths: string[] = (treeData.tree ?? [])
           .filter((f) => f.type === "blob" && (f.path === "package.json" || f.path.endsWith("/package.json")) && !f.path.includes("node_modules"))
           .map((f) => f.path);
@@ -245,6 +251,22 @@ export async function POST(req: NextRequest) {
           return;
         }
 
+        // Lockfiles give the installed version behind a range like "^15.1.0".
+        const lockfiles: { file: string; content: string }[] = [];
+        const lockfilePaths = (treeData.tree ?? [])
+          .filter((f) => f.type === "blob" && LOCKFILE_NAMES.includes(f.path.split("/").pop() ?? "") && !f.path.includes("node_modules") && (f.size ?? 0) <= MAX_LOCKFILE_BYTES)
+          .map((f) => f.path)
+          .slice(0, MAX_LOCKFILES);
+        for (const filePath of lockfilePaths) {
+          try {
+            const rawResp = await fetch(
+              `${GITHUB_API}/${owner}/${repo}/contents/${filePath}?ref=${ref}`,
+              { headers: rawHeaders },
+            );
+            if (rawResp.ok) lockfiles.push({ file: filePath, content: await rawResp.text() });
+          } catch { /* without it, ranges in that folder are reported as not checked */ }
+        }
+
         // 6. Fetch safe packages from DB (allowlist)
         const safePackages = await prisma.safePackage.findMany({ select: { name: true } });
         const allowlist = safePackages.map((p) => p.name);
@@ -252,6 +274,7 @@ export async function POST(req: NextRequest) {
         // 7. Run analysis
         const reports = await analyzeRepositoryDependencies({
           packageJsonContents,
+          lockfiles,
           config: { allowlist },
           onProgress: (event: AnalysisProgressEvent) => {
             if (event.finding) {

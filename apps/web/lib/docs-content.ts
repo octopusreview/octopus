@@ -160,7 +160,7 @@ For a staged local diff, use mergwell review --staged --no-index --format json. 
       {
         heading: "Dependency Analysis",
         text: `mergwell analyze-deps <repo-url> — Analyze dependencies for a repository.
-Checks for outdated packages, known vulnerabilities, and license compatibility.`,
+Checks each installed version against published security advisories, and checks packages for typosquatting, confirmed malicious packages and other supply-chain risk.`,
       },
       {
         heading: "Knowledge Base",

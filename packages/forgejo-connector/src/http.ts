@@ -1,6 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { request } from "node:https";
-import { BlockList, isIP } from "node:net";
+import { BlockList, isIP, type LookupFunction } from "node:net";
 import type { IncomingHttpHeaders } from "node:http";
 
 const blocked = new BlockList();
@@ -56,6 +56,42 @@ export function normalizeForgejoHost(value: string, options: { allowPrivate?: bo
   return url.origin;
 }
 
+export type PinnedAddress = { address: string; family: number };
+
+/** Resolve every address once and refuse the host if any of them is not allowed.
+ * Returns the address the caller must pin the connection to. */
+export async function resolveAllowedAddress(hostname: string, allowPrivate: boolean, signal: AbortSignal,
+  blockedError: () => Error = networkError): Promise<PinnedAddress> {
+  let onAbort: () => void = () => {};
+  try {
+    const addresses = await Promise.race([
+      isIP(hostname) ? Promise.resolve([{ address: hostname, family: isIP(hostname) }])
+        : lookup(hostname, { all: true, verbatim: true }),
+      new Promise<never>((_, reject) => {
+        onAbort = () => reject(new Error("Request cancelled or timed out"));
+        signal.addEventListener("abort", onAbort, { once: true });
+        if (signal.aborted) onAbort();
+      }),
+    ]);
+    if (addresses.length === 0 || addresses.some(({ address }) => !addressAllowed(address, allowPrivate))) {
+      throw blockedError();
+    }
+    signal.throwIfAborted();
+    return addresses[0];
+  } finally {
+    signal.removeEventListener("abort", onAbort);
+  }
+}
+
+/** `lookup` option for node:http(s) that always answers with the checked address. */
+export function pinnedLookup(pinned: PinnedAddress): LookupFunction {
+  // Match DNS callback timing so Node attaches socket error handlers before connecting.
+  return (_hostname, lookupOptions, callback) => queueMicrotask(() => {
+    if (lookupOptions.all) (callback as (err: null, addresses: PinnedAddress[]) => void)(null, [pinned]);
+    else callback(null, pinned.address, pinned.family);
+  });
+}
+
 export class ForgejoHttpError extends Error {
   constructor(public readonly status: number) { super(`Forgejo API request failed (${status})`); }
 }
@@ -86,57 +122,35 @@ export async function forgejoRequest(host: string, token: string, path: string, 
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   const maxBytes = options.maxBytes ?? 8 * 1024 * 1024;
   if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0 || maxBytes > 16 * 1024 * 1024) throw new Error("Invalid Forgejo response budget");
-  let onAbort: () => void = () => {};
-  try {
-    const addresses = await Promise.race([
-      isIP(hostname) ? Promise.resolve([{ address: hostname, family: isIP(hostname) }])
-        : lookup(hostname, { all: true, verbatim: true }),
-      new Promise<never>((_, reject) => {
-        onAbort = () => reject(new Error("Forgejo request cancelled or timed out"));
-        signal.addEventListener("abort", onAbort, { once: true });
-        if (signal.aborted) onAbort();
-      }),
-    ]);
-    if (addresses.length === 0 || addresses.some(({ address }) => !addressAllowed(address, options.allowPrivate === true))) {
-      throw networkError();
-    }
-    signal.throwIfAborted();
-    const pinned = addresses[0];
-    return await new Promise((resolve, reject) => {
-      const req = request(url, {
-        method: options.method ?? "GET", signal, agent: false, family: pinned.family, rejectUnauthorized: true,
-        // Match DNS callback timing so Node attaches socket error handlers before connecting.
-        lookup: (_hostname, lookupOptions, callback) => queueMicrotask(() => {
-          if (lookupOptions.all) callback(null, [pinned]);
-          else callback(null, pinned.address, pinned.family);
-        }),
-        headers: { Authorization: `token ${token}`, Accept: "application/json", "Accept-Encoding": "identity",
-          ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}) },
-      }, response => {
-        const status = response.statusCode ?? 0;
-        if (status < 200 || status >= 300) {
-          response.destroy(); reject(new ForgejoHttpError(status)); return;
+  const pinned = await resolveAllowedAddress(hostname, options.allowPrivate === true, signal, networkError);
+  return await new Promise((resolve, reject) => {
+    const req = request(url, {
+      method: options.method ?? "GET", signal, agent: false, family: pinned.family, rejectUnauthorized: true,
+      lookup: pinnedLookup(pinned),
+      headers: { Authorization: `token ${token}`, Accept: "application/json", "Accept-Encoding": "identity",
+        ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}) },
+    }, response => {
+      const status = response.statusCode ?? 0;
+      if (status < 200 || status >= 300) {
+        response.destroy(); reject(new ForgejoHttpError(status)); return;
+      }
+      if (response.headers["content-encoding"] && response.headers["content-encoding"] !== "identity") {
+        response.destroy(); reject(new Error("Unsupported Forgejo response encoding")); return;
+      }
+      const chunks: Buffer[] = [];
+      let bytes = 0;
+      response.on("data", (chunk: Buffer) => {
+        bytes += chunk.length;
+        if (bytes > maxBytes) {
+          response.destroy(); reject(new ForgejoResponseTooLargeError()); return;
         }
-        if (response.headers["content-encoding"] && response.headers["content-encoding"] !== "identity") {
-          response.destroy(); reject(new Error("Unsupported Forgejo response encoding")); return;
-        }
-        const chunks: Buffer[] = [];
-        let bytes = 0;
-        response.on("data", (chunk: Buffer) => {
-          bytes += chunk.length;
-          if (bytes > maxBytes) {
-            response.destroy(); reject(new ForgejoResponseTooLargeError()); return;
-          }
-          chunks.push(chunk);
-        });
-        response.on("error", () => reject(new Error("Forgejo response interrupted")));
-        response.on("end", () => resolve({ body: Buffer.concat(chunks).toString("utf8"), headers: response.headers }));
+        chunks.push(chunk);
       });
-      // Never expose request objects, tokens, or an untrusted response body in errors.
-      req.on("error", () => reject(new Error("Forgejo request failed or timed out")));
-      req.end(serializedBody);
+      response.on("error", () => reject(new Error("Forgejo response interrupted")));
+      response.on("end", () => resolve({ body: Buffer.concat(chunks).toString("utf8"), headers: response.headers }));
     });
-  } finally {
-    signal.removeEventListener("abort", onAbort);
-  }
+    // Never expose request objects, tokens, or an untrusted response body in errors.
+    req.on("error", () => reject(new Error("Forgejo request failed or timed out")));
+    req.end(serializedBody);
+  });
 }

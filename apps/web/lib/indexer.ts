@@ -131,9 +131,11 @@ export async function indexRepository(
     // 1. Shallow clone the repo
     const cloneDir = join(tmpdir(), `octopus-${isGl ? "gl" : "bb"}-${repoId}-${Date.now()}`);
     let cloneUrl: string;
+    let cloneConfig: string[] = [];
     if (isGl) {
-      const gh = await gitlabLib.getCloneHost(organizationId);
-      cloneUrl = `${gh}/${fullName}.git`;
+      const target = await gitlabLib.getCloneTarget(organizationId);
+      cloneUrl = `${target.origin}/${fullName}.git`;
+      cloneConfig = target.gitArgs;
     } else {
       const [workspace, repoSlug] = fullName.split("/");
       cloneUrl = `https://bitbucket.org/${workspace}/${repoSlug}.git`;
@@ -153,6 +155,7 @@ export async function indexRepository(
       }
       try {
         await execFileAsync("git", [
+          ...cloneConfig,
           "clone",
           "--depth", "1",
           "--branch", defaultBranch,

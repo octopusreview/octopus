@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { inspect } from "node:util";
 
 mock.module("server-only", () => ({}));
+// The pinned GitLab transport has its own test; these fixtures intercept fetch.
+mock.module("@/lib/gitlab-http", () => ({ gitlabFetch: (_host: string, url: string, init?: RequestInit) => globalThis.fetch(url, init), normalizeGitlabHost: (value: string) => value, checkGitlabHost: async (value: string) => new URL(value).origin, gitlabCloneOptions: async (origin: string) => ({ origin, gitArgs: [] }) }));
 const integration = { accessToken: "fake-token", tokenExpiresAt: new Date(Date.now() + 3600000), gitlabHost: "https://synthetic-host.invalid" };
 mock.module("@octopus/db", () => ({ prisma: { gitlabIntegration: { findUnique: async () => integration }, bitbucketIntegration: { findUnique: async () => integration } } }));
 mock.module("@/lib/crypto", () => ({ decryptStringMaybeLegacy: (value: string) => value, decryptString: (value: string) => value, encryptString: (value: string) => value }));

@@ -161,7 +161,7 @@ export async function processNextInQueue(conversationId: string): Promise<void> 
       repoIds.length > 0 ? searchCodeChunksAcrossRepos(repoIds, queryVector, 15, embeddingInput) : Promise.resolve([]),
       searchKnowledgeChunks(orgId, queryVector, 8, embeddingInput),
       searchReviewChunks(orgId, queryVector, 5, embeddingInput),
-      searchChatChunks(orgId, queryVector, 5, conversation.id, embeddingInput),
+      searchChatChunks(orgId, nextEntry.userId, queryVector, 5, conversation.id, embeddingInput),
       searchDiagramChunks(orgId, queryVector, 3, embeddingInput),
     ]);
 

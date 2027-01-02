@@ -14,6 +14,7 @@ import { validateForgejoConnection } from "@/lib/forgejo";
 import { normalizeForgejoHost as normalizeConnectorHost } from "@octopus/forgejo-connector/http";
 import { createConnectorToken, hashConnectorToken } from "@/lib/forgejo-connector";
 import { normalizeForgejoHost } from "@/lib/forgejo-http";
+import { checkGitlabHost } from "@/lib/gitlab-http";
 import { syncForgejoRepos } from "@/lib/repo-sync";
 
 async function getAdminOrg() {
@@ -331,20 +332,10 @@ export async function toggleSlackEvent(
 
 // ── GitLab Actions ──
 
-function normalizeGitlabHost(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  let host = raw.trim();
+async function normalizeGitlabHost(raw: string | null | undefined): Promise<string | null> {
+  const host = raw?.trim();
   if (!host) return null;
-  if (!/^https?:\/\//i.test(host)) host = `https://${host}`;
-  host = host.replace(/\/+$/, "");
-  try {
-    const url = new URL(host);
-    if (url.pathname !== "/" && url.pathname !== "") return null;
-    if (url.search || url.hash) return null;
-    return `${url.protocol}//${url.host}`;
-  } catch {
-    return null;
-  }
+  return checkGitlabHost(/^[a-z][a-z0-9+.-]*:\/\//i.test(host) ? host : `https://${host}`);
 }
 
 const GITLAB_OAUTH_INIT_COOKIE = "gitlab_oauth_init";
@@ -367,7 +358,12 @@ export async function startGitlabOAuth(formData: FormData): Promise<void> {
     redirect("/settings/integrations?error=invalid_namespace");
   }
 
-  const gitlabHost = normalizeGitlabHost(hostInput) ?? "https://gitlab.com";
+  let gitlabHost: string;
+  try {
+    gitlabHost = (await normalizeGitlabHost(hostInput)) ?? "https://gitlab.com";
+  } catch {
+    redirect("/settings/integrations?error=invalid_gitlab_host");
+  }
   const isCloud = gitlabHost === "https://gitlab.com";
 
   // Pick OAuth credentials: per-org for self-hosted, env defaults for gitlab.com

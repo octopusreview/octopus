@@ -2,6 +2,8 @@ import { mock } from "bun:test";
 import assert from "node:assert/strict";
 
 mock.module("server-only", () => ({}));
+// The pinned GitLab transport has its own test; these fixtures intercept fetch.
+mock.module("@/lib/gitlab-http", () => ({ gitlabFetch: (_host: string, url: string, init?: RequestInit) => globalThis.fetch(url, init), normalizeGitlabHost: (value: string) => value, checkGitlabHost: async (value: string) => new URL(value).origin, gitlabCloneOptions: async (origin: string) => ({ origin, gitArgs: [] }) }));
 const originalIntegration = { id: "integration", accessToken: "fixture-token", refreshToken: "fixture-refresh", tokenExpiresAt: new Date(Date.now() + 3_600_000), gitlabHost: "https://gitlab.example.test", namespacePath: "group", workspaceSlug: "workspace", webhookSecret: "fixture-secret" };
 let integration: typeof originalIntegration | null = { ...originalIntegration };
 const locks = new Set<string>();

@@ -3,6 +3,7 @@ import { headers, cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@octopus/db";
 import { decryptStringMaybeLegacy } from "@/lib/crypto";
+import { hasOrgPermission } from "@/lib/org-permissions";
 
 export async function GET() {
   const session = await auth.api.getSession({
@@ -16,6 +17,15 @@ export async function GET() {
   const orgId = cookieStore.get("current_org_id")?.value;
   if (!orgId) {
     return NextResponse.json({ error: "No organization selected" }, { status: 400 });
+  }
+
+  const member = await prisma.organizationMember.findFirst({
+    where: { userId: session.user.id, organizationId: orgId, deletedAt: null },
+    select: { role: true, scopes: true },
+  });
+
+  if (!member || !hasOrgPermission(member, "integrations:manage")) {
+    return NextResponse.json({ error: "Insufficient permissions" }, { status: 403 });
   }
 
   const integration = await prisma.slackIntegration.findUnique({

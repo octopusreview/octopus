@@ -84,7 +84,12 @@ export async function POST(request: Request) {
   let conversation;
   if (conversationId) {
     conversation = await prisma.chatConversation.findFirst({
-      where: { id: conversationId, organizationId: orgId },
+      where: {
+        id: conversationId,
+        organizationId: orgId,
+        deletedAt: null,
+        OR: [{ userId: result.user.id }, { isShared: true }],
+      },
       include: { messages: { orderBy: { createdAt: "asc" } } },
     });
     if (!conversation) {
@@ -155,6 +160,7 @@ export async function POST(request: Request) {
     searchReviewChunks(orgId, queryVector, 6, embeddingInput),
     requestAgentSearch({
       orgId,
+      userId: result.user.id,
       query: message,
       conversationId: conversation.id,
     }),

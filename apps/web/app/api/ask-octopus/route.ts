@@ -5,6 +5,7 @@ import { prisma } from "@octopus/db";
 import { createEmbeddings } from "@/lib/embeddings";
 import { searchDocsChunks, ensureDocsCollection } from "@/lib/qdrant";
 import { safeErrorDetails } from "@/lib/provider-failure";
+import { getClientIp } from "@/lib/request-ip";
 
 let anthropicClient: Anthropic | null = null;
 
@@ -128,10 +129,7 @@ Guidelines:
 - ALWAYS respond in the same language the user's latest message is written in. If the user writes in Turkish, reply in Turkish. If in Spanish, reply in Spanish. If in English, reply in English. Match the user's language even when the documentation context is in English — translate the relevant information into the user's language. This rule overrides any default tendency to answer in English.`;
 
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
+  const ip = getClientIp(request.headers) ?? "unknown";
   const userAgent = request.headers.get("user-agent") || undefined;
 
   // Reject obvious non-browser clients (curl, wget, scripts). The widget only
@@ -235,7 +233,8 @@ export async function POST(request: Request) {
       const recentHistory = history.slice(-6);
       for (const msg of recentHistory) {
         if (msg.role === "user" || msg.role === "assistant") {
-          messages.push({ role: msg.role, content: msg.content });
+          // Bounds what a client can send; real replies (max 700 tokens) stay well under it.
+          messages.push({ role: msg.role, content: msg.content.slice(0, 6000) });
         }
       }
     }

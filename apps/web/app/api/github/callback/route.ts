@@ -15,6 +15,7 @@ import { getGithubAppConfig } from "@/lib/github-app-config";
 import { syncOrgRepos } from "@/lib/repo-sync";
 import { getRedis } from "@/lib/redis";
 import { writeAuditLog } from "@/lib/audit";
+import { hasOrgPermission } from "@/lib/org-permissions";
 import {
   GITHUB_INSTALL_STATE_COOKIE,
   GITHUB_INSTALL_STATE_TTL_MS,
@@ -128,9 +129,12 @@ async function requireMatchingSession(
       organizationId: payload.oid,
       deletedAt: null,
     },
-    select: { organizationId: true },
+    select: { organizationId: true, role: true, scopes: true },
   });
   if (!membership) return { ok: false as const, reason: "not_a_member" };
+  if (!hasOrgPermission(membership, "integrations:manage")) {
+    return { ok: false as const, reason: "insufficient_role" };
+  }
 
   return { ok: true as const, organizationId: membership.organizationId };
 }

@@ -74,6 +74,17 @@ BETTER_AUTH_URL=http://localhost:3000   # local dev; docker-compose self-host us
         </P>
         <CodeBlock>{`https://<your-host>/api/auth/callback/microsoft
 # replace <your-host> with your real domain; http://localhost:3000 for local dev, :43300 for docker-compose`}</CodeBlock>
+        <P>
+          If you leave <Mono>MICROSOFT_TENANT_ID</Mono> at <Mono>common</Mono>, anyone
+          with a Microsoft account from any organization can try to sign in, and that
+          organization&apos;s administrator decides which address their account reports.
+          Mergwell therefore accepts a new Microsoft sign-in only when Microsoft marks
+          the address as verified by the domain&apos;s owner. In the app registration,
+          open <Mono>Token configuration</Mono>, add an optional claim for the ID token,
+          and select <Mono>email</Mono> and <Mono>xms_edov</Mono>. Without them, only
+          people who already signed in with Microsoft can use the button. If you set
+          your own tenant id, your directory is trusted and no extra claim is needed.
+        </P>
       </Section>
 
       <Section title="Google OAuth — step by step">

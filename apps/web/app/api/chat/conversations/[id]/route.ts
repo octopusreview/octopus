@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@octopus/db";
+import { deleteChatChunksByConversation } from "@/lib/qdrant";
 
 async function verifyOwnership(userId: string, conversationId: string, orgId: string) {
   return prisma.chatConversation.findFirst({
@@ -117,6 +118,9 @@ export async function DELETE(
     where: { id },
     data: { deletedAt: new Date() },
   });
+  await deleteChatChunksByConversation(id).catch((err) =>
+    console.error(`[chat] Failed to delete chat chunks for ${id}:`, err),
+  );
 
   return Response.json({ ok: true });
 }

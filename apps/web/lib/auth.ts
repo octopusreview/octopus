@@ -15,6 +15,7 @@ import { normalizeEmail } from "./email-normalize";
 import { assertUserNotBanned } from "./session-guard";
 import { checkSignupVelocity } from "./signup-velocity";
 import { MAGIC_LINK_STORE_TOKEN } from "./auth-token-storage";
+import { microsoftUserInfo } from "./microsoft-signin";
 
 // Email/password sign-in + sign-up (and the first-boot admin seed) are a
 // self-hosted opt-in. On the multi-tenant SaaS, sign-in is OAuth + magic-link.
@@ -328,55 +329,16 @@ export const auth = betterAuth({
             clientId: process.env.MICROSOFT_CLIENT_ID,
             clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
             tenantId: process.env.MICROSOFT_TENANT_ID ?? "common",
-            // Override the default user-info extraction so we can resolve a real
-            // email when the ID token's `email` claim is missing (Entra ID does
-            // not emit it unless the optional claim is configured AND the user
-            // has a mailbox). Resolution order: id_token.email → Microsoft Graph
-            // /me.mail → preferred_username/upn (last resort, may be a UPN that
-            // is not a deliverable mailbox).
-            getUserInfo: async (token) => {
-              if (!token.idToken) return null;
-              const parts = token.idToken.split(".");
-              if (parts.length !== 3 || !parts[1]) return null;
-              const payload = JSON.parse(
-                Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"),
-              );
-
-              let email: string | undefined = payload.email;
-              let emailIsVerifiedMailbox = !!payload.email;
-              if (!email && token.accessToken) {
-                try {
-                  const res = await fetch(
-                    "https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName,displayName,id",
-                    { headers: { Authorization: `Bearer ${token.accessToken}` } },
-                  );
-                  if (res.ok) {
-                    const me = (await res.json()) as { mail?: string; userPrincipalName?: string };
-                    if (me.mail) {
-                      email = me.mail;
-                      emailIsVerifiedMailbox = true;
-                    }
-                  } else {
-                    console.warn(`[auth] Microsoft Graph /me returned ${res.status}`);
-                  }
-                } catch (e) {
-                  console.warn("[auth] Microsoft Graph /me fetch failed:", e);
-                }
-              }
-              email = email ?? payload.preferred_username ?? payload.upn;
-              if (!email) return null;
-
-              return {
-                user: {
-                  id: payload.sub,
-                  name: payload.name,
-                  email,
-                  emailVerified: payload.email_verified === true || emailIsVerifiedMailbox,
-                  image: undefined,
-                },
-                data: payload,
-              };
-            },
+            // Which address counts as the user's own: see ./microsoft-signin.
+            getUserInfo: (token) =>
+              microsoftUserInfo(token, {
+                tenantId: process.env.MICROSOFT_TENANT_ID ?? "common",
+                loginExists: async (accountId) =>
+                  !!(await prisma.account.findFirst({
+                    where: { providerId: "microsoft", accountId },
+                    select: { id: true },
+                  })),
+              }),
           },
         }
       : {}),
@@ -385,10 +347,9 @@ export const auth = betterAuth({
     accountLinking: {
       enabled: true,
       // Auto-link a new social sign-in to an existing user when emails match.
-      // Restricted to providers whose email is verified at the IdP (Google,
-      // GitHub, Microsoft work accounts via Graph mail) so we can't be tricked
-      // into linking by an attacker who controls an unverified email.
-      trustedProviders: ["google", "github", "microsoft"],
+      // Only Google and GitHub are trusted by name. Microsoft links only when
+      // the sign-in itself proves the address (see ./microsoft-signin).
+      trustedProviders: ["google", "github"],
     },
   },
 });

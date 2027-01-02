@@ -43,7 +43,7 @@ export async function DELETE(
     if (user) {
       await prisma.organizationMember.updateMany({
         where: { organizationId: orgId, userId: user.id, deletedAt: null },
-        data: { deletedAt: new Date(), removedById: session.user.id },
+        data: { deletedAt: new Date(), removedById: session.user.id, scopes: [] },
       });
     }
   }

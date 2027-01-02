@@ -20,6 +20,14 @@ export async function redeemCoupon(code: string) {
     return { error: "No organization selected" };
   }
 
+  const member = await prisma.organizationMember.findFirst({
+    where: { organizationId: orgId, userId: session.user.id, deletedAt: null },
+    select: { id: true },
+  });
+  if (!member) {
+    return { error: "Not a member of this organization" };
+  }
+
   const normalizedCode = code.trim().toUpperCase();
   if (!normalizedCode) {
     return { error: "Please enter a coupon code" };

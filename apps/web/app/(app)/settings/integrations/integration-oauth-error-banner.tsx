@@ -9,6 +9,10 @@ const OAUTH_ERROR_MESSAGES = {
     title: "GitLab namespace could not be verified",
     description: "Check the group or username and make sure your GitLab account can access it, then start the connection again. If your instance is temporarily unavailable, try again once it is back online. Your existing connection has been kept.",
   },
+  invalid_gitlab_host: {
+    title: "GitLab host not supported",
+    description: "Enter the HTTPS address of your GitLab instance, such as https://gitlab.example.com. Private, loopback and link-local addresses are only available on a self-hosted install that allows that host.",
+  },
   connection_replacement: {
     title: "Current connection kept",
     description: "An owner or admin must disconnect the current provider before connecting a different host, namespace or workspace. Reconnecting after disconnection requires repairing any retained webhooks with the new connection details.",

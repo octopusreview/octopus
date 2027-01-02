@@ -168,7 +168,7 @@ export async function DELETE(
 
   await prisma.organizationMember.update({
     where: { id: memberId },
-    data: { deletedAt: new Date(), removedById: session.user.id },
+    data: { deletedAt: new Date(), removedById: session.user.id, scopes: [] },
   });
 
   return NextResponse.json({ success: true });

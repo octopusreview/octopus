@@ -8,6 +8,7 @@ const POLL_INTERVAL_MS = 500;
 
 interface AgentSearchOptions {
   orgId: string;
+  userId: string;
   query: string;
   conversationId?: string;
   timeoutMs?: number;
@@ -48,14 +49,15 @@ export function readAgentSearchTaskOutcome(
 export async function requestAgentSearch(
   options: AgentSearchOptions,
 ): Promise<AgentSearchResult | null> {
-  const { orgId, query, conversationId } = options;
+  const { orgId, userId, query, conversationId } = options;
 
   const staleThreshold = new Date(Date.now() - STALE_THRESHOLD_MS);
 
-  // Find any online agent for this org
+  // Only the asker's own agent: it answers from their machine and receives their chat context
   const onlineAgent = await prisma.localAgent.findFirst({
     where: {
       organizationId: orgId,
+      apiToken: { createdById: userId, deletedAt: null },
       status: "online",
       lastSeenAt: { gte: staleThreshold },
     },
@@ -90,6 +92,7 @@ export async function requestAgentSearch(
       status: "pending",
       repoFullName: targetRepo,
       organizationId: orgId,
+      agentId: onlineAgent.id,
       conversationId: conversationId ?? null,
       timeoutMs,
     },
@@ -145,12 +148,13 @@ export async function requestAgentSearch(
 /**
  * Check if an online agent with claude-cli capability exists for this org.
  */
-export async function findClaudeAgent(orgId: string) {
+export async function findClaudeAgent(orgId: string, userId: string) {
   const staleThreshold = new Date(Date.now() - STALE_THRESHOLD_MS);
 
   return prisma.localAgent.findFirst({
     where: {
       organizationId: orgId,
+      apiToken: { createdById: userId, deletedAt: null },
       status: "online",
       lastSeenAt: { gte: staleThreshold },
       capabilities: { array_contains: ["claude-cli"] },
@@ -171,6 +175,7 @@ interface AgentAnswerOptions {
   conversationHistory: { role: string; content: string }[];
   conversationId: string;
   repoFullName: string;
+  agentId: string;
   timeoutMs?: number;
 }
 
@@ -188,7 +193,7 @@ interface AgentAnswerResult {
 export async function requestAgentAnswer(
   options: AgentAnswerOptions,
 ): Promise<AgentAnswerResult | null> {
-  const { orgId, systemPrompt, contextSections, conversationHistory, conversationId, repoFullName } = options;
+  const { orgId, systemPrompt, contextSections, conversationHistory, conversationId, repoFullName, agentId } = options;
   const timeoutMs = options.timeoutMs ?? 120_000;
 
   const task = await prisma.agentSearchTask.create({
@@ -198,6 +203,7 @@ export async function requestAgentAnswer(
       status: "pending",
       repoFullName,
       organizationId: orgId,
+      agentId,
       conversationId,
       timeoutMs,
       params: {

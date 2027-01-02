@@ -16,6 +16,7 @@ import { buildCliChatSystemPrompt } from "@/lib/cli-chat-prompt";
 import { streamChat } from "@/lib/chat-stream";
 import { getOrgSpendLimitStatus } from "@/lib/cost";
 import {
+  CHAT_SPEND_ROUTE,
   chatScopeGuardEnabled,
   checkChatScope,
   checkFreeChatDailyCap,
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
 
   // Spend-limit gate — reject before any AI calls or conversation state
   // changes. Mirrors the gate in /api/chat and lib/chat-queue-processor.
-  const spendStatus = await getOrgSpendLimitStatus(orgId);
+  const spendStatus = await getOrgSpendLimitStatus(orgId, undefined, CHAT_SPEND_ROUTE);
   if (spendStatus.blocked) {
     const limitMsg =
       spendStatus.reason === "no_credits"
@@ -231,6 +232,7 @@ export async function POST(request: Request) {
 
         await logAiUsage({
           provider: result.provider,
+          usedOwnKey: result.usedOwnKey,
           model: chatModel,
           operation: "chat",
           ...result.usage,
@@ -263,6 +265,7 @@ export async function POST(request: Request) {
               : "CLI Chat";
             await logAiUsage({
               provider: "anthropic",
+              usedOwnKey: false,
               model: "claude-haiku-4-5-20251001",
               operation: "chat-title",
               inputTokens: titleResponse.usage.input_tokens,

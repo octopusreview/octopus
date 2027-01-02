@@ -24,6 +24,7 @@ import { requestAgentSearch, findClaudeAgent, requestAgentAnswer } from "@/lib/a
 import { getReviewModel } from "@/lib/ai-client";
 import { streamChat } from "@/lib/chat-stream";
 import {
+  CHAT_SPEND_ROUTE,
   chatScopeGuardEnabled,
   checkChatScope,
   checkFreeChatDailyCap,
@@ -162,7 +163,7 @@ export async function POST(request: Request) {
   // Spend-limit gate — reject before any AI calls. The queue processor has the
   // same check, but it only fires when a follow-up message is dequeued, so the
   // first request after going over limit would otherwise still run a full chat.
-  const spendStatus = await getOrgSpendLimitStatus(orgId);
+  const spendStatus = await getOrgSpendLimitStatus(orgId, undefined, CHAT_SPEND_ROUTE);
   if (spendStatus.blocked) {
     const limitMsg =
       spendStatus.reason === "no_credits"
@@ -757,6 +758,7 @@ ${agentResult ? `<local_agent_context>\nREAL-TIME results from a local agent run
 
         await logAiUsage({
           provider: result.provider,
+          usedOwnKey: result.usedOwnKey,
           model: chatModel,
           operation: "chat",
           ...result.usage,
@@ -864,6 +866,7 @@ ${agentResult ? `<local_agent_context>\nREAL-TIME results from a local agent run
                 : "New Chat";
             await logAiUsage({
               provider: "anthropic",
+              usedOwnKey: false,
               model: "claude-haiku-4-5-20251001",
               operation: "chat-title",
               inputTokens: titleResponse.usage.input_tokens,
@@ -1107,6 +1110,7 @@ async function streamAgentAnswer(opts: {
                 : "New Chat";
             await logAiUsage({
               provider: "anthropic",
+              usedOwnKey: false,
               model: "claude-haiku-4-5-20251001",
               operation: "chat-title",
               inputTokens: titleResponse.usage.input_tokens,

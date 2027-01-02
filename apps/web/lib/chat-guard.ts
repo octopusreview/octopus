@@ -21,6 +21,9 @@ const GUARD_MODEL = "claude-haiku-4-5-20251001";
 // (roleplay system prompts run to tens of KB) from inflating guard cost.
 const GUARD_INPUT_CHARS = 2000;
 
+// Spend-gate route for chat: the guard and titles always use the platform key, so a saved org key never exempts chat.
+export const CHAT_SPEND_ROUTE = { model: GUARD_MODEL, provider: "anthropic", usedOwnKey: false } as const;
+
 export function chatScopeGuardEnabled(): boolean {
   return process.env.CHAT_SCOPE_GUARD !== "off";
 }
@@ -63,6 +66,7 @@ export async function checkChatScope(
 
     await logAiUsage({
       provider: "anthropic",
+      usedOwnKey: false,
       model: GUARD_MODEL,
       operation: "chat-guard",
       inputTokens: res.usage.input_tokens,

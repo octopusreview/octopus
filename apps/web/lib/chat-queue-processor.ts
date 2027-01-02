@@ -15,7 +15,8 @@ import {
 import { logAiUsage } from "@/lib/ai-usage";
 import { getReviewModel } from "@/lib/ai-client";
 import { streamChat } from "@/lib/chat-stream";
-import { isOrgOverSpendLimit } from "@/lib/cost";
+import { getOrgSpendLimitStatus } from "@/lib/cost";
+import { CHAT_SPEND_ROUTE } from "@/lib/chat-guard";
 import { generateSparseVector } from "@/lib/sparse-vector";
 
 const STALE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -87,7 +88,7 @@ export async function processNextInQueue(conversationId: string): Promise<void> 
     const message = nextEntry.content;
 
     // Spend limit check
-    if (await isOrgOverSpendLimit(orgId)) {
+    if ((await getOrgSpendLimitStatus(orgId, undefined, CHAT_SPEND_ROUTE)).blocked) {
       console.warn(`[chat] Org ${orgId} over spend limit — rejecting chat`);
       const limitMsg = "Your organization has reached its monthly AI usage limit. Please add your own API keys in Settings to continue using chat.";
       const savedMsg = await prisma.chatMessage.create({
@@ -289,6 +290,7 @@ ${chatHistoryContext || "No relevant previous conversations found."}
     // Log usage against the provider that actually served the response.
     await logAiUsage({
       provider: result.provider,
+      usedOwnKey: result.usedOwnKey,
       model: chatModel,
       operation: "chat",
       ...result.usage,

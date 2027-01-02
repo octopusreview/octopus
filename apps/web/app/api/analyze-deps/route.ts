@@ -106,6 +106,24 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "repoUrl is required" }, { status: 400 });
   }
 
+  const parsed = parseGitHubUrl(repoUrl);
+  if (!parsed) {
+    return Response.json({ error: "Invalid GitHub repository URL" }, { status: 400 });
+  }
+
+  const { owner, repo, branch } = parsed;
+  const repoName = `${owner}/${repo}`;
+
+  if (repositoryId) {
+    const own = await prisma.repository.findFirst({
+      where: { id: repositoryId, organizationId: orgId },
+      select: { fullName: true },
+    });
+    if (!own || own.fullName.toLowerCase() !== repoName.toLowerCase()) {
+      return Response.json({ error: "Repository not found in this organization" }, { status: 404 });
+    }
+  }
+
   // Prefer the repository's own installation (live, webhook-populated — the
   // same source reviews use) over the current org's stored id, which can be
   // stale/null. Authorized to the repo's org inside the resolver.
@@ -116,13 +134,14 @@ export async function POST(req: NextRequest) {
     fallbackInstallationId: installationId,
   });
 
-  const parsed = parseGitHubUrl(repoUrl);
-  if (!parsed) {
-    return Response.json({ error: "Invalid GitHub repository URL" }, { status: 400 });
+  if (!repositoryId) {
+    const connected = await prisma.repository.findFirst({
+      where: { organizationId: orgId, provider: "github", isActive: true, fullName: { equals: repoName, mode: "insensitive" } },
+      select: { id: true },
+    });
+    // A repository the org has not connected is read without its installation token, so only public ones work.
+    if (!connected) installationId = null;
   }
-
-  const { owner, repo, branch } = parsed;
-  const repoName = `${owner}/${repo}`;
 
   // SSE stream
   const encoder = new TextEncoder();

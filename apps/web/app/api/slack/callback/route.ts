@@ -130,6 +130,17 @@ export async function GET(request: NextRequest) {
   const botUserId = tokenData.bot_user_id ?? null;
   const accessTokenEnc = encryptString(accessToken);
 
+  // Slash commands are routed by teamId, so one workspace may belong to one organization only.
+  const heldElsewhere = await prisma.slackIntegration.findFirst({
+    where: { teamId, NOT: { organizationId: orgId } },
+    select: { id: true },
+  });
+  if (heldElsewhere) {
+    return redirectClearingState(
+      new URL("/settings/integrations?error=slack_workspace_taken", baseUrl),
+    );
+  }
+
   // Upsert SlackIntegration (token encrypted at rest)
   const integration = await prisma.slackIntegration.upsert({
     where: { organizationId: orgId },

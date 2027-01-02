@@ -7,7 +7,6 @@ import { normalizeEmail } from "@/lib/email-normalize";
 const APP_URL = process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 // POST /api/invitations/:token/accept — Accept invitation
-// Also supports GET for email link click (redirects to login if not authenticated)
 export async function POST(
   _request: NextRequest,
   { params }: { params: Promise<{ token: string }> }
@@ -15,41 +14,21 @@ export async function POST(
   return handleAccept(await params);
 }
 
+// GET (older email links) only opens the confirm page; accepting needs its POST.
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ token: string }> }
 ) {
   const { token } = await params;
-
-  // Check session — if not logged in, redirect to login with return URL
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) {
-    const returnUrl = encodeURIComponent(`/api/invitations/${token}/accept`);
-    return NextResponse.redirect(`${APP_URL}/login?callbackUrl=${returnUrl}`);
-  }
-
-  const result = await handleAccept({ token }, session.user.id);
-  if (result.ok) {
-    return NextResponse.redirect(`${APP_URL}/dashboard`);
-  }
-  // On error, redirect with error message
-  const body = await result.json();
-  return NextResponse.redirect(`${APP_URL}/login?error=${encodeURIComponent(body.error)}`);
+  return NextResponse.redirect(`${APP_URL}/invitation/${encodeURIComponent(token)}`);
 }
 
-async function handleAccept(
-  { token }: { token: string },
-  userIdOverride?: string
-): Promise<NextResponse> {
-  let userId = userIdOverride;
-
-  if (!userId) {
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    userId = session.user.id;
+async function handleAccept({ token }: { token: string }): Promise<NextResponse> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const userId = session.user.id;
 
   const invitation = await prisma.organizationInvitation.findUnique({
     where: { token },

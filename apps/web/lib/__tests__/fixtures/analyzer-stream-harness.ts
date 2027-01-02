@@ -40,6 +40,7 @@ mock.module("@octopus/db", () => ({ prisma: {
     update: async ({ data }: { data: Record<string, unknown> }) => { writes.push(data); analysisFinished?.(); return {}; },
   },
   safePackage: { findMany: async () => [] },
+  repository: { findFirst: async () => ({ id: "repo_1", fullName: "team/repo" }) },
 } }));
 globalThis.fetch = (async (input: string | URL | Request) => {
   const url = String(input);

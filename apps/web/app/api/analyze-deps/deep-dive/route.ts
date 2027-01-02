@@ -6,6 +6,7 @@ import { fetchPackageSource } from "@octopus/package-analyzer";
 import { createAiMessage } from "@/lib/ai-router";
 import { getReviewModel } from "@/lib/ai-client";
 import { logAiUsage } from "@/lib/ai-usage";
+import { getOrgSpendLimitStatus } from "@/lib/cost";
 
 const DEEP_DIVE_SYSTEM_PROMPT = `You are a security analyst specialized in npm supply chain attacks.
 You are given the source code of an npm package. Analyze it thoroughly for malicious behavior.
@@ -95,6 +96,24 @@ export async function POST(req: NextRequest) {
   });
   if (recentDives >= 20) {
     return Response.json({ error: "Rate limit exceeded. Try again later." }, { status: 429 });
+  }
+
+  if (analysisId != null) {
+    const parent = typeof analysisId === "string"
+      ? await prisma.packageAnalysis.findFirst({ where: { id: analysisId, organizationId: orgId }, select: { id: true } })
+      : null;
+    if (!parent) {
+      return Response.json({ error: "Analysis not found" }, { status: 404 });
+    }
+  }
+
+  const spendStatus = await getOrgSpendLimitStatus(orgId);
+  if (spendStatus.blocked) {
+    return Response.json({
+      error: spendStatus.reason === "no_credits"
+        ? "Your organization is out of credits. Top up in Settings to run a deep dive."
+        : "Your organization has reached its monthly AI usage limit. Increase the limit in Settings to run a deep dive.",
+    }, { status: 402 });
   }
 
   try {

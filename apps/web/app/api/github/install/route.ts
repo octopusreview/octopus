@@ -11,6 +11,7 @@ import {
 } from "@/lib/github-install-state";
 import { getGithubAppConfig } from "@/lib/github-app-config";
 import { writeAuditLog } from "@/lib/audit";
+import { hasOrgPermission } from "@/lib/org-permissions";
 
 const baseUrl = process.env.BETTER_AUTH_URL || "http://localhost:3000";
 
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
 
   const membership = await prisma.organizationMember.findFirst({
     where: { userId: session.user.id, organizationId: orgId, deletedAt: null },
-    select: { organizationId: true },
+    select: { organizationId: true, role: true, scopes: true },
   });
 
   if (!membership) {
@@ -62,6 +63,12 @@ export async function GET(request: NextRequest) {
       metadata: { provider: "github", reason: "not_a_member" },
     }).catch(() => {});
     return NextResponse.redirect(new URL("/dashboard", baseUrl));
+  }
+
+  if (!hasOrgPermission(membership, "integrations:manage")) {
+    return NextResponse.redirect(
+      new URL("/settings/integrations?error=insufficient_role", baseUrl),
+    );
   }
 
   const returnTo = safeReturnPath(request.nextUrl.searchParams.get("returnTo"));

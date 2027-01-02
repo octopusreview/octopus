@@ -46,7 +46,7 @@ if (scenario === "search-chunks") {
     chatMessage: { create: async () => { writes++; } },
   } }));
   mock.module("@/lib/cost", () => ({ getOrgSpendLimitStatus: async () => ({ blocked: false }) }));
-  mock.module("@/lib/chat-guard", () => ({ chatScopeGuardEnabled: () => false, checkChatScope: noop, checkFreeChatDailyCap: async () => ({ blocked: false }), dailyCapMessage: () => "", OUT_OF_SCOPE_MESSAGE: "" }));
+  mock.module("@/lib/chat-guard", () => ({ CHAT_SPEND_ROUTE: {}, chatSpendLimitMessage: () => "", chatScopeGuardEnabled: () => false, checkChatScope: noop, checkFreeChatDailyCap: async () => ({ blocked: false }), dailyCapMessage: () => "", OUT_OF_SCOPE_MESSAGE: "" }));
   for (const name of ["embeddings", "qdrant", "ai-usage", "reranker", "agent-search", "ai-client", "cli-chat-prompt", "chat-stream"]) {
     mock.module(`@/lib/${name}`, () => ({ createEmbeddings: noop, searchCodeChunksAcrossRepos: noop, searchKnowledgeChunks: noop, searchReviewChunks: noop, logAiUsage: noop, rerankDocuments: noop, requestAgentSearch: noop, getReviewModel: noop, buildCliChatSystemPrompt: noop, streamChat: noop }));
   }

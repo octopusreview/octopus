@@ -139,6 +139,7 @@ mock.module("@/lib/github", () => ({
   listPullRequestIssueComments: async () => [],
   listPullRequestReviews: async () => [],
   getCommentReactions: async () => ({ thumbsUp: 0, thumbsDown: 0 }),
+  hasRepoWriteAccess: async () => false,
 }));
 mock.module("@/lib/bitbucket", () => ({}));
 mock.module("@/lib/gitlab", () => ({}));

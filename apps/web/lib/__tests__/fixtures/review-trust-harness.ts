@@ -45,6 +45,18 @@ let pendingFeedback: typeof priorIssue[] = [];
 let reviewComments: Record<string, unknown>[] = [];
 let issueComments: Record<string, unknown>[] = [];
 const rulesRefs: string[] = [];
+const writers = new Set<string>();
+const writeAccessLookups: string[] = [];
+let reaction = false;
+// Mirrors the real helper's per-run cache so the test sees how often the reviewer would ask GitHub.
+const hasRepoWriteAccess = (_installationId: number, owner: string, repo: string, login: string, cache: Map<string, Promise<boolean>>) => {
+  const key = `${owner}/${repo}/${login}`;
+  if (!cache.has(key)) {
+    writeAccessLookups.push(login);
+    cache.set(key, Promise.resolve(writers.has(login)));
+  }
+  return cache.get(key)!;
+};
 const feedbackUpdates: unknown[] = [];
 
 const outcomeTransaction = {
@@ -113,7 +125,9 @@ mock.module("@/lib/github", () => ({
   listPullRequestReviewComments: async () => reviewComments,
   listPullRequestIssueComments: async () => issueComments,
   listPullRequestReviews: async () => [],
-  getCommentReactions: async () => ({ thumbsUp: 0, thumbsDown: 0 }),
+  getCommentReactions: async (installationId: number, owner: string, repo: string, _commentId: number, cache: Map<string, Promise<boolean>>) =>
+    ({ thumbsUp: 0, thumbsDown: reaction && await hasRepoWriteAccess(installationId, owner, repo, "fixture", cache) ? 1 : 0 }),
+  hasRepoWriteAccess,
 }));
 mock.module("@/lib/bitbucket", () => ({}));
 mock.module("@/lib/gitlab", () => ({}));
@@ -148,30 +162,33 @@ try {
   assert.deepEqual(rulesRefs, [baseSha], "rules file is read from the base ref");
   assert.equal(lastDecision(), true, "a new critical finding fails the check");
 
-  // Reply and comment feedback: only people tied to the repository count.
+  // Feedback counts only from people tied to the repository or with write access.
   pendingFeedback = [priorIssue];
   const reply = (authorAssociation: string) => ({ id: 6, user: "fixture", authorAssociation, body: "👎", inReplyToId: 5, path: "src/check.ts", line: 1, isOutdated: false });
   const comment = (authorAssociation: string) => ({ id: 7, user: "fixture", authorAssociation, createdAt: new Date().toISOString(), body: "**Missing null check** — 👎" });
-  for (const association of ["NONE", "CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR"]) {
-    reviewComments = [reply(association)];
-    issueComments = [comment(association)];
+  const run = async (setup: { replies?: string[]; comments?: string[]; react?: boolean; writer?: boolean }) => {
+    reviewComments = (setup.replies ?? []).map(reply);
+    issueComments = (setup.comments ?? []).map(comment);
+    reaction = setup.react ?? false;
+    if (setup.writer) writers.add("fixture"); else writers.clear();
     feedbackUpdates.length = 0;
+    writeAccessLookups.length = 0;
     await processReview("pr");
-    assert.equal(feedbackUpdates.length, 0, `feedback from ${association} is ignored`);
+    return { updates: feedbackUpdates.length, lookups: writeAccessLookups.length };
+  };
+  for (const association of ["NONE", "CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR"]) {
+    assert.deepEqual(await run({ replies: [association], comments: [association], react: true }), { updates: 0, lookups: 1 },
+      `read-only ${association} feedback is ignored, with one lookup per person per run`);
   }
-  reviewComments = [reply("COLLABORATOR")];
-  issueComments = [];
-  feedbackUpdates.length = 0;
-  await processReview("pr");
-  assert.equal(feedbackUpdates.length, 1, "a collaborator's reply is recorded");
-  reviewComments = [];
-  issueComments = [comment("OWNER")];
-  feedbackUpdates.length = 0;
-  await processReview("pr");
-  assert.equal(feedbackUpdates.length, 1, "the owner's per-finding comment is recorded");
+  assert.deepEqual(await run({ replies: ["CONTRIBUTOR"], writer: true }), { updates: 1, lookups: 1 }, "a reply from a person with write access is recorded");
+  assert.deepEqual(await run({ comments: ["CONTRIBUTOR"], writer: true }), { updates: 1, lookups: 1 }, "a comment from a person with write access is recorded");
+  assert.deepEqual(await run({ react: true, writer: true }), { updates: 1, lookups: 1 }, "a reaction from a person with write access is recorded");
+  assert.deepEqual(await run({ replies: ["COLLABORATOR"] }), { updates: 1, lookups: 0 }, "a collaborator's reply needs no lookup");
+  assert.deepEqual(await run({ comments: ["OWNER"] }), { updates: 1, lookups: 0 }, "the owner's per-finding comment needs no lookup");
   pendingFeedback = [];
   reviewComments = [];
   issueComments = [];
+  reaction = false;
 
   originalLog("PASS review trusts only repository people and base-ref rules");
 } finally {

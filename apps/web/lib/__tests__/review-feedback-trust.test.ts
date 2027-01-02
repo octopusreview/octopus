@@ -7,33 +7,44 @@ mock.module("@octopus/db", () => ({ prisma: {} }));
 mock.module("@/lib/github-app-config", () => ({
   getGithubAppConfig: async () => ({ appId: "1", privateKey: privateKey.export({ type: "pkcs1", format: "pem" }).toString() }),
 }));
-const { getCommentReactions } = await import("@/lib/github");
+const { getCommentReactions, hasRepoWriteAccess } = await import("@/lib/github");
 
 describe("review feedback trust", () => {
-  it("counts reactions only from people with access to the repository, one lookup per person", async () => {
-    const collaboratorLookups: string[] = [];
+  it("grants write access only on a 200 with admin or write permission, one lookup per person per run", async () => {
+    const lookups: string[] = [];
+    const answers: Record<string, () => Response> = {
+      owner: () => Response.json({ permission: "admin" }),
+      writer: () => Response.json({ permission: "write" }),
+      reader: () => Response.json({ permission: "read" }),
+      gone: () => new Response(null, { status: 404 }),
+      broken: () => new Response("not json", { status: 200 }),
+    };
     const originalFetch = globalThis.fetch;
     globalThis.fetch = (async (input: unknown) => {
       const url = String(input);
       if (url.endsWith("/access_tokens")) return Response.json({ token: "test-only-token" });
       if (url.includes("/reactions")) {
         return Response.json([
-          { content: "-1", user: { login: "outsider" } },
-          { content: "-1", user: { login: "outsider" } },
-          { content: "+1", user: { login: "member" } },
-          { content: "eyes", user: { login: "stranger" } },
+          { content: "-1", user: { login: "reader" } },
+          { content: "-1", user: { login: "reader" } },
+          { content: "+1", user: { login: "writer" } },
+          { content: "eyes", user: { login: "owner" } },
           { content: "-1", user: null },
         ]);
       }
-      const login = url.split("/collaborators/")[1];
-      collaboratorLookups.push(login);
-      return new Response(null, { status: login === "member" ? 204 : 404 });
+      const match = url.match(/\/repos\/acme\/app\/collaborators\/([^/]+)\/permission$/);
+      if (!match) throw new Error(`unexpected request ${url}`);
+      lookups.push(match[1]);
+      return answers[match[1]]();
     }) as typeof fetch;
     try {
-      const collaborators = new Map<string, Promise<boolean>>();
-      expect(await getCommentReactions(1, "acme", "app", 5, collaborators)).toEqual({ thumbsUp: 1, thumbsDown: 0 });
-      expect(await getCommentReactions(1, "acme", "app", 6, collaborators)).toEqual({ thumbsUp: 1, thumbsDown: 0 });
-      expect(collaboratorLookups.sort()).toEqual(["member", "outsider"]);
+      const cache = new Map<string, Promise<boolean>>();
+      const access = (login: string) => hasRepoWriteAccess(1, "acme", "app", login, cache);
+      expect(await Promise.all(["owner", "writer", "reader", "gone", "broken"].map(access))).toEqual([true, true, false, false, false]);
+      expect(await access("Owner")).toBe(true);
+      expect(await getCommentReactions(1, "acme", "app", 5, cache)).toEqual({ thumbsUp: 1, thumbsDown: 0 });
+      expect(await getCommentReactions(1, "acme", "app", 6, cache)).toEqual({ thumbsUp: 1, thumbsDown: 0 });
+      expect(lookups.sort()).toEqual(["broken", "gone", "owner", "reader", "writer"]);
     } finally {
       globalThis.fetch = originalFetch;
     }

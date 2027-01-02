@@ -9,6 +9,7 @@ import {
   getPullRequestDetails,
   createCheckRun,
   updateCheckRun,
+  hasRepoWriteAccess,
 } from "@/lib/github";
 import { startReviewFlow } from "@/lib/webhook-shared";
 import { isRepoAssociated } from "@/lib/author-association";
@@ -431,10 +432,6 @@ export async function POST(request: NextRequest) {
     console.log(`[webhook] issue_comment received — isPR: ${isPr}, mentionsOctopus: ${mentionsOctopus}, comment: "${commentBody.slice(0, 100)}"`);
 
     if (isPr && mentionsOctopus) {
-      if (!isRepoAssociated(payload.comment?.author_association)) {
-        console.log(`[webhook] @mention ignored — ${authorLogin} is not an owner, member or collaborator (${payload.comment?.author_association ?? "unknown"})`);
-        return NextResponse.json({ ok: true });
-      }
       const installationId = payload.installation?.id as number | undefined;
       if (!installationId) {
         console.warn("[webhook] No installationId found, skipping");
@@ -448,6 +445,15 @@ export async function POST(request: NextRequest) {
       const repoExternalId = String(payload.repository?.id ?? "");
       const [owner, repoName] = repoFullName.split("/");
       const prNumber: number = payload.issue?.number;
+
+      // Anyone who can comment on a private repository already has access to it.
+      const commenterTrusted = payload.repository?.private === true
+        || isRepoAssociated(payload.comment?.author_association)
+        || await hasRepoWriteAccess(installationId, owner, repoName, authorLogin, new Map());
+      if (!commenterTrusted) {
+        console.log(`[webhook] @mention ignored — ${authorLogin} has no write access (${payload.comment?.author_association ?? "unknown"})`);
+        return NextResponse.json({ ok: true });
+      }
 
       console.log(`[webhook] @octopus mention detected — repo: ${repoFullName}, PR #${prNumber}, commentId: ${commentId}, installationId: ${installationId}`);
 

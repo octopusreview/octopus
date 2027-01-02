@@ -403,6 +403,7 @@ mock.module("@/lib/github", () => ({
   listPullRequestIssueComments: async () => feedbackMode === "per-finding" ? [{ user: "fixture", authorAssociation: "MEMBER", createdAt: new Date().toISOString(), body: "**Missing null check** — 👎" }] : (feedbackMode === "bulk" || feedbackMode === "classifier-bulk") ? [{ user: "fixture", authorAssociation: "MEMBER", createdAt: new Date().toISOString(), body: feedbackMode === "bulk" ? "👎" : "Please reconsider these findings" }] : [],
   listPullRequestReviews: async () => { if (bestEffortPrivacy && failureSite === "prior-reviews") throw privateFailure(); return priorBotReviews; },
   getCommentReactions: async () => ({ thumbsUp: feedbackMode === "reaction" ? 1 : 0, thumbsDown: 0 }),
+  hasRepoWriteAccess: async () => false,
 }));
 mock.module("@/lib/forgejo", () => ({
   runWithForgejoRepository: async (_repo: string, run: () => Promise<void>) => run(),

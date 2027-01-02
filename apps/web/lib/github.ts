@@ -1135,10 +1135,36 @@ export async function listPullRequestIssueComments(
 }
 
 /**
- * Counts 👍/👎 only from people with access to the repository (one collaborator
- * lookup per distinct reacting user; pass the same `collaborators` map across a
- * run to reuse the answers).
+ * True only when GitHub reports `admin` or `write` permission for `login` on the
+ * repository; any error or other answer is false. Answers are cached in `cache`
+ * by repository and login, so pass one map per run.
  */
+export function hasRepoWriteAccess(
+  installationId: number,
+  owner: string,
+  repo: string,
+  login: string,
+  cache: Map<string, Promise<boolean>>,
+): Promise<boolean> {
+  const key = `${owner}/${repo}/${login}`.toLowerCase();
+  let answer = cache.get(key);
+  if (!answer) {
+    answer = (async () => {
+      const token = await getInstallationToken(installationId);
+      const res = await fetchWithRetry(
+        `${GITHUB_API}/repos/${owner}/${repo}/collaborators/${encodeURIComponent(login)}/permission`,
+        { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } },
+      );
+      if (res.status !== 200) return false;
+      const { permission } = (await res.json()) as { permission?: string };
+      return permission === "admin" || permission === "write";
+    })().catch(() => false);
+    cache.set(key, answer);
+  }
+  return answer;
+}
+
+/** Counts 👍/👎 only from people with write access (see hasRepoWriteAccess). */
 export async function getCommentReactions(
   installationId: number,
   owner: string,
@@ -1167,14 +1193,7 @@ export async function getCommentReactions(
   let thumbsDown = 0;
   for (const r of reactions) {
     if ((r.content !== "+1" && r.content !== "-1") || !r.user?.login) continue;
-    const key = `${owner}/${repo}/${r.user.login}`.toLowerCase();
-    if (!collaborators.has(key)) {
-      collaborators.set(key, fetchWithRetry(
-        `${GITHUB_API}/repos/${owner}/${repo}/collaborators/${encodeURIComponent(r.user.login)}`,
-        { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } },
-      ).then((check) => check.status === 204, () => false));
-    }
-    if (!(await collaborators.get(key))) continue;
+    if (!(await hasRepoWriteAccess(installationId, owner, repo, r.user.login, collaborators))) continue;
     if (r.content === "+1") thumbsUp++;
     else thumbsDown++;
   }

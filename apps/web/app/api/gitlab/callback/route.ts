@@ -10,6 +10,7 @@ import { syncOrgRepos } from "@/lib/repo-sync";
 import { withWebhookSetupLock } from "@/lib/integration-setup-lock";
 import { parseIntegrationSetupStatus } from "@/lib/integration-setup";
 import { decryptJson, encryptString } from "@/lib/crypto";
+import { gitlabFetch } from "@/lib/gitlab-http";
 
 const GITLAB_OAUTH_INIT_COOKIE = "gitlab_oauth_init";
 const COOKIE_MAX_AGE_MS = 10 * 60 * 1000;
@@ -25,9 +26,9 @@ type InitPayload = {
 };
 
 // Only provider I/O is caught here; application/auth/database faults stay observable.
-async function readGitlabResponse(url: string, init: RequestInit, stage: "token" | "group" | "user") {
+async function readGitlabResponse(host: string, url: string, init: Parameters<typeof gitlabFetch>[2], stage: "token" | "group" | "user") {
   try {
-    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(15_000), redirect: "error" });
+    const response = await gitlabFetch(host, url, { ...init, signal: AbortSignal.timeout(15_000) });
     if (!response.ok) {
       await response.body?.cancel().catch(() => {});
       console.error("[gitlab-callback] Provider request rejected", { stage, status: response.status });
@@ -141,7 +142,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const tokenResponse = await readGitlabResponse(`${gitlabHost}/oauth/token`, {
+  const tokenResponse = await readGitlabResponse(gitlabHost, `${gitlabHost}/oauth/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -175,11 +176,11 @@ export async function GET(request: NextRequest) {
   const apiBase = `${gitlabHost.replace(/\/+$/, "")}/api/v4`;
   const authorization = { headers: { Authorization: `Bearer ${accessToken}` } };
   let namespaceName: string;
-  const group = await readGitlabResponse(`${apiBase}/groups/${encodeURIComponent(namespacePath)}`, authorization, "group");
+  const group = await readGitlabResponse(gitlabHost, `${apiBase}/groups/${encodeURIComponent(namespacePath)}`, authorization, "group");
   if (group.ok && isObject(group.data) && isNonemptyText(group.data.name)) {
     namespaceName = group.data.name;
   } else if (!group.ok && group.status === 404) {
-    const users = await readGitlabResponse(`${apiBase}/users?username=${encodeURIComponent(namespacePath)}`, authorization, "user");
+    const users = await readGitlabResponse(gitlabHost, `${apiBase}/users?username=${encodeURIComponent(namespacePath)}`, authorization, "user");
     const user = users.ok && Array.isArray(users.data) ? users.data[0] : null;
     if (!isObject(user) || !isNonemptyText(user.name)) {
       console.error("[gitlab-callback] Invalid or missing user namespace");

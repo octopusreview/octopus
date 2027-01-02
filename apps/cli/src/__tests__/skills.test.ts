@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { clearCommandCredentials, setCommandCredentials } from "../lib/credentials.js";
@@ -93,4 +93,28 @@ test("an earlier name cannot point the clean-up outside the commands folder", as
 test("a name the registry does not know is still reported", async () => {
   expect(await run("install", "octopus-nothing")).toBe(1);
   expect(out.join("\n")).toContain("not found");
+});
+
+test("install and update refuse to write through a symlinked command file", async () => {
+  const outside = join(mkdtempSync(join(tmpdir(), "mergwell-outside-")), "target.md");
+  writeFileSync(outside, "untouched\n");
+  symlinkSync(outside, join(commands, "mergwell-fix.md"));
+  expect(await run("install", "mergwell-fix")).toBe(1);
+  writeFileSync(stateFile, JSON.stringify({ lastKnownVersion: 1, lastCheckedAt: "", installed: { "mergwell-fix": { hash: "x", installedAt: "" } } }));
+  expect(await run("update")).toBe(1);
+  expect(readFileSync(outside, "utf8")).toBe("untouched\n");
+  rmSync(outside, { force: true });
+});
+
+test("install refuses a .claude folder that links outside the project", async () => {
+  const outside = mkdtempSync(join(tmpdir(), "mergwell-outside-"));
+  rmSync(join(project, ".claude"), { recursive: true, force: true });
+  symlinkSync(outside, join(project, ".claude"));
+  try {
+    expect(await run("install", "mergwell-fix")).toBe(1);
+    expect(existsSync(join(outside, "commands"))).toBe(false);
+  } finally {
+    rmSync(join(project, ".claude"), { force: true });
+    rmSync(outside, { recursive: true, force: true });
+  }
 });

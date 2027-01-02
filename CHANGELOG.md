@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.53] - 2027-01-02
+
+### Changed
+
+- While new security reports are paused, the bug bounty page no longer shows the swag and credits rewards or the submit buttons. The contact channels stay for following up on a report already sent.
+
 ## [1.4.52] - 2027-01-02
 
 ### Security

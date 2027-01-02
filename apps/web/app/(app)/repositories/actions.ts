@@ -660,7 +660,8 @@ export async function transferRepository(
       SELECT id FROM organizations WHERE id = ${targetOrgId} AND "deletedAt" IS NULL AND "bannedAt" IS NULL FOR SHARE
     `;
     if (!target) return false;
-    await tx.repository.update({ where: { id: repoId }, data: { organizationId: targetOrgId } });
+    // Drop the sender's installation: readers fall back to the target's own githubInstallationId.
+    await tx.repository.update({ where: { id: repoId }, data: { organizationId: targetOrgId, installationId: null } });
     return true;
   });
   if (!transferred) return { error: "Repository or permissions changed. Refresh and try again." };

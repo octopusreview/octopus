@@ -14,6 +14,7 @@ import { reasonToMessage, validateEmailForSignup } from "./email-validator";
 import { normalizeEmail } from "./email-normalize";
 import { assertUserNotBanned } from "./session-guard";
 import { checkSignupVelocity } from "./signup-velocity";
+import { MAGIC_LINK_STORE_TOKEN } from "./auth-token-storage";
 
 // Email/password sign-in + sign-up (and the first-boot admin seed) are a
 // self-hosted opt-in. On the multi-tenant SaaS, sign-in is OAuth + magic-link.
@@ -255,6 +256,7 @@ export const auth = betterAuth({
   },
   plugins: [
     magicLink({
+      storeToken: MAGIC_LINK_STORE_TOKEN,
       sendMagicLink: async ({ email, url }) => {
         const normalizedEmail = normalizeEmail(email);
         const rawLookupEmail = email.trim().toLowerCase();

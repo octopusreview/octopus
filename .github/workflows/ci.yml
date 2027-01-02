@@ -189,6 +189,10 @@ jobs:
         run: bun test lib/__tests__/package-advisories.test.ts
         working-directory: apps/web
 
+      - name: Test magic-link token storage
+        run: bun test lib/__tests__/magic-link-token-storage.test.ts
+        working-directory: apps/web
+
       - name: Test conversion cash facts and transport
         run: bun test lib/__tests__/marketing-conversions.test.ts lib/__tests__/marketing-stripe.test.ts lib/__tests__/marketing-cash-observation.test.ts lib/__tests__/marketing-cash-reconcile.test.ts
         working-directory: apps/web
